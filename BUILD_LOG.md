@@ -34,6 +34,21 @@ This log is the first thing the human reads. Written after every task.
   **Note:** G-8 NGS panel-staleness verdict is DISABLED, not guessed — the
   "materially expanded panel" reference date is unsourced (§8). Logged under VERIFY.
 
+- **T4 — Decision registry D1..D7** — `src/engine/triLogic.js` (Kleene 3-valued
+  comparators + `resolveTrigger`), `src/engine/decisions/` one file per decision plus
+  `index.js` registry. **D1 (Tier 1)** built fully: `trigger`, `utilityGate` (R-0),
+  `eligibility` (E1-1..E1-7 per test with gate_checklists), `fit` (ASCO+NICE read from
+  KB `guideline_rules`, kept separate, disagreement flagged), `claims` (company vs
+  neutral distinct), `timing` (KB turnaround + G-7), `omission`. **D2–D7 (Tier 2)**:
+  `trigger()` plus each decision's explicitly-sourced helper (D2 surgeryUrgency, D3
+  stale-result + specimen constraint, D4/D5 modality, D5 per-progression reset, D6
+  interchangeability warning, D7 fold-into-D4); eligibility/fit/timing return
+  NOT_IMPLEMENTED. 64 tests pass (statuses PENDING/NOT_APPLICABLE/CLOSED_BY_UTILITY/
+  INDETERMINATE covered; disabled rules verified).
+  **Disabled per prime directive / §8:** R-0 grade-3/size-5cm exclusion (R0-c4),
+  R-0 comorbidity/chemo_not_feasible (R0-e3), D2 simplified NCCN risk criteria, D3
+  IHC→category mapping, D6 assay/agent mapping. See DECISIONS + VERIFY.
+
 ---
 
 ## BLOCKED
@@ -50,6 +65,21 @@ _(none yet)_
   trigger-only per the tier scoping" matches `concordance_decision_logic_v2.md` §1.1
   (Tier 2) exactly, so that scoping is followed. Mapped "T11" to the final `## SUMMARY`
   deliverable (the brief's "WHEN FINISHED" section), since no eleventh task is defined.
+- **D2 trigger built as sourced-core-only (no risk narrowing).** The spec's D2 trigger
+  includes a simplified risk-criteria OR-clause (age≤50, TNBC, family history, prior
+  breast ca, male sex, founder ancestry, metastatic). §8 item 1 and the prime directive
+  say these simplified NCCN stand-ins must be sourced before implementation and must not
+  be implemented from model knowledge. The D2 build note authorizes the "pending/unordered
+  detection" as sourced and safe. Resolution: D2 fires on `diagnosis_confirmed == TRUE AND
+  germline_testing_done == none` (the fully-sourced core, spec §1.1) and the risk-narrowing
+  OR-clause is DISABLED (`meta.disabled_criteria`). This is the safe direction — it can
+  only over-flag a pending germline decision, never miss one; implementing the simplified
+  criteria could *exclude* a patient who warrants testing (a missed omission — the exact
+  failure the product exists to prevent). Flagged in VERIFY.
+- **Tier-2 `pending` is trigger-only.** Per §1.1, the completeness verdict counts a Tier-2
+  decision as pending purely from `trigger()`; no R-0 utility gate is applied to D2–D7
+  (their R-0s depend on judgment inputs like "immunotherapy is a candidate line" that are
+  asked, not derived). D1 alone runs the full G-2→trigger→R-0→eligibility→fit→timing chain.
 - **Fresh Concordance app supersedes Assay Navigator.** The prior `src/` was the older
   "Assay Navigator" product (live-updating recommendation list). Concordance is a
   distinct product per the v2 spec (deterministic completeness check, Evaluate-gated,
@@ -67,6 +97,13 @@ _(none yet)_
   mapping "T11" to the SUMMARY deliverable is acceptable.
 - Confirm removing the old Assay Navigator `src/` (recoverable from the checkpoint
   commit) is acceptable.
+- **D1 clinical logic matches the spec as written; clinical validity needs human review.**
+  In particular confirm: (a) the ASCO/NICE fit tables read from `recurrence_assays_kb.json`
+  are current; (b) the eligibility gates E1-1..E1-7 are correctly scoped per assay; (c) the
+  turnaround numerics (Oncotype 14d, MammaPrint 6 business days) faithfully represent the KB.
+- **D2 over-flags by design** (see DECISIONS): every confirmed diagnosis with no germline
+  test on record shows D2 pending. Confirm this broad posture is acceptable until the NCCN
+  risk criteria are sourced, or narrow it with sourced criteria.
 - **G-8 NGS panel-staleness is disabled**, not implemented: detecting that a prior
   somatic NGS predates a "materially expanded panel" needs a panel-version reference
   date that is not in any source file (§8 item 3). The advisory notes a prior NGS exists
