@@ -91,6 +91,14 @@ This log is the first thing the human reads. Written after every task.
   modality/warnings and state plainly that no assay recommendation is made. Full-tree
   render smoke test (renderToStaticMarkup) passes (5 tests).
 
+- **T9 — Visual design** — Rewrote `src/styles/index.css` for a clinical, dense, precise
+  aesthetic: no emoji, squared corners, IBM Plex Mono for all values/IDs/sources, Inter for
+  prose. Semantic colour used only for meaning — eligible (green) / not-eligible (red) /
+  indeterminate (amber) / guideline-disagreement (purple) / company-claim (orange) — never
+  decoration. Persistent dark header carries the "educational concept, not for patient care"
+  notice. Gate checklists render as bordered data tables; ASCO/NICE as separate columns;
+  company vs neutral claims as distinct coloured blocks. Build clean; 92 tests pass.
+
 ---
 
 ## BLOCKED
