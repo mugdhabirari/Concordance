@@ -99,11 +99,26 @@ This log is the first thing the human reads. Written after every task.
   notice. Gate checklists render as bordered data tables; ASCO/NICE as separate columns;
   company vs neutral claims as distinct coloured blocks. Build clean; 92 tests pass.
 
+- **T10 — Tests & coverage** — `npm test` (vitest) green: **116 tests across 7 files**.
+  Added `src/engine/unknownPaths.test.js` (24 tests) covering every unknown-field path:
+  Kleene combinators, `deriveSubtype` indeterminacy, D1 trigger/R-0/eligibility/fit unknown
+  paths, every Tier-2 trigger INDETERMINATE, and all Tier-2 eligibility/fit/timing
+  NOT_IMPLEMENTED surfaces. The engine is fully testable with zero UI (patient object in →
+  result out); the React tree has a `renderToStaticMarkup` smoke test.
+
+  **Coverage (`npm run coverage`):**
+  - All files: 93.1% stmts · 78.4% branch · 94.5% funcs · 95.5% lines
+  - `src/engine`: **96.9% stmts · 85.5% branch · 98.4% funcs · 97.7% lines**
+  - `src/engine/decisions`: 92.7% stmts · 100% funcs · 95.1% lines
+  - `patientModel.js`: 96/96/100/100. `triLogic.js`: 97.9/92.9/100/100.
+  UI components are exercised by the render smoke test rather than line-by-line unit tests
+  (the engine, which must be correct, carries the deep coverage per T10's intent).
+
 ---
 
 ## BLOCKED
 
-_(none yet)_
+_(none — no task required clinical content beyond the source files.)_
 
 ---
 
