@@ -1,0 +1,248 @@
+{
+  "meta": {
+    "tumor_type": "NSCLC",
+    "snapshot": "mid-2026",
+    "sources": [
+      "NCCN NSCLC Guidelines (living, V.3.2025+)",
+      "ASCO Living Guidelines - Stage IV NSCLC with/without driver alterations",
+      "CAP-IASLC-AMP Molecular Testing Guideline"
+    ],
+    "disclaimer": "Educational concept, not a clinical tool. General guideline-level summary; verify against current guideline version. Prevalence approximate and population-dependent; agents illustrative, not a treatment recommendation."
+  },
+  "biomarkers": [
+    {
+      "id": "egfr_sensitizing",
+      "gene": "EGFR",
+      "alteration": "exon 19 deletion, L858R",
+      "class": "SNV/indel",
+      "prevalence": "~15%",
+      "detects": "activating mutations in the EGFR kinase domain",
+      "decision": "Selects first-line EGFR TKI; unlocks adjuvant osimertinib in resected disease.",
+      "agents": ["osimertinib", "osimertinib + chemo", "amivantamab + lazertinib"],
+      "modality": ["tissue NGS", "plasma", "PCR"],
+      "timing": "before 1L",
+      "status": "category 1 (non-squamous)",
+      "caveat": "Distinguish from exon 20 insertions - different drugs."
+    },
+    {
+      "id": "egfr_exon20",
+      "gene": "EGFR",
+      "alteration": "exon 20 insertion",
+      "class": "insertion",
+      "prevalence": "~2%",
+      "detects": "in-frame insertions in EGFR exon 20",
+      "decision": "Directs to exon 20-specific therapy; classic EGFR TKIs largely ineffective.",
+      "agents": ["amivantamab-based"],
+      "modality": ["tissue NGS", "plasma NGS"],
+      "timing": "before 1L",
+      "status": "recommended",
+      "caveat": "Hotspot PCR panels may miss these - NGS preferred."
+    },
+    {
+      "id": "egfr_resistance",
+      "gene": "EGFR",
+      "alteration": "T790M, C797S",
+      "class": "SNV",
+      "prevalence": "acquired",
+      "detects": "acquired resistance after progression on an EGFR TKI",
+      "decision": "Guides next-line therapy at progression.",
+      "agents": ["osimertinib (if TKI-naive to it)", "later-line strategies"],
+      "modality": ["plasma", "tissue"],
+      "timing": "at progression",
+      "status": "recommended",
+      "caveat": "Resistance mechanism depends on prior agent; re-test at progression."
+    },
+    {
+      "id": "alk",
+      "gene": "ALK",
+      "alteration": "rearrangement / fusion",
+      "class": "fusion",
+      "prevalence": "~4-5%",
+      "detects": "ALK gene fusions",
+      "decision": "First-line ALK TKI; adjuvant alectinib in resected stage IB-IIIA.",
+      "agents": ["alectinib", "brigatinib", "lorlatinib"],
+      "modality": ["IHC screen", "FISH", "NGS"],
+      "timing": "before 1L / post-resection",
+      "status": "category 1 (non-squamous)",
+      "caveat": "Adjuvant uptake lags approvals - status often unknown before chemo starts."
+    },
+    {
+      "id": "ros1",
+      "gene": "ROS1",
+      "alteration": "rearrangement / fusion",
+      "class": "fusion",
+      "prevalence": "~1-2%",
+      "detects": "ROS1 gene fusions",
+      "decision": "First-line ROS1-directed therapy.",
+      "agents": ["entrectinib", "crizotinib", "repotrectinib"],
+      "modality": ["FISH", "NGS", "IHC screen"],
+      "timing": "before 1L",
+      "status": "recommended",
+      "caveat": ""
+    },
+    {
+      "id": "braf",
+      "gene": "BRAF",
+      "alteration": "V600E",
+      "class": "SNV",
+      "prevalence": "~2%",
+      "detects": "BRAF V600E mutation",
+      "decision": "Opens BRAF/MEK-directed therapy; prognostic weight.",
+      "agents": ["dabrafenib + trametinib", "encorafenib + binimetinib"],
+      "modality": ["tissue NGS", "plasma NGS"],
+      "timing": "before 1L",
+      "status": "recommended",
+      "caveat": ""
+    },
+    {
+      "id": "met_exon14",
+      "gene": "MET",
+      "alteration": "exon 14 skipping",
+      "class": "splice",
+      "prevalence": "~3%",
+      "detects": "splice-site alterations causing exon 14 skipping",
+      "decision": "MET-directed therapy.",
+      "agents": ["capmatinib", "tepotinib"],
+      "modality": ["NGS (RNA-based improves sensitivity)"],
+      "timing": "before 1L",
+      "status": "recommended",
+      "caveat": ""
+    },
+    {
+      "id": "met_amp",
+      "gene": "MET",
+      "alteration": "amplification",
+      "class": "CNV",
+      "prevalence": "variable",
+      "detects": "increased MET copy number",
+      "decision": "Primary driver or acquired resistance (e.g. post-osimertinib).",
+      "agents": ["MET-directed strategies"],
+      "modality": ["CNV-capable NGS"],
+      "timing": "1L and at progression",
+      "status": "emerging / resistance",
+      "caveat": "Interpretation depends on amplification level and context."
+    },
+    {
+      "id": "ret",
+      "gene": "RET",
+      "alteration": "fusion",
+      "class": "fusion",
+      "prevalence": "~1-2%",
+      "detects": "RET gene fusions",
+      "decision": "RET-directed therapy.",
+      "agents": ["selpercatinib", "pralsetinib"],
+      "modality": ["NGS (fusion-capable)"],
+      "timing": "before 1L",
+      "status": "recommended",
+      "caveat": ""
+    },
+    {
+      "id": "kras_g12c",
+      "gene": "KRAS",
+      "alteration": "G12C",
+      "class": "SNV",
+      "prevalence": "~13%",
+      "detects": "the G12C point mutation (subset of KRAS)",
+      "decision": "Opens a G12C-directed option, currently in the previously-treated setting.",
+      "agents": ["sotorasib", "adagrasib"],
+      "modality": ["tissue NGS", "plasma"],
+      "timing": "before 1L (informs sequencing)",
+      "status": "recommended",
+      "caveat": "Only the G12C subset is currently targetable."
+    },
+    {
+      "id": "ntrk",
+      "gene": "NTRK1/2/3",
+      "alteration": "fusion",
+      "class": "fusion",
+      "prevalence": "<1%",
+      "detects": "NTRK gene fusions",
+      "decision": "Tumor-agnostic TRK-directed therapy.",
+      "agents": ["larotrectinib", "entrectinib"],
+      "modality": ["fusion-capable NGS"],
+      "timing": "before 1L",
+      "status": "recommended",
+      "caveat": "Rare - best captured on a broad panel."
+    },
+    {
+      "id": "her2",
+      "gene": "HER2 (ERBB2)",
+      "alteration": "activating mutation",
+      "class": "SNV/indel",
+      "prevalence": "~2-3%",
+      "detects": "activating ERBB2 mutations (distinct from HER2 amplification)",
+      "decision": "HER2-directed therapy.",
+      "agents": ["trastuzumab deruxtecan", "sevabertinib (previously treated)"],
+      "modality": ["tissue NGS", "plasma NGS"],
+      "timing": "before 1L / at progression",
+      "status": "recommended",
+      "caveat": "Landscape actively expanding."
+    },
+    {
+      "id": "nrg1",
+      "gene": "NRG1",
+      "alteration": "fusion",
+      "class": "fusion",
+      "prevalence": "<1%",
+      "detects": "NRG1 gene fusions",
+      "decision": "NRG1-directed therapy.",
+      "agents": ["zenocutuzumab"],
+      "modality": ["fusion-capable NGS (RNA-based improves detection)"],
+      "timing": "before 1L",
+      "status": "added V.3.2025",
+      "caveat": "Recent addition - illustrates why the KB needs versioning."
+    },
+    {
+      "id": "pdl1",
+      "gene": "PD-L1",
+      "alteration": "protein expression (TPS)",
+      "class": "IHC",
+      "prevalence": "n/a",
+      "detects": "PD-L1 protein expression by IHC",
+      "decision": "Immunotherapy eligibility; monotherapy vs combination.",
+      "agents": ["pembrolizumab-based and others"],
+      "modality": ["IHC only - never ctDNA"],
+      "timing": "before 1L",
+      "status": "category 1",
+      "caveat": "Assess after ruling out drivers; IO before excluding a driver can raise toxicity."
+    }
+  ],
+  "context_rules": [
+    {
+      "id": "A",
+      "when": {"stage": "advanced", "histology": "non_squamous", "tx": "naive", "tissue": "adequate"},
+      "recommend": ["comprehensive tissue NGS panel (all drivers)", "PD-L1 IHC"],
+      "flag": "results before first-line"
+    },
+    {
+      "id": "B",
+      "when": {"tissue": "limited"},
+      "recommend": ["plasma ctDNA (elevated to indicated)"],
+      "flag": "run concurrent or plasma-first; reflex to tissue if negative; ctDNA cannot supply PD-L1"
+    },
+    {
+      "id": "C",
+      "when": {"histology": "squamous"},
+      "recommend": ["PD-L1 IHC (primary)"],
+      "flag": "NGS = consider; escalate in never-smokers, small/mixed biopsy, younger patients"
+    },
+    {
+      "id": "D",
+      "when": {"stage": "early"},
+      "recommend": ["EGFR", "ALK", "PD-L1"],
+      "flag": "unlocks adjuvant osimertinib, adjuvant alectinib, perioperative IO; broader panel increasingly relevant"
+    },
+    {
+      "id": "E",
+      "when": {"tx": "progressed", "prior": "targeted"},
+      "recommend": ["resistance testing (EGFR T790M/C797S, MET amplification, histologic transformation)"],
+      "flag": "re-biopsy or plasma at progression"
+    },
+    {
+      "id": "F",
+      "when": {"tx": "progressed", "prior": "io_or_chemo", "prior_genotyping": false},
+      "recommend": ["ensure comprehensive genotyping completed"],
+      "flag": "a driver may still be actionable and was potentially missed upfront"
+    }
+  ]
+}

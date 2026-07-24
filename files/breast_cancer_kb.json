@@ -1,0 +1,186 @@
+{
+  "meta": {
+    "tumor_type": "Breast cancer",
+    "snapshot": "mid-2026",
+    "sources": [
+      "NCCN Breast Cancer Guidelines (living)",
+      "ASCO - Biomarkers for Systemic Therapy in Metastatic Breast Cancer (and updates)",
+      "ASCO/CAP ER-PR and HER2 testing guidelines",
+      "Ontario Health (CCO) multigene assay guideline"
+    ],
+    "disclaimer": "Educational concept, not a clinical tool. General guideline-level summary; verify against current guideline version. Prevalence approximate and population-dependent; agents/assays illustrative, not a treatment recommendation.",
+    "subtypes": ["HR+/HER2-", "HER2+", "TNBC"]
+  },
+  "biomarkers": [
+    {
+      "id": "er_pr",
+      "gene": "ER / PR",
+      "alteration": "receptor expression",
+      "setting": "all",
+      "prevalence": "~65-70% HR+",
+      "detects": "estrogen and progesterone receptor expression by IHC",
+      "decision": "Establishes HR status - endocrine-therapy backbone and half of the subtype definition.",
+      "agents": ["aromatase inhibitor", "tamoxifen", "fulvestrant"],
+      "modality": ["IHC"],
+      "timing": "at diagnosis",
+      "status": "foundational, category 1",
+      "caveat": "Foundational - nearly every HR+ decision flows from this."
+    },
+    {
+      "id": "her2",
+      "gene": "HER2",
+      "alteration": "overexpression / amplification; low; ultralow",
+      "setting": "all",
+      "prevalence": "~15-20% positive; ~50%+ of HER2- are low",
+      "detects": "HER2 protein/gene status including HER2-low (IHC 1+/2+ non-amplified) and HER2-ultralow (IHC 0 faint)",
+      "decision": "HER2+ unlocks HER2-directed therapy; HER2-low/ultralow unlocks ADC eligibility in HER2- disease.",
+      "agents": ["trastuzumab-based", "trastuzumab deruxtecan"],
+      "modality": ["IHC", "ISH"],
+      "timing": "at diagnosis; reassess in metastatic",
+      "status": "foundational, category 1",
+      "caveat": "Read HER2- for where on the spectrum it sits - never ctDNA."
+    },
+    {
+      "id": "recurrence_assay",
+      "gene": "Genomic recurrence assay",
+      "alteration": "multigene expression signature",
+      "setting": "early HR+/HER2-",
+      "prevalence": "n/a",
+      "detects": "recurrence-risk score from a multigene expression signature",
+      "decision": "Whether adjuvant chemo adds benefit; low-risk supports omitting it. Some inform endocrine duration.",
+      "agents": ["Oncotype DX", "MammaPrint", "Prosigna", "EndoPredict", "Breast Cancer Index"],
+      "modality": ["multigene expression (tissue)"],
+      "timing": "post-surgery",
+      "status": "recommended",
+      "caveat": "Assays not interchangeable in every scenario; node and menopausal status shape which evidence applies."
+    },
+    {
+      "id": "pik3ca",
+      "gene": "PIK3CA",
+      "alteration": "activating mutation (exons 7, 9, 20)",
+      "setting": "metastatic HR+/HER2-",
+      "prevalence": "~35-40%",
+      "detects": "activating PIK3CA mutations",
+      "decision": "Opens PI3K-directed therapy in HR+/HER2- metastatic disease.",
+      "agents": ["alpelisib + fulvestrant", "inavolisib-based"],
+      "modality": ["tissue NGS", "ctDNA NGS"],
+      "timing": "metastatic",
+      "status": "recommended (strong)",
+      "caveat": "Test even if ESR1 already found - distinct, non-mutually-exclusive mechanisms. If ctDNA negative, reflex to tissue."
+    },
+    {
+      "id": "esr1",
+      "gene": "ESR1",
+      "alteration": "acquired mutation",
+      "setting": "metastatic HR+/HER2- (at progression)",
+      "prevalence": "up to ~40% post-AI",
+      "detects": "acquired ESR1 mutations emerging under endocrine-therapy pressure",
+      "decision": "Directs to ESR1-targeted endocrine therapy after progression.",
+      "agents": ["elacestrant"],
+      "modality": ["ctDNA preferred"],
+      "timing": "at progression",
+      "status": "recommended",
+      "caveat": "Emergent/subclonal - timing and ctDNA specimen matter."
+    },
+    {
+      "id": "akt_pathway",
+      "gene": "AKT pathway (PIK3CA / AKT1 / PTEN)",
+      "alteration": "pathway alterations",
+      "setting": "metastatic HR+/HER2-",
+      "prevalence": "~50% pathway-level",
+      "detects": "alterations across the PI3K/AKT/PTEN axis",
+      "decision": "Opens AKT-inhibitor therapy in HR+/HER2- metastatic disease.",
+      "agents": ["capivasertib + fulvestrant"],
+      "modality": ["tissue NGS", "ctDNA NGS"],
+      "timing": "metastatic",
+      "status": "recommended",
+      "caveat": "Broadens targetable population beyond PIK3CA alone."
+    },
+    {
+      "id": "germline_brca",
+      "gene": "Germline BRCA1/2",
+      "alteration": "inherited pathogenic variant (PALB2 emerging)",
+      "setting": "early high-risk & metastatic",
+      "prevalence": "~5% of all breast cancer",
+      "detects": "inherited pathogenic BRCA1/2 variants",
+      "decision": "PARP-inhibitor eligibility (metastatic); adjuvant olaparib in high-risk early disease; family-screening implications.",
+      "agents": ["olaparib", "talazoparib"],
+      "modality": ["germline test (blood / saliva)"],
+      "timing": "at diagnosis (high-risk early) / metastatic workup",
+      "status": "recommended",
+      "caveat": "Germline != somatic - tumor NGS does not substitute."
+    },
+    {
+      "id": "pdl1_tnbc",
+      "gene": "PD-L1",
+      "alteration": "protein expression",
+      "setting": "metastatic TNBC",
+      "prevalence": "subset",
+      "detects": "PD-L1 expression by IHC in triple-negative disease",
+      "decision": "Immunotherapy eligibility in metastatic TNBC.",
+      "agents": ["pembrolizumab + chemo"],
+      "modality": ["IHC (assay-specific)"],
+      "timing": "metastatic TNBC workup",
+      "status": "recommended (TNBC)",
+      "caveat": "Assay-specific and not interchangeable across drugs; never ctDNA."
+    },
+    {
+      "id": "tumor_agnostic",
+      "gene": "MSI-H / dMMR · TMB-high · NTRK",
+      "alteration": "tumor-agnostic markers",
+      "setting": "advanced / refractory",
+      "prevalence": "rare in breast",
+      "detects": "mismatch-repair deficiency / MSI, high TMB, or NTRK fusions",
+      "decision": "Opens tumor-agnostic immunotherapy or TRK-directed options.",
+      "agents": ["pembrolizumab", "TRK inhibitors"],
+      "modality": ["NGS", "IHC"],
+      "timing": "advanced / refractory",
+      "status": "recommended (tumor-agnostic)",
+      "caveat": "Rare in breast but worth capturing on a comprehensive panel."
+    }
+  ],
+  "context_rules": [
+    {
+      "id": "A",
+      "when": {"stage": "any_new_diagnosis"},
+      "recommend": ["ER / PR IHC", "HER2 IHC/ISH (read low/ultralow)"],
+      "flag": "defines subtype; gates all subsequent rules"
+    },
+    {
+      "id": "B",
+      "when": {"stage": "early", "subtype": "HR+/HER2-", "nodes": "N0 or 1-3 postmenopausal"},
+      "recommend": ["genomic recurrence-risk assay"],
+      "flag": "low-risk result supports omitting adjuvant chemo"
+    },
+    {
+      "id": "C",
+      "when": {"stage": "early", "risk": "high"},
+      "recommend": ["germline BRCA1/2"],
+      "flag": "adjuvant olaparib eligibility; genetic-counseling referral"
+    },
+    {
+      "id": "D",
+      "when": {"stage": "metastatic", "subtype": "HR+/HER2-"},
+      "recommend": ["NGS (tissue or ctDNA): PIK3CA + AKT pathway", "germline BRCA", "ESR1 (ctDNA) at progression"],
+      "flag": "if ctDNA negative for PIK3CA, reflex to tissue"
+    },
+    {
+      "id": "E",
+      "when": {"stage": "metastatic", "subtype": "TNBC"},
+      "recommend": ["PD-L1 IHC", "germline BRCA", "comprehensive NGS (MSI-H/dMMR, TMB, NTRK)"],
+      "flag": "tumor-agnostic options independent of subtype"
+    },
+    {
+      "id": "F",
+      "when": {"stage": "metastatic", "subtype": "HER2-"},
+      "recommend": ["assess HER2-low / ultralow status"],
+      "flag": "determines antibody-drug-conjugate eligibility"
+    },
+    {
+      "id": "G",
+      "when": {"tissue": "limited", "note": "suspected temporal evolution"},
+      "recommend": ["ctDNA (essential for ESR1, convenient for PIK3CA/AKT)"],
+      "flag": "test metastatic-site specimen when possible; HER2 and PD-L1 still require tissue IHC"
+    }
+  ]
+}

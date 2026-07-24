@@ -1,0 +1,178 @@
+{
+  "meta": {
+    "domain": "Breast cancer genomic recurrence-risk assays",
+    "purpose": "Durable, sourced reference on early-stage HR+/HER2- recurrence assays. Feeds the Layer 2 product comparison now; reusable for future features (test-detail pages, evidence library, FAQ).",
+    "snapshot_date": "2026-07",
+    "review_cadence": "quarterly",
+    "scope_note": "Covers the genomic recurrence-risk category only (early-stage, adjuvant-chemo decision). Primary detail on Oncotype DX, Prosigna, MammaPrint; lighter entries for EndoPredict and Breast Cancer Index, which appear in the same guidelines.",
+    "disclaimer": "Educational/reference use, not a clinical tool. Guideline- and label-level summary; verify against current source versions. Company claims are tagged as such and are not neutral fact. Numeric cutoffs from package inserts are marked where not independently confirmed.",
+    "sources": {
+      "S1": "Prosigna official site (prosigna.com/why-prosigna), fetched 2026-07",
+      "S2": "Exact Sciences / Oncotype DX provider pages: clinical-evidence, how-it-compares (exactsciences.com), fetched 2026-07",
+      "S3": "Agendia / MammaPrint official site + Landmark Trials page (agendia.com), fetched 2026-07",
+      "S4": "ASCO 2022 Guideline Update — Biomarkers for Adjuvant Endocrine and Chemotherapy in Early-Stage Breast Cancer (J Clin Oncol 2022;40:1816-1837)",
+      "S5": "NICE DG58 (migrated to HTG719, May 2024) — Tumour profiling tests to guide adjuvant chemotherapy decisions in early breast cancer",
+      "S6": "Systematic review: GEP tests in LN+ early breast cancer (Breast Cancer Res Treat 2024, PMC11930876)"
+    }
+  },
+
+  "cross_cutting_concepts": {
+    "prognostic_vs_predictive": {
+      "prognostic": "Estimates risk of recurrence (how likely the cancer returns) independent of treatment.",
+      "predictive": "Estimates whether a specific treatment (here, chemotherapy) will change the outcome.",
+      "neutral_verdict": "All of these assays are prognostic (S4, S5, S6 agree). Only Oncotype DX has predictive evidence for chemotherapy benefit, and NICE rates even that as UNCERTAIN (S5), while Exact Sciences markets it as definitive level-1 evidence (S2). This gap between company claim and neutral verdict is a key honest point for any comparison."
+    },
+    "hard_stops_both_guidelines": [
+      "Do NOT use these assays for HER2-positive or triple-negative (TNBC) disease — they are validated for HR+/HER2- only (S4).",
+      "Do NOT use in patients with 4+ positive nodes — no supporting evidence (S4)."
+    ],
+    "guideline_disagreement": "ASCO (S4) and NICE (S5) reach different conclusions from similar evidence, especially in node-positive disease. A neutral tool should surface the disagreement rather than pretend one right answer exists.",
+    "discordance_between_tests": "The tests measure largely different genes and can disagree on the same patient (e.g., Oncotype vs Prosigna were discordant in a majority of cases in TransATAC per company framing). Which test is ordered can therefore change the recommendation — the core rationale for a decision-support comparison.",
+    "risk_categories_differ": "Prosigna: 3 bands (low/intermediate/high). MammaPrint: 2 (high/low), with UltraLow as a subset of Low. Oncotype DX: originally 3, later publications use 2. EndoPredict: 2 (low/high). (S6)",
+    "nice_economic_model_note": "NICE's model estimated Oncotype DX would lead to ~594 fewer women having chemo per 1,000 tested, vs ~40 for EndoPredict or Prosigna — BUT NICE explicitly cautioned there was insufficient head-to-head evidence to compare tests directly (S5). Always cite the caveat with the number."
+  },
+
+  "eligibility_gates_model": {
+    "concept": "Eligibility (can this test be ordered at all?) is distinct from and PRIOR to appropriateness/fit (is it the right choice for this patient?). Each test has hard prerequisites that must already be true before ordering; a test can be a good conceptual fit yet the patient is ineligible because a gate is unmet. The tool should distinguish 'not eligible (reason)' from merely 'weaker fit'. Gates are highly test- and tumor-specific.",
+    "category_gates_all_recurrence_assays": [
+      {"gate": "Established invasive breast cancer diagnosis (pathology confirmed) — you cannot risk-stratify a cancer not yet diagnosed", "type": "diagnosis", "source": "clinical eligibility"},
+      {"gate": "Hormone-receptor positive (ER+ and/or PR+)", "type": "receptor", "source": "S4"},
+      {"gate": "HER2-negative", "type": "receptor", "source": "S4"},
+      {"gate": "Early-stage disease (roughly Stage I-II; node limits are test-specific)", "type": "stage", "source": "S4, S5"},
+      {"gate": "Typically ordered before adjuvant systemic therapy (treatment-naive for the adjuvant chemo decision); prior neoadjuvant chemotherapy generally makes chemo-decision assays inapplicable", "type": "treatment", "source": "clinical eligibility; MammaPrint validated on untreated patients (S3)"}
+    ],
+    "note": "BCI is the exception that proves the rule: it guides the EXTENDED-endocrine decision and therefore requires the OPPOSITE treatment gate — the patient must have ALREADY completed ~5 years of endocrine therapy. Gates can be test-specific to the point of being opposite, which is why eligibility must be modeled per-test, not category-wide."
+  },
+
+  "guideline_rules": {
+    "description": "Recommendation by menopausal status x nodal status, for HR+/HER2- early breast cancer. Used to compute per-patient 'fit' in Layer 2. 'inconclusive'/'not recommended' are meaningful signals, not just absence.",
+    "asco_2022_S4": {
+      "postmenopausal_or_over50": {
+        "node_negative": {"oncotype": "recommended", "mammaprint": "recommended", "prosigna": "recommended", "endopredict": "recommended", "bci": "recommended"},
+        "nodes_1_to_3": {"oncotype": "recommended", "mammaprint": "recommended", "endopredict": "recommended", "prosigna": "inconclusive", "bci": "not_addressed"}
+      },
+      "premenopausal_or_50_or_under": {
+        "node_negative": {"oncotype": "recommended", "mammaprint": "not_recommended", "prosigna": "not_recommended", "endopredict": "not_recommended", "bci": "not_recommended"},
+        "nodes_1_to_3": {"all": "not_recommended", "reason": "chemo benefit appears present regardless of genomic score in this group"}
+      },
+      "extended_endocrine_decision": {"bci": "recommended", "note": "BCI may guide extended endocrine therapy in node-negative or 1-3 node patients after 5 years of endocrine therapy"}
+    },
+    "nice_dg58_S5": {
+      "node_negative": {"oncotype": "option_if_intermediate_risk", "prosigna": "option_if_intermediate_risk", "endopredict": "option_if_intermediate_risk", "mammaprint": "not_recommended", "ihc4c": "not_recommended", "condition": "only if intermediate risk by a validated tool (Predict or Nottingham Prognostic Index) and record-level data shared"},
+      "nodes_1_to_3": {"mammaprint": "not_recommended", "prosigna": "not_recommended", "premenopausal_oncotype_endopredict_prosigna": "not_recommended", "note": "NICE is stricter than ASCO in node-positive disease; node-positive guidance has been subject to consultation/update — verify current HTG719 version"}
+    }
+  },
+
+  "tests": [
+    {
+      "id": "oncotype_dx",
+      "name": "Oncotype DX Breast Recurrence Score",
+      "company": "Genomic Health / Exact Sciences (Exact Sciences now Abbott)",
+      "completeness": "primary",
+      "eligibility_gates": [
+        {"gate": "Invasive HR+/HER2- breast cancer", "type": "diagnosis/receptor"},
+        {"gate": "Node-negative or 1-3 positive nodes", "type": "nodes"},
+        {"gate": "Invasive disease only — DCIS uses the separate Oncotype DX Breast DCIS Score, not this test", "type": "diagnosis"}
+      ],
+      "method": {"genes": "21-gene (16 cancer-related + 5 reference)", "platform": "RT-PCR", "specimen": "tumor tissue (core biopsy or surgical excision)", "source": "S2"},
+      "reports": {"score": "Recurrence Score 0-100", "risk_bands": "originally 3 (low/intermediate/high); later publications use 2", "also_reports": "underlying ER/PR/HER2 status", "numeric_cutoffs": "not confirmed from these sources — see package insert", "source": "S2, S5, S6"},
+      "regulatory": {"status": "Laboratory-developed test (LDT), CLIA lab (Redwood City); NOT FDA-cleared", "source": "S2"},
+      "validated_population": {"disease": "early-stage HR+/HER2-", "nodes": "node-negative and node-positive (1-3)", "source": "S2, S4"},
+      "prognostic_predictive": {"claim": "company claims BOTH prognostic AND predictive of chemo benefit ('only test with level 1 evidence...regardless of nodal status')", "neutral_view": "NICE rates predictive evidence as UNCERTAIN; prognostic ability accepted", "source": "S2 (claim), S5 (neutral)"},
+      "key_trials": [
+        {"name": "TAILORx", "detail": ">10,000 node-negative patients, 7 countries; prospective phase 3; most N0 can safely forgo chemo", "ref": "Sparano NEJM 2018"},
+        {"name": "RxPONDER", "detail": ">5,000 node-positive (1-3); most POSTmenopausal N1 can safely omit chemo (premenopausal benefit from chemo)", "ref": "Kalinsky NEJM 2021"},
+        {"name": "SEER registry", "detail": ">6,000; prognostic for breast-cancer-specific mortality", "ref": "Hortobagyi SABCS 2018"},
+        {"name": "TransATAC", "detail": "prognostic validation, node-neg and node-pos postmenopausal", "ref": "Dowsett JCO 2010"},
+        {"name": "Paik", "detail": "foundational node-negative validation", "ref": "Paik NEJM 2004"}
+      ],
+      "companion_tools": {"rsclin": "RSClin combines Recurrence Score with clinicopathologic features for individualized distant-recurrence and absolute chemo-benefit estimates"},
+      "turnaround": {"value": "~2 weeks", "source": "S2"},
+      "guideline_standing": {"summary": "highest recommendation across NCCN, ASCO, ESMO, St. Gallen, AGO; also NICE, AJCC", "source": "S2, S4, S5"},
+      "related_products": {"dcis_score": "separate Oncotype DX Breast DCIS Score for non-invasive (DCIS) disease"},
+      "caveats": [{"text": "SABCS 2024 data: African American women tend to have higher Recurrence Scores with similar survival — a population-level interpretation nuance, not an input the tool should act on", "source": "company press data"}]
+    },
+    {
+      "id": "prosigna",
+      "name": "Prosigna (PAM50 / ROR)",
+      "company": "Veracyte (on the NanoString nCounter platform)",
+      "completeness": "primary",
+      "eligibility_gates": [
+        {"gate": "POSTMENOPAUSAL — hard gate; validated/indicated in postmenopausal patients only", "type": "menopausal", "source": "S1, S5"},
+        {"gate": "HR+/HER2- early breast cancer: node-negative Stage I/II OR 1-3 positive nodes Stage II/IIIA", "type": "stage/nodes", "source": "S1"},
+        {"gate": "On or planned for adjuvant endocrine therapy; treatment-naive for the adjuvant decision", "type": "treatment", "source": "S1"}
+      ],
+      "method": {"genes": "PAM50-based: 50 subtype-classifier genes (+8 housekeeping, 6 positive, 8 negative controls)", "platform": "NanoString nCounter", "specimen": "tumor tissue", "source": "S1, S5"},
+      "reports": {"score": "Risk of Recurrence (ROR) score", "risk_bands": "3 (Low/Intermediate/High)", "also_reports": "Intrinsic Subtype (Luminal A, Luminal B, HER2-enriched, Basal-like)", "example_values": "site shows ROR 25 = ~4% (low), ROR 70 = ~21% (high)", "numeric_cutoffs": "exact ROR band boundaries not confirmed from these sources — see package insert", "source": "S1"},
+      "regulatory": {"status": "CE-marked; the only assay of the three built on the PAM50 intrinsic subtypes", "source": "S1"},
+      "validated_population": {"disease": "POSTmenopausal, early-stage HR+/HER2-", "nodes": "CE-marked for node-negative Stage I/II AND node-positive (1-3) Stage II/IIIA, on adjuvant endocrine therapy", "design_limit": "postmenopausal only by design", "source": "S1"},
+      "prognostic_predictive": {"claim": "PROGNOSTIC only — estimates 10-year distant recurrence risk; makes no direct chemo-benefit (predictive) claim", "source": "S1"},
+      "key_trials": [
+        {"name": "TransATAC (ATAC)", "detail": "prognostic validation in postmenopausal endocrine-treated patients", "ref": "Dowsett/Sestak"},
+        {"name": "ABCSG-8", "detail": "prognostic validation cohort", "ref": "Gnant/Filipits"},
+        {"name": "Danish cohort (PAM50 ROR)", "detail": "predicts 10-yr distant recurrence in postmenopausal endocrine-treated women", "ref": "Laenkholm JCO 2018"}
+      ],
+      "turnaround": {"value": "not specified on fetched page", "source": null},
+      "guideline_standing": {"summary": "recommended by NCCN, ASCO, ESMO (level I), St. Gallen, NICE — BUT ASCO rates node-positive use 'inconclusive' and NICE recommends against node-positive use", "source": "S1 (company), S4, S5"},
+      "caveats": [{"text": "Company cites TransATAC discordance (Prosigna vs Oncotype disagreed ~59%) with outcomes matching Prosigna's call better — this is company spin; record discordance as neutral fact, not the 'more accurate' claim", "source": "S1"}]
+    },
+    {
+      "id": "mammaprint",
+      "name": "MammaPrint (70-gene signature)",
+      "company": "Agendia",
+      "completeness": "primary",
+      "eligibility_gates": [
+        {"gate": "FDA use: Stage I/II, node-NEGATIVE, tumor <=5cm", "type": "stage/nodes", "source": "S3"},
+        {"gate": "CE use: extends to 1-3 positive nodes / stage III, usable irrespective of ER/HER2 status", "type": "stage/nodes", "source": "S3, S5"},
+        {"gate": "Best applied before systemic treatment — developed and validated on untreated patients", "type": "treatment", "source": "S3"}
+      ],
+      "method": {"genes": "70-gene; genome-wide, unbiased/data-driven gene selection (no preselection)", "platform": "microarray (also available via NGS on Illumina MiSeq, CE-marked)", "specimen": "tumor tissue (core biopsy or surgical resection, incl. FFPE)", "companion": "BluePrint molecular-subtyping test (adds ~80 genes; ~150 total with MammaPrint)", "source": "S3"},
+      "reports": {"score": "MammaPrint Index, scale -1 to +1", "risk_bands": "4 (High Risk 2, High Risk 1, Low Risk, UltraLow Risk); core binary High/Low", "cutoff": "index <=0 = high risk of distant metastasis in 10 yrs; >0 = low risk (<=10%)", "ultralow_note": "UltraLow is a subset within Low Risk", "source": "S3, S5"},
+      "regulatory": {"status": "FDA-cleared (510(k) K201902) AND CE-marked", "fda_label": "Stage I/II, node-NEGATIVE, tumor <=5cm; indicated as a PROGNOSTIC marker only", "ce_label": "broader: Stage I/II node-negative OR 1-3 positive nodes, and stage III; usable irrespective of ER/HER2 status", "source": "S3, S5"},
+      "validated_population": {"disease": "early-stage; per CE mark usable regardless of ER/HER2 status", "nodes": "node-negative (FDA) up to 1-3 nodes (CE / guidelines after MINDACT)", "design_note": "developed and validated on UNTREATED patients — result reflects tumor as-is, not post-endocrine-therapy", "source": "S3"},
+      "prognostic_predictive": {"claim": "FDA intended use = PROGNOSTIC only; newer real-world evidence (FLEX registry, 2025) argues predictive of chemo benefit", "neutral_view": "guidelines treat it as prognostic", "source": "S3 (label + company), S4/S5 (neutral)"},
+      "key_trials": [
+        {"name": "MINDACT", "detail": "independent phase 3 RCT (EORTC-10041/BIG3-04); clinically-high/MammaPrint-low patients safely avoided chemo; ~46% of would-be-chemo patients spared; 95% of clinical-high, up-to-3-node, MammaPrint-low patients distant-metastasis-free at 5 yrs without chemo", "ref": "Cardoso NEJM 2016; Piccart Lancet Oncol 2021"},
+        {"name": "STO-3", "detail": "20-year follow-up; identifies UltraLow-risk tumors with ~97% (2-5yr tamoxifen) vs ~94% (no tamoxifen) 20-yr breast-cancer-specific survival — very indolent disease", "ref": "Esserman JAMA Oncol 2017"},
+        {"name": "NBRST", "detail": "neoadjuvant registry; MammaPrint+BluePrint predict response to neoadjuvant therapy", "ref": "Whitworth 2022"},
+        {"name": "NSABP B-42", "detail": "extended endocrine; only MammaPrint Low-Risk derive significant benefit from extended endocrine therapy (~9.5% 10-yr DFS improvement)", "ref": "Rastogi JCO 2024"},
+        {"name": "IMPACt", "detail": "decision-impact; ~60% reduction in chemo use for clinical-high/MammaPrint-low; increased physician confidence in 72% of cases", "ref": "Soliman BMC Cancer 2020"}
+      ],
+      "turnaround": {"value": "~6 business days", "source": "S3"},
+      "guideline_standing": {"summary": "FDA-cleared; ASCO recommends (postmenopausal node-neg and 1-3 nodes); NICE recommends AGAINST use in node-negative AND in 1-3 node-positive (stricter than ASCO)", "source": "S3, S4, S5"},
+      "caveats": [
+        {"text": "'developed on untreated patients / not requiring 5 years of endocrine therapy' is a pointed positioning claim aimed at competitors — keep as company positioning, not neutral fact", "source": "S3"},
+        {"text": "2026 publication on racial disparities across MammaPrint/BluePrint subtypes — population-level nuance", "source": "S3"}
+      ]
+    },
+    {
+      "id": "endopredict",
+      "name": "EndoPredict (EPclin)",
+      "company": "Myriad Genetics",
+      "completeness": "secondary_stub",
+      "eligibility_gates": [
+        {"gate": "HR+/HER2- early breast cancer, node-negative or 1-3 nodes", "type": "stage/nodes", "source": "S5"},
+        {"gate": "Evidence predominantly postmenopausal", "type": "menopausal", "source": "S5, S6"}
+      ],
+      "method": {"score": "EPclin combines a 12-gene EP score with tumor size and nodal status", "source": "S5"},
+      "reports": {"cutoff": "EPclin <3.3 = low risk of 10-yr distant recurrence (<10%); >=3.3 = high risk", "risk_bands": "2 (low/high)", "source": "S5"},
+      "prognostic_predictive": {"claim": "company claims EPclin <3.3 also implies less likely to benefit from chemo (predictive) — treated cautiously by NICE", "source": "S5"},
+      "validated_population": {"note": "most evidence in postmenopausal women", "source": "S5, S6"},
+      "guideline_standing": {"summary": "ASCO recommends (postmenopausal node-neg and 1-3 nodes); NICE option in node-negative if intermediate risk", "source": "S4, S5"}
+    },
+    {
+      "id": "bci",
+      "name": "Breast Cancer Index (BCI)",
+      "company": "Hologic (Biotheranostics)",
+      "completeness": "secondary_stub",
+      "eligibility_gates": [
+        {"gate": "HR+/HER2- early breast cancer, node-negative or 1-3 nodes", "type": "stage/nodes", "source": "S4"},
+        {"gate": "OPPOSITE treatment gate: patient must have completed ~5 years of endocrine therapy — this test guides the EXTENDED-endocrine decision, not the upfront chemo decision", "type": "treatment/timing", "source": "S4"}
+      ],
+      "method": {"note": "gene-expression assay; distinctive feature is predicting benefit from EXTENDED endocrine therapy", "source": "S4"},
+      "prognostic_predictive": {"claim": "prognostic for recurrence AND predictive of extended-endocrine-therapy benefit (its differentiator vs the others)", "source": "S4"},
+      "validated_population": {"note": "postmenopausal; node-negative or 1-3 nodes, after 5 years of endocrine therapy (extended-endocrine decision)", "source": "S4"},
+      "guideline_standing": {"summary": "ASCO recommends BCI to guide EXTENDED endocrine therapy decisions; unique role vs chemo-decision tests", "source": "S4"}
+    }
+  ]
+}

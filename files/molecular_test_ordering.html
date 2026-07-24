@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molecular Test-Ordering Decision Support</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+
+:root{
+  --paper:#F8F8F6;
+  --panel:#FFFFFF;
+  --ink:#1C1B22;
+  --identity:#463C78;      /* genomic indigo — brand identity */
+  --identity-soft:#EEEBF6;
+  --indicated:#1F7A5C;     /* semantic: indicated */
+  --indicated-soft:#E4F1EB;
+  --consider:#9A6B0F;      /* semantic: consider */
+  --consider-soft:#F6EFDD;
+  --info:#5B6472;          /* semantic: informational / context */
+  --border:#E4E3DE;
+  --muted:#71717A;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
+  font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+.app{max-width:1120px;margin:0 auto;padding:34px 26px 64px;}
+
+/* disclaimer */
+.disclaimer{background:var(--identity-soft);border:1px solid #D8D2EC;border-radius:6px;
+  padding:11px 15px;font-size:12.5px;color:#3D3568;line-height:1.5;margin-bottom:26px;
+  display:flex;gap:10px;align-items:flex-start;}
+.disclaimer strong{font-weight:700;}
+.disclaimer .mk{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;
+  letter-spacing:.08em;background:var(--identity);color:#fff;padding:3px 7px;border-radius:3px;
+  white-space:nowrap;margin-top:1px;}
+
+/* header */
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--identity);font-weight:600;margin-bottom:10px;}
+h1{font-size:31px;font-weight:800;letter-spacing:-0.02em;margin:0 0 9px;}
+.subtitle{color:var(--muted);font-size:14.5px;max-width:660px;line-height:1.55;}
+
+/* layout */
+.grid{display:grid;grid-template-columns:290px 1fr;gap:24px;margin-top:30px;}
+@media(max-width:880px){.grid{grid-template-columns:1fr;}}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:22px;}
+
+/* controls */
+.control-block{margin-bottom:22px;}
+.control-block:last-child{margin-bottom:0;}
+.control-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--ink);margin-bottom:9px;}
+select{width:100%;font-family:'Inter',sans-serif;font-size:14px;font-weight:500;color:var(--ink);
+  border:1px solid var(--border);border-radius:6px;padding:10px 11px;background:var(--paper);cursor:pointer;}
+.seg{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;padding:9px 6px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;
+  background:var(--paper);color:var(--muted);border:none;cursor:pointer;transition:.15s;line-height:1.25;}
+.seg button.on{background:var(--identity);color:#fff;}
+.hint{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.45;}
+
+/* results */
+.res-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;flex-wrap:wrap;gap:8px;}
+.res-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);}
+.res-count{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--identity);font-weight:600;}
+.scenario-line{font-size:12.5px;color:var(--muted);margin-bottom:20px;line-height:1.5;}
+.scenario-line b{color:var(--ink);font-weight:600;}
+
+/* cascade */
+.cascade{position:relative;padding-left:24px;}
+.cascade::before{content:'';position:absolute;left:6px;top:6px;bottom:6px;width:2px;
+  background:linear-gradient(var(--identity),#C9C2E6);border-radius:2px;}
+.node{position:relative;margin-bottom:16px;}
+.node::before{content:'';position:absolute;left:-24px;top:20px;width:12px;height:12px;border-radius:50%;
+  background:var(--panel);border:2px solid var(--identity);}
+.node.consider::before{border-color:var(--consider);}
+.node.indicated::before{border-color:var(--indicated);}
+
+.card{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--panel);}
+.card-top{padding:14px 16px 13px;cursor:pointer;display:flex;justify-content:space-between;
+  align-items:flex-start;gap:12px;}
+.card-top:hover{background:var(--paper);}
+.card-left{flex:1;}
+.gene{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:700;color:var(--ink);
+  letter-spacing:.01em;margin-bottom:4px;}
+.gene .modality{font-family:'Inter',sans-serif;font-size:11px;font-weight:500;color:var(--muted);
+  margin-left:8px;letter-spacing:0;}
+.detects{font-size:12.5px;color:var(--muted);line-height:1.45;}
+.card-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+.tier{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.05em;padding:4px 8px;border-radius:4px;white-space:nowrap;}
+.tier.indicated{background:var(--indicated-soft);color:var(--indicated);}
+.tier.consider{background:var(--consider-soft);color:var(--consider);}
+.timing{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);white-space:nowrap;}
+.chev{color:var(--muted);font-size:12px;transition:transform .18s;user-select:none;}
+.node.open .chev{transform:rotate(90deg);}
+
+.card-body{max-height:0;overflow:hidden;transition:max-height .25s ease;background:var(--paper);
+  border-top:1px solid transparent;}
+.node.open .card-body{max-height:340px;border-top-color:var(--border);}
+.card-body-inner{padding:14px 16px;}
+.decision{display:flex;gap:9px;margin-bottom:11px;}
+.decision .arrow{color:var(--identity);font-weight:700;font-family:'IBM Plex Mono',monospace;}
+.decision .txt{font-size:13px;color:var(--ink);line-height:1.5;}
+.decision .txt b{font-weight:600;}
+.why{font-size:12px;color:var(--muted);line-height:1.55;padding-top:10px;border-top:1px dashed var(--border);}
+.why .lbl{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--identity);margin-right:6px;}
+
+/* notes */
+.notes{margin-top:20px;border-top:1px solid var(--border);padding-top:16px;}
+.note-flag{display:flex;gap:9px;font-size:12.5px;color:var(--ink);line-height:1.5;margin-bottom:9px;
+  background:var(--paper);border:1px solid var(--border);border-radius:6px;padding:11px 13px;}
+.note-flag .ico{font-family:'IBM Plex Mono',monospace;font-weight:700;color:var(--identity);}
+
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);}
+.leg{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+.leg .sw{width:11px;height:11px;border-radius:3px;}
+
+.footer{margin-top:20px;}
+.footer summary{cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;
+  color:var(--muted);letter-spacing:.02em;}
+.footer-body{font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:10px;max-width:780px;}
+.footer-body code{font-family:'IBM Plex Mono',monospace;background:var(--paper);border:1px solid var(--border);
+  border-radius:3px;padding:1px 5px;font-size:11.5px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="disclaimer">
+    <span class="mk">DEMO</span>
+    <span><strong>Educational concept — not a clinical decision tool and not for use in patient care.</strong>
+    Recommendations are illustrative and guideline-level. A production version would be sourced, dated, and versioned
+    against current NCCN / CAP / ASCO guidance. Always defer to a qualified clinician and current guidelines.</span>
+  </div>
+
+  <div class="eyebrow">Precision Oncology · Decision Support Concept</div>
+  <h1>Molecular Test-Ordering Assistant</h1>
+  <p class="subtitle">Given a cancer type, stage, and clinical context, surface which molecular tests are indicated,
+  why, and what treatment decision each one unlocks — so the right test is ordered early, and comprehensively.</p>
+
+  <div class="grid">
+
+    <!-- CONTROLS -->
+    <div class="panel">
+      <div class="control-block">
+        <div class="control-label">Cancer Type</div>
+        <select id="cancer" onchange="render()">
+          <option value="nsclc_nonsq">NSCLC — non-squamous</option>
+          <option value="nsclc_sq">NSCLC — squamous</option>
+          <option value="crc">Colorectal</option>
+          <option value="breast">Breast</option>
+          <option value="melanoma">Melanoma</option>
+          <option value="gist">GIST</option>
+        </select>
+      </div>
+
+      <div class="control-block">
+        <div class="control-label">Stage / Setting</div>
+        <div class="seg" id="seg-stage">
+          <button data-v="early" onclick="setSeg('stage','early')">Early / resectable</button>
+          <button data-v="advanced" class="on" onclick="setSeg('stage','advanced')">Advanced / metastatic</button>
+        </div>
+      </div>
+
+      <div class="control-block">
+        <div class="control-label">Treatment Status</div>
+        <div class="seg" id="seg-tx">
+          <button data-v="naive" class="on" onclick="setSeg('tx','naive')">Treatment-naive</button>
+          <button data-v="progressed" onclick="setSeg('tx','progressed')">Progressed on therapy</button>
+        </div>
+      </div>
+
+      <div class="control-block">
+        <div class="control-label">Tissue Availability</div>
+        <div class="seg" id="seg-tissue">
+          <button data-v="adequate" class="on" onclick="setSeg('tissue','adequate')">Adequate</button>
+          <button data-v="limited" onclick="setSeg('tissue','limited')">Limited / insufficient</button>
+        </div>
+        <div class="hint">Limited tissue is the most common real-world barrier to complete testing — it changes
+        what modality to reach for.</div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="panel">
+      <div class="res-head">
+        <span class="res-title">Recommended Tests</span>
+        <span class="res-count" id="count">—</span>
+      </div>
+      <div class="scenario-line" id="scenario">—</div>
+
+      <div class="cascade" id="cascade"></div>
+
+      <div class="notes" id="notes"></div>
+
+      <div class="legend">
+        <span class="leg"><span class="sw" style="background:var(--indicated);"></span>Indicated</span>
+        <span class="leg"><span class="sw" style="background:var(--consider);"></span>Consider</span>
+        <span class="leg" style="color:var(--muted);">Tap a card to see the decision it informs &amp; why</span>
+      </div>
+
+      <details class="footer">
+        <summary>Scope, sourcing &amp; what a production version would need</summary>
+        <div class="footer-body">
+          This concept covers a handful of flagship tumor types where biomarker testing is well-established and
+          relatively stable. Recommendations are expressed at a general, guideline level and are <b>not</b> a
+          substitute for current <code>NCCN</code> / <code>CAP-IASLC-AMP</code> / <code>ASCO</code> guidance, which
+          change frequently. A real product would require: (1) every recommendation sourced and dated to a specific
+          guideline version, with a named maintenance owner; (2) a regulatory assessment (clinical decision-support
+          software may meet the FDA device definition); (3) an <i>additive</i> posture — it suggests and explains,
+          never restricts, and always defers to clinical judgment; and (4) transparent reasoning on every output,
+          which is why each card shows its rationale rather than returning a black-box answer.
+        </div>
+      </details>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const ctx = { stage:'advanced', tx:'naive', tissue:'adequate' };
+
+function setSeg(group, val){
+  ctx[group === 'stage' ? 'stage' : group === 'tx' ? 'tx' : 'tissue'] = val;
+  const map = {stage:'seg-stage', tx:'seg-tx', tissue:'seg-tissue'};
+  document.querySelectorAll('#'+map[group]+' button').forEach(b=>{
+    b.classList.toggle('on', b.dataset.v === val);
+  });
+  render();
+}
+
+const CANCERS = {
+  nsclc_nonsq:'NSCLC (non-squamous)',
+  nsclc_sq:'NSCLC (squamous)',
+  crc:'Colorectal cancer',
+  breast:'Breast cancer',
+  melanoma:'Melanoma',
+  gist:'GIST'
+};
+
+// Knowledge base. tier: 'indicated' | 'consider'. Each entry returns tests for the scenario.
+function buildTests(cancer, s){
+  const T = [];
+  const naive = s.tx === 'naive';
+  const adv = s.stage === 'advanced';
+  const limited = s.tissue === 'limited';
+
+  if(cancer === 'nsclc_nonsq'){
+    if(adv){
+      T.push({tier:'indicated', gene:'Comprehensive NGS panel', mod:'tissue NGS',
+        detects:'EGFR, ALK, ROS1, BRAF, MET, RET, KRAS G12C, NTRK, HER2 (ERBB2) and more',
+        decision:'Selects first-line <b>targeted therapy</b> when an actionable driver is found — matched therapy outperforms chemo/IO in these subsets.',
+        why:'NSCLC has the most actionable biomarkers of any tumor. A single broad panel is preferred over sequential single-gene tests, which exhaust limited tissue and detect fewer drivers.',
+        timing:'before 1L'});
+      T.push({tier:'indicated', gene:'PD-L1', mod:'IHC',
+        detects:'PD-L1 tumor proportion score (TPS)',
+        decision:'Determines <b>immunotherapy</b> eligibility and whether IO monotherapy vs. combination is appropriate.',
+        why:'Fast-turnaround IHC; typically run as a reflex so the result is ready alongside the NGS panel.',
+        timing:'reflex'});
+      if(s.tx === 'progressed'){
+        T.push({tier:'indicated', gene:'Resistance NGS (repeat)', mod:'tissue or plasma',
+          detects:'Acquired resistance alterations (e.g. EGFR T790M/C797S, MET amplification, transformation)',
+          decision:'Guides <b>next-line</b> therapy selection at progression on a targeted agent.',
+          why:'Resistance mechanisms are actionable and differ by prior therapy; re-testing at progression changes management.',
+          timing:'at progression'});
+      }
+      T.push({tier: limited ? 'indicated' : 'consider', gene:'Plasma ctDNA (liquid biopsy)', mod:'blood NGS',
+        detects:'Same driver panel from circulating tumor DNA',
+        decision:'Provides an <b>actionable result faster</b>, or when tissue is insufficient for full profiling.',
+        why: limited
+          ? 'With limited tissue, plasma-first (or concurrent) avoids delaying therapy. Note: a negative plasma result does not rule out a driver — confirm on tissue when possible.'
+          : 'Complementary to tissue; useful to shorten time-to-result. Negative plasma does not rule out a driver.',
+        timing: limited ? 'reflex' : 'optional'});
+    } else {
+      T.push({tier:'indicated', gene:'EGFR', mod:'tissue NGS/PCR',
+        detects:'EGFR sensitizing mutations',
+        decision:'Determines eligibility for <b>adjuvant osimertinib</b> after resection.',
+        why:'Adjuvant targeted therapy improves disease-free survival in resected EGFR+ disease — but only if the mutation is identified.',
+        timing:'post-resection'});
+      T.push({tier:'indicated', gene:'ALK', mod:'IHC/FISH/NGS',
+        detects:'ALK rearrangement',
+        decision:'Determines eligibility for <b>adjuvant alectinib</b> in resected stage IB–IIIA disease.',
+        why:'Real-world uptake lags the approval — patients are started on chemo before ALK status is known, missing a more effective option.',
+        timing:'post-resection'});
+      T.push({tier:'consider', gene:'PD-L1', mod:'IHC',
+        detects:'PD-L1 TPS',
+        decision:'Informs perioperative <b>immunotherapy</b> considerations.',
+        why:'Increasingly relevant as IO moves into earlier-stage neoadjuvant/adjuvant settings.',
+        timing:'reflex'});
+    }
+  }
+
+  else if(cancer === 'nsclc_sq'){
+    T.push({tier:'indicated', gene:'PD-L1', mod:'IHC',
+      detects:'PD-L1 TPS',
+      decision:'Determines <b>immunotherapy</b> eligibility — the primary actionable result in squamous histology.',
+      why:'Fast IHC; the highest-yield single test in squamous NSCLC.',
+      timing:'reflex'});
+    T.push({tier:'consider', gene:'Comprehensive NGS panel', mod:'tissue NGS',
+      detects:'EGFR, ALK, ROS1 and other drivers',
+      decision:'May uncover a <b>targetable driver</b> despite squamous histology.',
+      why:'Driver frequency is lower in squamous, but testing is worthwhile in never-smokers, small/mixed biopsies, or younger patients where sampling may not reflect the full tumor.',
+      timing:'before 1L'});
+  }
+
+  else if(cancer === 'crc'){
+    if(adv){
+      T.push({tier:'indicated', gene:'RAS (KRAS / NRAS)', mod:'tissue NGS',
+        detects:'RAS activating mutations',
+        decision:'RAS <b>wild-type</b> is required for <b>anti-EGFR therapy</b> (cetuximab / panitumumab); RAS-mutant tumors do not benefit.',
+        why:'A foundational negative-selection biomarker — ordering anti-EGFR without RAS status risks an ineffective, costly therapy.',
+        timing:'before 1L'});
+      T.push({tier:'indicated', gene:'BRAF V600E', mod:'tissue NGS',
+        detects:'BRAF V600E mutation',
+        decision:'Opens a <b>BRAF-targeted regimen</b> and carries prognostic weight.',
+        why:'Distinct biology and treatment path; usually captured on the same NGS panel as RAS.',
+        timing:'before 1L'});
+      T.push({tier:'indicated', gene:'MMR / MSI', mod:'IHC or PCR/NGS',
+        detects:'Mismatch-repair deficiency / microsatellite instability',
+        decision:'MSI-high opens <b>immunotherapy</b> and flags possible <b>Lynch syndrome</b> for germline referral.',
+        why:'Dual clinical value — therapy selection plus hereditary cancer screening for the patient and family.',
+        timing:'before 1L'});
+      T.push({tier:'consider', gene:'HER2 (ERBB2)', mod:'IHC/ISH/NGS',
+        detects:'HER2 amplification/overexpression',
+        decision:'May open <b>HER2-directed</b> options in RAS/BRAF wild-type tumors.',
+        why:'Emerging actionable subset; increasingly part of comprehensive profiling.',
+        timing:'optional'});
+    } else {
+      T.push({tier:'indicated', gene:'MMR / MSI', mod:'IHC or PCR',
+        detects:'Mismatch-repair deficiency / microsatellite instability',
+        decision:'Guides <b>adjuvant chemo decisions</b> and screens for <b>Lynch syndrome</b>.',
+        why:'Universal MMR/MSI testing is recommended in colorectal cancer regardless of stage for hereditary screening.',
+        timing:'at diagnosis'});
+    }
+  }
+
+  else if(cancer === 'breast'){
+    T.push({tier:'indicated', gene:'ER / PR / HER2', mod:'IHC / ISH',
+      detects:'Hormone-receptor status and HER2 status',
+      decision:'Defines the <b>tumor subtype</b> — the backbone of the entire treatment plan (endocrine, HER2-directed, chemo).',
+      why:'The foundational biomarkers in breast cancer; every downstream decision depends on subtype.',
+      timing:'at diagnosis'});
+    if(adv){
+      T.push({tier:'indicated', gene:'PIK3CA', mod:'tissue/plasma NGS',
+        detects:'PIK3CA activating mutations',
+        decision:'Opens a <b>PI3K-targeted</b> option in HR+/HER2- disease.',
+        why:'Actionable in the metastatic HR+ setting; can be assessed from tissue or plasma.',
+        timing:'metastatic'});
+      T.push({tier:'consider', gene:'ESR1', mod:'plasma NGS',
+        detects:'ESR1 mutation (endocrine resistance)',
+        decision:'Informs switching to an <b>ESR1-directed endocrine therapy</b> after progression.',
+        why:'Emerges under endocrine-therapy pressure — best captured on plasma at progression.',
+        timing:'at progression'});
+      T.push({tier:'consider', gene:'Germline BRCA1/2', mod:'germline test',
+        detects:'Inherited BRCA1/2 pathogenic variants',
+        decision:'Opens <b>PARP-inhibitor</b> eligibility and carries family-screening implications.',
+        why:'Distinct from tumor testing — a germline assay with hereditary counseling attached.',
+        timing:'optional'});
+    } else {
+      T.push({tier:'consider', gene:'Recurrence-risk genomic assay', mod:'multigene expression',
+        detects:'Recurrence-risk score (multigene signature)',
+        decision:'Informs whether <b>adjuvant chemotherapy</b> adds benefit in early HR+/HER2- disease.',
+        why:'Helps de-escalate chemo where the genomic risk is low — a quality-of-life and cost win.',
+        timing:'post-surgery'});
+    }
+  }
+
+  else if(cancer === 'melanoma'){
+    T.push({tier:'indicated', gene:'BRAF V600', mod:'tissue NGS/PCR',
+      detects:'BRAF V600 mutations',
+      decision:'Determines eligibility for <b>BRAF/MEK-inhibitor</b> therapy.',
+      why:'The central actionable driver in melanoma; directly changes systemic treatment.',
+      timing: adv ? 'before 1L' : 'at diagnosis'});
+    if(adv){
+      T.push({tier:'consider', gene:'Comprehensive NGS panel', mod:'tissue NGS',
+        detects:'KIT, NRAS and other alterations',
+        decision:'May surface additional <b>targetable or prognostic</b> alterations, esp. in acral/mucosal subtypes.',
+        why:'Broader profiling adds yield in non-cutaneous melanoma where KIT alterations are more common.',
+        timing:'optional'});
+    }
+  }
+
+  else if(cancer === 'gist'){
+    T.push({tier:'indicated', gene:'KIT / PDGFRA', mod:'tissue NGS',
+      detects:'KIT and PDGFRA mutations (by exon)',
+      decision:'Selects the appropriate <b>TKI</b> and predicts sensitivity/resistance — specific exons respond to specific drugs.',
+      why:'GIST management is driven almost entirely by mutation type; exon-level detail changes drug choice.',
+      timing:'before 1L'});
+  }
+
+  return T;
+}
+
+function buildNotes(cancer, s){
+  const N = [];
+  if(s.tissue === 'limited'){
+    N.push('Limited tissue: prioritize a single comprehensive panel over sequential single-gene tests, and consider plasma-first to avoid a re-biopsy delay.');
+  }
+  if((cancer==='nsclc_nonsq' || cancer==='nsclc_sq') && s.stage==='advanced' && s.tx==='naive'){
+    N.push('Time-to-result matters: aim to have molecular results back before committing to first-line therapy, so a targetable driver is not missed.');
+  }
+  if(cancer==='crc'){
+    N.push('MMR/MSI carries a hereditary-cancer implication — a positive result should trigger genetic-counseling referral, not just therapy selection.');
+  }
+  if(cancer==='breast' && s.stage==='early'){
+    N.push('Subtype (ER/PR/HER2) is established first; genomic recurrence-risk assays refine the chemotherapy decision within HR+/HER2- disease.');
+  }
+  return N;
+}
+
+function render(){
+  const cancer = document.getElementById('cancer').value;
+  const tests = buildTests(cancer, ctx);
+  // sort indicated first
+  tests.sort((a,b)=> (a.tier==='indicated'?0:1) - (b.tier==='indicated'?0:1));
+
+  const stageTxt = ctx.stage==='early' ? 'early / resectable' : 'advanced / metastatic';
+  const txTxt = ctx.tx==='naive' ? 'treatment-naive' : 'progressed on therapy';
+  const tissueTxt = ctx.tissue==='limited' ? 'limited tissue' : 'adequate tissue';
+  document.getElementById('scenario').innerHTML =
+    `<b>${CANCERS[cancer]}</b> · ${stageTxt} · ${txTxt} · ${tissueTxt}`;
+
+  const nInd = tests.filter(t=>t.tier==='indicated').length;
+  document.getElementById('count').textContent =
+    `${tests.length} test${tests.length!==1?'s':''} · ${nInd} indicated`;
+
+  const cascade = document.getElementById('cascade');
+  cascade.innerHTML = tests.map((t,i)=>`
+    <div class="node ${t.tier}" id="node-${i}">
+      <div class="card">
+        <div class="card-top" onclick="toggle(${i})">
+          <div class="card-left">
+            <div class="gene">${t.gene}<span class="modality">${t.mod}</span></div>
+            <div class="detects">${t.detects}</div>
+          </div>
+          <div class="card-right">
+            <span class="tier ${t.tier}">${t.tier}</span>
+            <span class="timing">${t.timing}</span>
+            <span class="chev">▶</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-body-inner">
+            <div class="decision">
+              <span class="arrow">→</span>
+              <span class="txt">${t.decision}</span>
+            </div>
+            <div class="why"><span class="lbl">Why</span>${t.why}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  const notes = buildNotes(cancer, ctx);
+  document.getElementById('notes').innerHTML = notes.length
+    ? notes.map(n=>`<div class="note-flag"><span class="ico">!</span><span>${n}</span></div>`).join('')
+    : '';
+}
+
+function toggle(i){
+  document.getElementById('node-'+i).classList.toggle('open');
+}
+
+render();
+</script>
+</body>
+</html>

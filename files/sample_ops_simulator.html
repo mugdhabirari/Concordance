@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sample-to-Result Operations Simulator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+:root{
+  --paper:#F7F7F5;
+  --ink:#1A2332;
+  --cold:#2B6CB0;
+  --heat:#C2410C;
+  --stable:#0F766E;
+  --panel:#FFFFFF;
+  --border:#E2E2DE;
+  --muted:#6B7280;
+  --cold-band: rgba(43,108,176,0.07);
+  --heat-band: rgba(194,65,12,0.07);
+  --thaw-band: rgba(194,65,12,0.14);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
+  font-family:'IBM Plex Sans',sans-serif;}
+
+.app{max-width:1180px;margin:0 auto;padding:36px 28px 60px;}
+
+/* ---------- header ---------- */
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--heat);font-weight:600;margin-bottom:10px;}
+h1{font-size:30px;font-weight:700;margin:0 0 8px;letter-spacing:-0.01em;}
+.subtitle{color:var(--muted);font-size:14.5px;max-width:640px;line-height:1.55;margin-bottom:2px;}
+.provenance{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--muted);
+  margin-top:14px;padding:9px 12px;background:var(--panel);border:1px solid var(--border);
+  border-left:3px solid var(--stable);border-radius:2px;display:inline-block;}
+
+/* ---------- layout ---------- */
+.grid{display:grid;grid-template-columns:270px 1fr;gap:22px;margin-top:30px;}
+@media (max-width:860px){.grid{grid-template-columns:1fr;}}
+
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:22px;}
+
+/* ---------- controls ---------- */
+.control-block{margin-bottom:26px;}
+.control-label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--ink);margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;}
+.control-value{font-family:'IBM Plex Mono',monospace;color:var(--heat);font-weight:600;}
+
+.method-toggle{display:flex;border:1px solid var(--border);border-radius:5px;overflow:hidden;}
+.method-btn{flex:1;padding:9px 6px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+  font-weight:600;background:var(--panel);color:var(--muted);border:none;cursor:pointer;
+  letter-spacing:.02em;transition:background .15s,color .15s;}
+.method-btn.active-cold{background:var(--cold);color:#fff;}
+.method-btn.active-ambient{background:var(--heat);color:#fff;}
+
+input[type=range]{width:100%;accent-color:var(--heat);margin-top:2px;}
+
+.derived{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--muted);
+  background:var(--paper);border:1px solid var(--border);border-radius:4px;padding:9px 10px;
+  line-height:1.6;}
+.derived b{color:var(--ink);}
+
+.reset-btn{width:100%;margin-top:6px;padding:10px;font-family:'IBM Plex Mono',monospace;
+  font-size:11px;font-weight:600;letter-spacing:.04em;background:var(--ink);color:#fff;
+  border:none;border-radius:4px;cursor:pointer;text-transform:uppercase;}
+.reset-btn:hover{opacity:.88;}
+
+.vol-row{display:flex;align-items:center;gap:8px;margin-top:4px;}
+.vol-row input[type=number]{width:90px;font-family:'IBM Plex Mono',monospace;font-size:12px;
+  border:1px solid var(--border);border-radius:4px;padding:6px 8px;color:var(--ink);}
+
+/* ---------- chart ---------- */
+.chart-card{margin-bottom:20px;}
+.chart-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);margin-bottom:2px;}
+.chart-sub{font-size:11.5px;color:var(--muted);margin-bottom:14px;}
+svg{width:100%;height:auto;display:block;}
+.axis-label{font-family:'IBM Plex Mono',monospace;font-size:10px;fill:var(--muted);}
+.legend{display:flex;gap:18px;margin-top:10px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;color:var(--muted);}
+.dot{width:9px;height:9px;border-radius:2px;display:inline-block;}
+
+/* ---------- readouts ---------- */
+.readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+@media (max-width:700px){.readouts{grid-template-columns:1fr;}}
+.readout-card{border:1px solid var(--border);border-radius:5px;padding:16px 16px 14px;
+  background:var(--paper);}
+.readout-label{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);margin-bottom:8px;}
+.readout-value{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:700;
+  line-height:1;margin-bottom:6px;}
+.readout-status{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.03em;padding:3px 7px;border-radius:3px;display:inline-block;}
+.status-stable{background:rgba(15,118,110,0.12);color:var(--stable);}
+.status-watch{background:rgba(194,65,12,0.12);color:#B45309;}
+.status-risk{background:rgba(194,65,12,0.18);color:var(--heat);}
+
+.cost-compare{margin-top:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);}
+.cost-compare .delta-pos{color:var(--stable);font-weight:600;}
+.cost-compare .delta-neg{color:var(--heat);font-weight:600;}
+
+/* ---------- footer ---------- */
+.footer{margin-top:22px;border-top:1px solid var(--border);padding-top:16px;}
+.footer summary{cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+  font-weight:600;color:var(--muted);letter-spacing:.03em;}
+.footer-body{font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:10px;max-width:760px;}
+.footer-body code{font-family:'IBM Plex Mono',monospace;background:var(--paper);
+  border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-size:11.5px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="eyebrow">Sample-to-Result Operations Simulator</div>
+  <h1>Cold Chain Risk &amp; Cost Model</h1>
+  <p class="subtitle">Models how shipping method, peak temperature excursion, and transit time affect RNA/DNA sample
+  integrity, assay failure risk, and per-shipment cost — for diagnostic samples moving from collection site to lab.</p>
+  <div class="provenance">MODELED FROM: ISTA-guided stability testing methodology (summer/winter profiles), diagnostics sample logistics</div>
+
+  <div class="grid">
+
+    <!-- CONTROLS -->
+    <div class="panel">
+      <div class="control-block">
+        <div class="control-label">Shipping Method</div>
+        <div class="method-toggle">
+          <button class="method-btn" id="btn-cold" onclick="setMethod('cold')">COLD CHAIN</button>
+          <button class="method-btn" id="btn-ambient" onclick="setMethod('ambient')">AMBIENT</button>
+        </div>
+      </div>
+
+      <div class="control-block">
+        <div class="control-label">Peak Temperature Excursion <span class="control-value" id="peak-val">40°C</span></div>
+        <input type="range" id="peak" min="-5" max="45" value="40" step="1" oninput="onInput()">
+      </div>
+
+      <div class="control-block">
+        <div class="control-label">Transit Time <span class="control-value" id="hours-val">48 hr</span></div>
+        <input type="range" id="hours" min="12" max="120" value="48" step="4" oninput="onInput()">
+      </div>
+
+      <div class="control-block">
+        <div class="control-label" style="margin-bottom:6px;">Annual Shipment Volume</div>
+        <div class="vol-row">
+          <input type="number" id="volume" value="5000" step="500" oninput="onInput()">
+          <span style="font-size:11.5px;color:var(--muted);">shipments / yr</span>
+        </div>
+      </div>
+
+      <div class="control-block" style="margin-bottom:14px;">
+        <div class="control-label">Derived</div>
+        <div class="derived" id="derived-box"></div>
+      </div>
+
+      <button class="reset-btn" onclick="loadAfirmaDefaults()">Load Afirma Study Parameters</button>
+    </div>
+
+    <!-- MAIN -->
+    <div class="panel">
+      <div class="chart-card">
+        <div class="chart-title">Simulated Temperature Trace</div>
+        <div class="chart-sub">Modeled shipment temperature over transit time, from collection to lab receipt.</div>
+        <svg id="chart" viewBox="0 0 800 300"></svg>
+        <div class="legend">
+          <span class="legend-item"><span class="dot" style="background:var(--cold-band);border:1px solid var(--cold);"></span>Frozen-safe zone (&lt; 0°C)</span>
+          <span class="legend-item"><span class="dot" style="background:var(--thaw-band);"></span>Thaw-risk band (0°C ± 3°C)</span>
+          <span class="legend-item"><span class="dot" style="background:var(--heat-band);border:1px solid var(--heat);"></span>Degradation zone (&gt; 8°C)</span>
+        </div>
+      </div>
+
+      <div class="readouts">
+        <div class="readout-card">
+          <div class="readout-label">RNA / DNA Integrity Score</div>
+          <div class="readout-value" id="score-val">—</div>
+          <div class="readout-status" id="score-status">—</div>
+        </div>
+        <div class="readout-card">
+          <div class="readout-label">Assay Failure Probability</div>
+          <div class="readout-value" id="fail-val">—</div>
+          <div class="readout-status" id="fail-status">—</div>
+        </div>
+        <div class="readout-card">
+          <div class="readout-label">Net Cost / Shipment</div>
+          <div class="readout-value" id="cost-val">—</div>
+          <div class="cost-compare" id="cost-compare">—</div>
+        </div>
+      </div>
+
+      <details class="footer">
+        <summary>Methodology &amp; assumptions</summary>
+        <div class="footer-body">
+          This is an illustrative decision-support model, not validated production data. Degradation is modeled as a
+          function of cumulative heat exposure above <code>8°C</code> and freeze-thaw cycle count (each crossing of the
+          <code>0°C</code> phase boundary), consistent with the risk profile prioritized in ISTA-guided summer/winter
+          stability testing. Cost model assumes <code>$22</code>/shipment packaging premium for cold chain vs.
+          <code>$4</code>/shipment for ambient, and <code>$450</code> rework cost per failed assay (resample + reship +
+          re-processing). Failure probability is a stepped mapping from integrity score, calibrated to reflect that
+          assay failure risk accelerates sharply once integrity drops below ~70.
+        </div>
+      </details>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let method = 'ambient';
+
+function setMethod(m){
+  method = m;
+  document.getElementById('btn-cold').className = 'method-btn' + (m==='cold' ? ' active-cold' : '');
+  document.getElementById('btn-ambient').className = 'method-btn' + (m==='ambient' ? ' active-ambient' : '');
+  onInput();
+}
+
+function loadAfirmaDefaults(){
+  document.getElementById('peak').value = 40;
+  document.getElementById('hours').value = 48;
+  setMethod('ambient');
+}
+
+function generateCurve(method, peak, hours, steps){
+  const points = [];
+  for(let i=0;i<=steps;i++){
+    const t = (i/steps)*hours;
+    let temp;
+    if(method==='cold'){
+      const holdFrac = 0.72;
+      if(t < hours*holdFrac || peak <= 8){
+        temp = 4 + Math.sin(t/5)*0.6;
+      } else {
+        const progress = (t - hours*holdFrac)/(hours*(1-holdFrac));
+        temp = 4 + progress*(peak-4);
+      }
+    } else {
+      const trough = -5;
+      const cycle = 24;
+      const mid = (peak+trough)/2;
+      const amp = (peak-trough)/2;
+      temp = mid + amp*Math.sin((t/cycle)*2*Math.PI - Math.PI/2);
+    }
+    points.push({t, temp});
+  }
+  return points;
+}
+
+function countFreezeThaw(points){
+  let crossings = 0;
+  for(let i=1;i<points.length;i++){
+    const prevAbove = points[i-1].temp > 0;
+    const currAbove = points[i].temp > 0;
+    if(prevAbove !== currAbove) crossings++;
+  }
+  return Math.round(crossings/2);
+}
+
+function computeScore(points, hours, steps, ftCycles){
+  const dt = hours/steps;
+  let heatExposure = 0;
+  points.forEach(p=>{
+    if(p.temp > 8) heatExposure += (p.temp - 8)*dt;
+  });
+  const heatFactor = heatExposure*0.055;
+  const ftPenalty = ftCycles*6;
+  let score = 100 - heatFactor - ftPenalty;
+  return Math.max(0, Math.min(100, score));
+}
+
+function failureProbFromScore(score){
+  if(score>=90) return 0.02;
+  if(score>=80) return 0.05 + (90-score)*0.003;
+  if(score>=70) return 0.08 + (80-score)*0.012;
+  if(score>=60) return 0.20 + (70-score)*0.020;
+  if(score>=50) return 0.40 + (60-score)*0.025;
+  return Math.min(0.92, 0.65 + (50-score)*0.012);
+}
+
+function statusFromScore(score){
+  if(score>=80) return {label:'Stable', cls:'status-stable'};
+  if(score>=60) return {label:'Watch', cls:'status-watch'};
+  return {label:'At Risk', cls:'status-risk'};
+}
+
+function fmtMoney(n){
+  return '$' + n.toLocaleString('en-US', {maximumFractionDigits:0});
+}
+
+function drawChart(points, hours){
+  const svg = document.getElementById('chart');
+  const x0=60, x1=780, y0=20, y1=260;
+  const tempMin=-25, tempMax=50;
+  const xScale = t => x0 + (t/hours)*(x1-x0);
+  const yScale = temp => y0 + ((tempMax-temp)/(tempMax-tempMin))*(y1-y0);
+
+  const zeroY = yScale(0);
+  const thawTopY = yScale(3);
+  const thawBotY = yScale(-3);
+  const heatTopY = yScale(50);
+  const heatBotY = yScale(8);
+  const coldTopY = yScale(0);
+  const coldBotY = yScale(-25);
+
+  let path = 'M ' + points.map(p => xScale(p.t)+','+yScale(p.temp)).join(' L ');
+
+  const gridLines = [];
+  [-20,-10,0,10,20,30,40,50].forEach(v=>{
+    const y = yScale(v);
+    gridLines.push(`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#E2E2DE" stroke-width="1"/>`);
+    gridLines.push(`<text x="${x0-10}" y="${y+4}" text-anchor="end" class="axis-label">${v}°</text>`);
+  });
+
+  const xTicks = [];
+  const steps = 4;
+  for(let i=0;i<=steps;i++){
+    const t = (i/steps)*hours;
+    const x = xScale(t);
+    xTicks.push(`<text x="${x}" y="${y1+20}" text-anchor="middle" class="axis-label">${Math.round(t)}h</text>`);
+  }
+
+  svg.innerHTML = `
+    <rect x="${x0}" y="${heatTopY}" width="${x1-x0}" height="${heatBotY-heatTopY}" fill="var(--heat-band)"/>
+    <rect x="${x0}" y="${coldTopY}" width="${x1-x0}" height="${coldBotY-coldTopY}" fill="var(--cold-band)"/>
+    <rect x="${x0}" y="${thawTopY}" width="${x1-x0}" height="${thawBotY-thawTopY}" fill="var(--thaw-band)"/>
+    ${gridLines.join('')}
+    <line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="#1A2332" stroke-width="1.2"/>
+    ${xTicks.join('')}
+    <path d="${path}" fill="none" stroke="${method==='cold' ? 'var(--cold)' : 'var(--heat)'}" stroke-width="2.4"/>
+  `;
+}
+
+function onInput(){
+  const peak = parseFloat(document.getElementById('peak').value);
+  const hours = parseFloat(document.getElementById('hours').value);
+  const volume = parseFloat(document.getElementById('volume').value) || 0;
+  document.getElementById('peak-val').textContent = peak + '°C';
+  document.getElementById('hours-val').textContent = hours + ' hr';
+
+  const steps = 90;
+  const points = generateCurve(method, peak, hours, steps);
+  const ftCycles = countFreezeThaw(points);
+  const score = computeScore(points, hours, steps, ftCycles);
+  const failProb = failureProbFromScore(score);
+  const status = statusFromScore(score);
+
+  drawChart(points, hours);
+
+  document.getElementById('derived-box').innerHTML =
+    `Freeze-thaw cycles: <b>${ftCycles}</b><br>Time above 8°C: <b>${points.filter(p=>p.temp>8).length}/${points.length} samples</b>`;
+
+  document.getElementById('score-val').textContent = score.toFixed(0);
+  document.getElementById('score-status').textContent = status.label;
+  document.getElementById('score-status').className = 'readout-status ' + status.cls;
+
+  document.getElementById('fail-val').textContent = (failProb*100).toFixed(1) + '%';
+  const failStatus = failProb < 0.08 ? {label:'Low', cls:'status-stable'} :
+                      failProb < 0.25 ? {label:'Elevated', cls:'status-watch'} :
+                      {label:'High', cls:'status-risk'};
+  document.getElementById('fail-status').textContent = failStatus.label;
+  document.getElementById('fail-status').className = 'readout-status ' + failStatus.cls;
+
+  const packagingCost = method==='cold' ? 22 : 4;
+  const reworkCost = 450;
+  const netCost = packagingCost + failProb*reworkCost;
+  document.getElementById('cost-val').textContent = fmtMoney(netCost);
+
+  // baseline comparison: safe cold-chain scenario at same transit time
+  const baselinePoints = generateCurve('cold', 6, hours, steps);
+  const baselineFT = countFreezeThaw(baselinePoints);
+  const baselineScore = computeScore(baselinePoints, hours, steps, baselineFT);
+  const baselineFail = failureProbFromScore(baselineScore);
+  const baselineCost = 22 + baselineFail*reworkCost;
+
+  const perShipmentDelta = baselineCost - netCost;
+  const annualDelta = perShipmentDelta * volume;
+  const deltaCls = annualDelta >= 0 ? 'delta-pos' : 'delta-neg';
+  const deltaLabel = annualDelta >= 0 ? 'saved' : 'added';
+  document.getElementById('cost-compare').innerHTML =
+    `vs. cold-chain baseline: <span class="${deltaCls}">${fmtMoney(Math.abs(perShipmentDelta))}/shipment ${deltaLabel}</span><br>` +
+    `projected annual: <span class="${deltaCls}">${fmtMoney(Math.abs(annualDelta))} ${deltaLabel}</span> at ${volume.toLocaleString()} shipments/yr`;
+}
+
+setMethod('ambient');
+</script>
+</body>
+</html>

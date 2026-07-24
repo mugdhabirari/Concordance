@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "name": "Layer 0 — Patient & Tumor Profile Schema",
+    "purpose": "The single, authoritative patient/tumor profile, captured once, before any test-type or product reasoning happens. Layer 1 (which test type) and Layer 2 (which product + eligibility) both READ FROM this profile rather than each collecting their own partial set of fields.",
+    "scope_note": "Fields are scoped to exactly what the CURRENT eligibility gates and fit rules need (breast, recurrence-assay category). Extend with new fields only when a new test category's gates/rules require them — do not pre-build fields nothing reads yet.",
+    "disclosure_model": "progressive — ask only what's relevant given answers so far, matching the existing subtype-gates-everything pattern already in the app."
+  },
+  "groups": [
+    {
+      "group": "diagnosis_pathology",
+      "order": 1,
+      "fields": [
+        {"id": "diagnosis_confirmed", "label": "Diagnosis confirmed (invasive breast cancer)", "type": "boolean", "always_ask": true, "feeds": ["category_gates_all_recurrence_assays: established invasive diagnosis"]},
+        {"id": "subtype", "label": "Subtype (ER/PR/HER2 status)", "type": "enum", "options": ["tbd", "hrpos", "her2pos", "tnbc"], "always_ask": true, "feeds": ["all Layer 1 rules A-F", "all recurrence-assay category gates (HR+/HER2-)"]},
+        {"id": "grade", "label": "Tumor grade", "type": "enum", "options": ["1", "2", "3", "unknown"], "always_ask": false, "shown_when": "subtype != tbd", "feeds": ["not yet used by an active rule — captured for future use, do not block on it"]}
+      ]
+    },
+    {
+      "group": "staging",
+      "order": 2,
+      "fields": [
+        {"id": "stage", "label": "Stage / setting", "type": "enum", "options": ["early", "advanced"], "always_ask": true, "feeds": ["Layer 1 rules B/D/E", "recurrence-assay category gate (early-stage)"]},
+        {"id": "tumor_size_cm", "label": "Tumor size (cm)", "type": "number", "always_ask": false, "shown_when": "stage == 'early'", "feeds": ["MammaPrint FDA gate (<=5cm)"]},
+        {"id": "node_status", "label": "Node status", "type": "enum", "options": ["node_negative", "nodes_1_to_3", "nodes_4_plus"], "always_ask": false, "shown_when": "subtype != tbd", "feeds": ["guideline_rules (ASCO/NICE by node status)", "eligibility gates for Oncotype/Prosigna/MammaPrint/EndoPredict/BCI", "category hard-stop: 4+ nodes excludes all recurrence assays"]}
+      ]
+    },
+    {
+      "group": "patient_factors",
+      "order": 3,
+      "fields": [
+        {"id": "menopausal_status", "label": "Menopausal status", "type": "enum", "options": ["postmenopausal_or_over50", "premenopausal_or_50_or_under"], "always_ask": false, "shown_when": "stage == 'early'", "feeds": ["guideline_rules (ASCO/NICE by menopausal status)", "Prosigna hard eligibility gate (postmenopausal only)"]}
+      ]
+    },
+    {
+      "group": "treatment_history",
+      "order": 4,
+      "fields": [
+        {"id": "treatment_status", "label": "Treatment status", "type": "enum", "options": ["naive", "progressed"], "always_ask": true, "feeds": ["Layer 1 rules E/F (resistance testing, ESR1 timing)"]},
+        {"id": "prior_neoadjuvant_chemo", "label": "Received prior neoadjuvant chemotherapy?", "type": "boolean", "always_ask": false, "shown_when": "stage == 'early' AND treatment_status == 'naive'", "feeds": ["category gate: recurrence assays generally inapplicable if neoadjuvant chemo already given"]},
+        {"id": "completed_extended_endocrine_window", "label": "Completed ~5 years of adjuvant endocrine therapy?", "type": "boolean", "always_ask": false, "shown_when": "stage == 'early'", "feeds": ["BCI's OPPOSITE eligibility gate — BCI requires this to be true, unlike every other recurrence assay"]}
+      ]
+    },
+    {
+      "group": "specimen",
+      "order": 5,
+      "fields": [
+        {"id": "tissue_availability", "label": "Tissue availability", "type": "enum", "options": ["adequate", "limited"], "always_ask": true, "feeds": ["Layer 1 rule B (ctDNA elevation)", "modality selection across tests"]},
+        {"id": "specimen_type", "label": "Specimen type", "type": "enum", "options": ["core_biopsy", "surgical_excision", "cytology_fna", "unknown"], "always_ask": false, "shown_when": "false", "feeds": ["NOT YET WIRED — placeholder for future test categories with specimen-type gates (e.g. Afirma requires cytopathology, Bethesda 3-4). Do not surface in UI until a category needs it — avoids asking doctors questions nothing uses yet."]}
+      ]
+    }
+  ],
+  "design_principle": "Every field must trace to at least one active gate or rule via its 'feeds' array, EXCEPT fields explicitly marked as forward-looking placeholders (shown_when: false). This keeps Layer 0 honest — no field is collected 'just in case' without a name attached to why."
+}
