@@ -79,6 +79,18 @@ This log is the first thing the human reads. Written after every task.
   `subtype` is never a field. 6 tests verify no-defaults, progressive disclosure, and
   subtype-never-asked. (ResultsView is a stub here; built out in T8.)
 
+- **T8 — Results UI** — `src/components/ResultsView.jsx` (distinct screen): patient
+  summary header (subtype shown as derived), completeness verdict headline, consolidated
+  order set grouped by specimen bucket, and per-decision cards in the sorted order
+  (omissions → HIGH urgency → routine). Each card shows the question, status badge,
+  utility verdict + reason, and per test a `gate_checklist` table exposing requirement /
+  patient value / met. Ineligible tests show the failed gate inline (never hidden). ASCO
+  and NICE rendered as separate columns with an explicit "guidelines disagree" note (G-5);
+  company claims in a distinct amber block vs neutral/guideline in a separate block (G-6);
+  every test lists its `kb_source_ids`. Tier-2 cards render the sourced note/constraints/
+  modality/warnings and state plainly that no assay recommendation is made. Full-tree
+  render smoke test (renderToStaticMarkup) passes (5 tests).
+
 ---
 
 ## BLOCKED
