@@ -59,6 +59,16 @@ This log is the first thing the human reads. Written after every task.
   decisions yields ONE consolidated order set (4 buckets, D4+D7 merged), a tissue
   conflict, and the correct headline counts. 5 tests pass.
 
+- **T6 — Output contract** — `src/engine/evaluate.js` `evaluateSession(patient, {today})`
+  emits the exact §6 session structure: `patient_summary` (subtype derived, never asked),
+  `decisions[]` (sorted omissions→HIGH urgency→routine), `order_set[]`, `tissue_conflicts[]`,
+  `timing_risks[]`, `completeness_verdict`, `kb_version`, `evaluated_at`. Deterministic &
+  pure. Verified with the D1 worked example: every `gate_checklist` line carries
+  `rule_id`/`requirement`/`patient_value`/`met` (anti-vagueness); ASCO & NICE separate and
+  disagreement flagged; company claim vs neutral view distinct; every displayed test carries
+  `kb_source_ids`. All-unknown patient → all decisions INDETERMINATE, 0 pending, nothing
+  fabricated. 12 T6 tests; full suite 81 pass.
+
 ---
 
 ## BLOCKED
