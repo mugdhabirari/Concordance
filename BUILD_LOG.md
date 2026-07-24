@@ -23,6 +23,17 @@ This log is the first thing the human reads. Written after every task.
   INDETERMINATE when receptors are unknown/partial, and correctly for HER2+, HR+/HER2−,
   TNBC. `subtype` is computed, never an input field.
 
+- **T3 — Global rules G-1..G-9** — `src/engine/status.js` (STATUS/ELIGIBILITY/URGENCY/
+  TIMING_FLAG/TIER/SPECIMEN enums) and `src/engine/globalRules.js`. Algorithmic rules
+  implemented fully: G-1 `requireFields` (INDETERMINATE naming the field), G-2
+  `diagnosisPrerequisite`, G-7 `timingFeasibility` (injectable `today`, never fabricates
+  a date), G-8 `esr1ReopensOnProgression`. Cross-decision/display rules expose testable
+  primitives reused in T5/T8: G-3 `tissueConflict`, G-4 `combinedTurnaround` (MAX not sum
+  — parallel, not serial), G-5 `guidelinesDisagree` (never merges), G-6 `isCompanyClaim`,
+  G-9 `isAdditiveOnly`. Added vitest; `npm test` wired. 23 unit tests pass (≥1 per rule).
+  **Note:** G-8 NGS panel-staleness verdict is DISABLED, not guessed — the
+  "materially expanded panel" reference date is unsourced (§8). Logged under VERIFY.
+
 ---
 
 ## BLOCKED
@@ -56,6 +67,10 @@ _(none yet)_
   mapping "T11" to the SUMMARY deliverable is acceptable.
 - Confirm removing the old Assay Navigator `src/` (recoverable from the checkpoint
   commit) is acceptable.
+- **G-8 NGS panel-staleness is disabled**, not implemented: detecting that a prior
+  somatic NGS predates a "materially expanded panel" needs a panel-version reference
+  date that is not in any source file (§8 item 3). The advisory notes a prior NGS exists
+  but renders no staleness verdict. Sourcing that reference date would promote it.
 
 ---
 
