@@ -69,6 +69,16 @@ This log is the first thing the human reads. Written after every task.
   `kb_source_ids`. All-unknown patient → all decisions INDETERMINATE, 0 pending, nothing
   fabricated. 12 T6 tests; full suite 81 pass.
 
+- **T7 — Intake UI (Layer 0)** — `src/data/intakeVisibility.js` (progressive disclosure:
+  core routing fields always; D2 germline + D1-early or D3–D7-metastatic domains revealed
+  by setting once diagnosis confirmed; administrative omitted). `src/components/Field.jsx`
+  (renders each field by type; **no pre-selected default** — value is UNKNOWN until chosen;
+  explicit "Unknown" control on every clinical field), `labels.js` (option display text),
+  `PatientIntake.jsx` (single continuous grouped form, one Evaluate button, no live update),
+  and `App.jsx` (intake → Evaluate → results switch; results is a distinct screen).
+  `subtype` is never a field. 6 tests verify no-defaults, progressive disclosure, and
+  subtype-never-asked. (ResultsView is a stub here; built out in T8.)
+
 ---
 
 ## BLOCKED
