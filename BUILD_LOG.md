@@ -49,6 +49,16 @@ This log is the first thing the human reads. Written after every task.
   R-0 comorbidity/chemo_not_feasible (R0-e3), D2 simplified NCCN risk criteria, D3
   IHC→category mapping, D6 assay/agent mapping. See DECISIONS + VERIFY.
 
+- **T5 — Cross-decision resolution** — `src/engine/evaluateDecision.js` runs the fixed
+  §9.2 pipeline (G-2 → trigger → R-0 → eligibility → fit → timing; R-0 never after
+  eligibility) and emits the §6 per-decision object. `src/engine/crossDecision.js`:
+  `consolidateOrderSet` (§5.1 — groups pending tests by specimen bucket; D4+D7 collapse
+  to one TISSUE_NGS panel), `tissueConflictReport` (§5.2 — names competitors, proposes
+  ctDNA subset, marks IHC-only D3/D6 as tissue-required), `timingSummary` (§5.3),
+  `completenessVerdict` (§5.4 headline). Verified: a metastatic patient with 5 pending
+  decisions yields ONE consolidated order set (4 buckets, D4+D7 merged), a tissue
+  conflict, and the correct headline counts. 5 tests pass.
+
 ---
 
 ## BLOCKED
