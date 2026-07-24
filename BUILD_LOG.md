@@ -15,6 +15,14 @@ This log is the first thing the human reads. Written after every task.
   version stamp. Removed the old Assay Navigator `src/` clinical logic and components
   (see DECISIONS) and replaced `App.jsx` with a Concordance shell. — commit: (see git log)
 
+- **T2 — Types & data model** — `src/data/patientModel.js`: `UNKNOWN` sentinel,
+  `FIELD_CATALOG` (57 fields grouped/ordered per spec §2.1–2.7 with type, options,
+  req/reqFor, and `feeds`), `createPatient()` (every non-identity field defaults to
+  `UNKNOWN` — no silent defaults), `isUnknown()`, and `deriveSubtype()` (spec §2.8).
+  Verified: all-unknown patient constructs without throwing; subtype derives to
+  INDETERMINATE when receptors are unknown/partial, and correctly for HER2+, HR+/HER2−,
+  TNBC. `subtype` is computed, never an input field.
+
 ---
 
 ## BLOCKED
