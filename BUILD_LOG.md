@@ -183,3 +183,65 @@ _(none — no task required clinical content beyond the source files.)_
 - **D2–D7** — TIER 2, `trigger()` (+ explicitly-sourced flags noted per decision) only.
   Eligibility/fit/per-test logic stubbed and disabled. This is correct per the tier
   scoping, **not** a shortfall.
+
+---
+
+## SUMMARY
+
+**Concordance** — a molecular test completeness checker for oncologists — is built end to
+end against `files/BUILD_BRIEF.md` and `files/concordance_decision_logic_v2.md` (v2.1).
+Deterministic rule engine, no LLM in the decision path, every displayed statement traced
+to a numbered rule and a KB source id.
+
+### Tasks completed
+All ten brief tasks (T1–T10), each committed and logged separately:
+- **T1** foundation & KB loaders · **T2** patient data model (57 fields, derived subtype)
+- **T3** global rules G-1..G-9 · **T4** decision registry (D1 full, D2–D7 trigger-only)
+- **T5** cross-decision resolution · **T6** session output contract
+- **T7** intake UI · **T8** results UI · **T9** clinical visual design · **T10** tests
+- Final state: `npm run build` clean, `npm test` → **116 passing**, engine coverage
+  **97.7% lines / 100% functions**, working tree clean.
+
+### Tasks blocked
+None. No task required clinical content beyond the three source files, so nothing was
+stopped or guessed. Where the spec's §8 flagged content as unresolved, it was stubbed and
+disabled (below), not fabricated.
+
+### Stubbed / disabled (deliberate, per prime directive & spec §8)
+- **R-0 `chemo_certain` grade-3/size-5cm exclusion (R0-c4)** — unsourced advisory (§8.2).
+  Disabled; a grade-3 6 cm tumour does **not** suppress the recurrence-assay decision.
+- **R-0 comorbidity/`chemo_not_feasible` exclusion (R0-e3)** — `chemo_not_feasible`
+  undefined (§8.5); disabled so comorbidity alone never excludes chemo (§0.1).
+- **D2 simplified NCCN risk criteria** — the risk-narrowing OR-clause (§8.1) is disabled;
+  D2 fires on the sourced core (`diagnosis_confirmed AND germline_testing_done == none`).
+- **D3 IHC-score→low/ultralow category mapping** — ultralow definition unsourced (§8.6);
+  D3 flags "not reassessed" but never assigns a category.
+- **D6 PD-L1 assay/agent mapping** — agent-specific, unsourced (§8.4); D6 warns that assays
+  are not interchangeable but never says which one applies.
+- **G-8 NGS panel-staleness verdict** — needs an unsourced panel-expansion reference date
+  (§8.3); advisory notes prior NGS exists, renders no staleness verdict.
+- **D2–D7 eligibility/fit/timing** — return NOT_IMPLEMENTED by design (Tier 2, §1.1). No
+  Tier-2 decision emits an assay recommendation.
+
+### Judgment calls made (full rationale in DECISIONS above)
+1. Treated `files/BUILD_BRIEF.md` (T1–T10) as the brief the goal's "BUILD_BRIEF_v2.md /
+   T1–T11" refers to; mapped "T11" to this SUMMARY. The goal's D2–D7-trigger-only scoping
+   matches spec §1.1 exactly.
+2. Built Concordance fresh, superseding the old Assay Navigator `src/` (removed; recoverable
+   from the checkpoint commit). `files/` prototypes untouched.
+3. D2 built as sourced-core-only — the safe direction (can only over-flag a pending germline
+   decision, never miss one).
+4. Tier-2 `pending` is trigger-only (§1.1); no R-0 applied to D2–D7.
+5. Added vitest + a `renderToStaticMarkup` smoke test for the UI (no test runner pre-existed).
+
+### What the human must verify before trusting it
+**This build matches the spec as written. It does not establish clinical validity — that
+requires human review.** Specifically:
+- The ASCO 2022 / NICE DG58 fit tables and eligibility gates (E1-1..E1-7) read from
+  `recurrence_assays_kb.json` reflect current guidance and are correctly scoped per assay.
+- Turnaround numerics (Oncotype ≈14 d, MammaPrint ≈6 business days) faithfully represent
+  the KB's stated values.
+- D2's broad "pending unless germline tested" posture is acceptable until NCCN criteria are
+  sourced (or should be narrowed with sourced criteria).
+- Promoting any D2–D7 decision from Tier 2 to Tier 1 is a knowledge-base sourcing task, not
+  an engineering one (§1.1).
