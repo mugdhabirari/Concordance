@@ -36,8 +36,8 @@ export const meta = {
 // (Diagnosis is also enforced globally by G-2 in the evaluator.)
 export function trigger(patient) {
   const specs = [
-    { condition: 'diagnosis_confirmed == TRUE', field: 'diagnosis_confirmed', patient_value: patient.diagnosis_confirmed, met: cmpEq(patient.diagnosis_confirmed, true) },
-    { condition: 'germline_testing_done == none', field: 'germline_testing_done', patient_value: patient.germline_testing_done, met: cmpEq(patient.germline_testing_done, 'none') },
+    { kind: 'applicability', condition: 'diagnosis_confirmed == TRUE', field: 'diagnosis_confirmed', patient_value: patient.diagnosis_confirmed, met: cmpEq(patient.diagnosis_confirmed, true) },
+    { kind: 'state', condition: 'germline_testing_done == none', field: 'germline_testing_done', patient_value: patient.germline_testing_done, met: cmpEq(patient.germline_testing_done, 'none') },
   ]
   return resolveTrigger(specs)
 }

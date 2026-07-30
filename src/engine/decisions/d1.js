@@ -30,6 +30,7 @@ const NICE = KB_RULES.nice_dg58_S5
 export const meta = {
   id: 'D1',
   tier: TIER.ONE,
+  setting_routed: true, // routes on `setting` (early_operable); see UNCOVERED_SETTINGS
   question: 'Endocrine therapy alone, or add chemotherapy?',
   title: 'Adjuvant chemotherapy in early HR+/HER2−',
   specimen_bucket: SPECIMEN.TUMOR_RNA,
@@ -54,14 +55,16 @@ export function trigger(patient) {
     subtypeField = firstUnknownReceptor(patient)
   } else subtypeMet = false
 
+  // Every D1 trigger condition is an applicability gate: each, when definitively
+  // false, means the adjuvant-chemo decision does not apply to this patient.
   const specs = [
-    { condition: 'setting == early_operable', field: 'setting', patient_value: patient.setting, met: cmpEq(patient.setting, 'early_operable') },
-    { condition: 'subtype == HR_POS_HER2_NEG', field: subtypeField, patient_value: subtype, met: subtypeMet },
-    { condition: 'invasive == TRUE', field: 'invasive', patient_value: patient.invasive, met: cmpEq(patient.invasive, true) },
-    { condition: 'treatment_naive == TRUE', field: 'treatment_naive', patient_value: patient.treatment_naive, met: cmpEq(patient.treatment_naive, true) },
-    { condition: 'personal_history_prior_breast_ca == FALSE', field: 'personal_history_prior_breast_ca', patient_value: patient.personal_history_prior_breast_ca, met: cmpEq(patient.personal_history_prior_breast_ca, false) },
-    { condition: 'prior_neoadjuvant_therapy == FALSE', field: 'prior_neoadjuvant_therapy', patient_value: patient.prior_neoadjuvant_therapy, met: cmpEq(patient.prior_neoadjuvant_therapy, false) },
-    { condition: 'prior_adjuvant_chemotherapy == FALSE', field: 'prior_adjuvant_chemotherapy', patient_value: patient.prior_adjuvant_chemotherapy, met: cmpEq(patient.prior_adjuvant_chemotherapy, false) },
+    { kind: 'applicability', condition: 'setting == early_operable', field: 'setting', patient_value: patient.setting, met: cmpEq(patient.setting, 'early_operable') },
+    { kind: 'applicability', condition: 'subtype == HR_POS_HER2_NEG', field: subtypeField, patient_value: subtype, met: subtypeMet },
+    { kind: 'applicability', condition: 'invasive == TRUE', field: 'invasive', patient_value: patient.invasive, met: cmpEq(patient.invasive, true) },
+    { kind: 'applicability', condition: 'treatment_naive == TRUE', field: 'treatment_naive', patient_value: patient.treatment_naive, met: cmpEq(patient.treatment_naive, true) },
+    { kind: 'applicability', condition: 'personal_history_prior_breast_ca == FALSE', field: 'personal_history_prior_breast_ca', patient_value: patient.personal_history_prior_breast_ca, met: cmpEq(patient.personal_history_prior_breast_ca, false) },
+    { kind: 'applicability', condition: 'prior_neoadjuvant_therapy == FALSE', field: 'prior_neoadjuvant_therapy', patient_value: patient.prior_neoadjuvant_therapy, met: cmpEq(patient.prior_neoadjuvant_therapy, false) },
+    { kind: 'applicability', condition: 'prior_adjuvant_chemotherapy == FALSE', field: 'prior_adjuvant_chemotherapy', patient_value: patient.prior_adjuvant_chemotherapy, met: cmpEq(patient.prior_adjuvant_chemotherapy, false) },
   ]
   return resolveTrigger(specs)
 }

@@ -166,6 +166,10 @@ function DecisionCard({ decision }) {
         </div>
       )}
 
+      {decision.status === 'SETTING_NOT_COVERED' && (
+        <div className="setting-note">{decision.setting_not_covered_reason}</div>
+      )}
+
       {decision.tier === 'TIER_2' && decision.status === 'PENDING' && <Tier2Body tier2={decision.tier2} />}
 
       {decision.tests && decision.tests.length > 0 && (
@@ -201,15 +205,38 @@ export default function ResultsView({ session, onEdit }) {
         </div>
       </section>
 
-      {/* 2. Completeness verdict — the headline */}
-      <section className="verdict">
-        <div className="verdict-headline">{cv.headline}</div>
-        <div className="verdict-parts">
-          <span className="vp"><span className="vp-n">{cv.n_pending}</span> pending</span>
-          <span className="vp vp-omission"><span className="vp-n">{cv.m_unordered}</span> unordered</span>
-          <span className="vp"><span className="vp-n">{cv.k_timing_risks}</span> timing risks</span>
-          <span className="vp"><span className="vp-n">{cv.j_tissue_conflicts}</span> tissue conflicts</span>
-        </div>
+      {/* 2. Completeness verdict — the headline.
+           A clean count is shown only when every decision was evaluable. When
+           anything is INDETERMINATE or SETTING_NOT_COVERED, the zero counts are
+           suppressed and the blocking reason is shown instead — a zero is a
+           finding, an unknown is not. */}
+      <section className={`verdict${cv.fully_evaluated ? '' : ' verdict-incomplete'}`}>
+        {cv.fully_evaluated ? (
+          <>
+            <div className="verdict-headline">{cv.headline}</div>
+            <div className="verdict-parts">
+              <span className="vp"><span className="vp-n">{cv.n_pending}</span> pending</span>
+              <span className="vp vp-omission"><span className="vp-n">{cv.m_unordered}</span> unordered</span>
+              <span className="vp"><span className="vp-n">{cv.k_timing_risks}</span> timing risks</span>
+              <span className="vp"><span className="vp-n">{cv.j_tissue_conflicts}</span> tissue conflicts</span>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="verdict-headline">
+              Evaluation incomplete — {cv.blockers.length} decision{cv.blockers.length === 1 ? '' : 's'} could not be evaluated. Counts are withheld.
+            </div>
+            <ul className="verdict-blockers">
+              {cv.blocking_reasons.map((r, i) => <li key={i}>{r}</li>)}
+            </ul>
+            {cv.n_pending > 0 && (
+              <div className="verdict-parts">
+                <span className="vp"><span className="vp-n">{cv.n_pending}</span> pending (among evaluable)</span>
+                {cv.m_unordered > 0 && <span className="vp vp-omission"><span className="vp-n">{cv.m_unordered}</span> unordered</span>}
+              </div>
+            )}
+          </>
+        )}
       </section>
 
       {/* 3. Consolidated order set */}

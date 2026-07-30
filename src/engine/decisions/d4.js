@@ -12,6 +12,7 @@ import { TIER, SPECIMEN } from '../status.js'
 export const meta = {
   id: 'D4',
   tier: TIER.TWO,
+  setting_routed: true,
   question: 'Is there a PI3K/AKT-pathway target?',
   title: 'Targetable alteration in metastatic HR+/HER2−',
   specimen_bucket: SPECIMEN.TISSUE_NGS,
@@ -24,9 +25,9 @@ export const meta = {
 // ── trigger() — spec §4/D4 ───────────────────────────────────────────────────
 export function trigger(patient) {
   const specs = [
-    { condition: 'setting == metastatic', field: 'setting', patient_value: patient.setting, met: cmpEq(patient.setting, 'metastatic') },
+    { kind: 'applicability', condition: 'setting == metastatic', field: 'setting', patient_value: patient.setting, met: cmpEq(patient.setting, 'metastatic') },
     subtypeCondition(patient, 'HR_POS_HER2_NEG'),
-    { condition: 'somatic_ngs_done == none', field: 'somatic_ngs_done', patient_value: patient.somatic_ngs_done, met: cmpEq(patient.somatic_ngs_done, 'none') },
+    { kind: 'state', condition: 'somatic_ngs_done == none', field: 'somatic_ngs_done', patient_value: patient.somatic_ngs_done, met: cmpEq(patient.somatic_ngs_done, 'none') },
   ]
   return resolveTrigger(specs)
 }

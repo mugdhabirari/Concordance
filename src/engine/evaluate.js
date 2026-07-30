@@ -21,7 +21,7 @@ import {
 
 // Decision sort for presentation (spec T8): omissions first, then HIGH urgency,
 // then everything else; stable by registry order within a tier.
-const STATUS_RANK = { PENDING: 0, INDETERMINATE: 1, RESOLVED: 2, CLOSED_BY_UTILITY: 3, NOT_APPLICABLE: 4 }
+const STATUS_RANK = { PENDING: 0, INDETERMINATE: 1, RESOLVED: 2, CLOSED_BY_UTILITY: 3, SETTING_NOT_COVERED: 4, NOT_APPLICABLE: 5 }
 function decisionSortKey(d, idx) {
   const omission = d.omission_flag ? 0 : 1
   const high = d.urgency === 'HIGH' ? 0 : 1

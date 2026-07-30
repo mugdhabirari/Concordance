@@ -13,6 +13,7 @@ import { TIER, SPECIMEN } from '../status.js'
 export const meta = {
   id: 'D7',
   tier: TIER.TWO,
+  setting_routed: true,
   question: 'Anything that works regardless of subtype (MSI-high, TMB-high, NTRK)?',
   title: 'Tumor-agnostic options',
   specimen_bucket: SPECIMEN.TISSUE_NGS,
@@ -25,9 +26,9 @@ export const meta = {
 // ── trigger() — spec §4/D7 ───────────────────────────────────────────────────
 export function trigger(patient) {
   const specs = [
-    { condition: 'setting == metastatic', field: 'setting', patient_value: patient.setting, met: cmpEq(patient.setting, 'metastatic') },
-    { condition: 'current_line_of_therapy >= 2', field: 'current_line_of_therapy', patient_value: patient.current_line_of_therapy, met: cmpGte(patient.current_line_of_therapy, 2) },
-    { condition: 'somatic_ngs_done == none', field: 'somatic_ngs_done', patient_value: patient.somatic_ngs_done, met: cmpEq(patient.somatic_ngs_done, 'none') },
+    { kind: 'applicability', condition: 'setting == metastatic', field: 'setting', patient_value: patient.setting, met: cmpEq(patient.setting, 'metastatic') },
+    { kind: 'applicability', condition: 'current_line_of_therapy >= 2', field: 'current_line_of_therapy', patient_value: patient.current_line_of_therapy, met: cmpGte(patient.current_line_of_therapy, 2) },
+    { kind: 'state', condition: 'somatic_ngs_done == none', field: 'somatic_ngs_done', patient_value: patient.somatic_ngs_done, met: cmpEq(patient.somatic_ngs_done, 'none') },
   ]
   return resolveTrigger(specs)
 }

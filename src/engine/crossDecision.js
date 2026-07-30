@@ -99,17 +99,55 @@ export function timingSummary(decisions, patient) {
 }
 
 // ── 5.4 Completeness verdict — the headline output ───────────────────────────
+// A clean count is only trustworthy when every decision was actually evaluable.
+// If any decision is INDETERMINATE (missing data) or SETTING_NOT_COVERED (out of
+// scope), the zero counts are not findings — they are gaps. `fully_evaluated`
+// tells the UI whether to trust the count or lead with the blocking reason.
+// Zero is a finding; unknown is not.
 export function completenessVerdict(decisions, tissueConflicts, timingRisks) {
   const pending = decisions.filter(PENDING)
+  const indeterminate = decisions.filter((d) => d.status === STATUS.INDETERMINATE)
+  const settingNotCovered = decisions.filter((d) => d.status === STATUS.SETTING_NOT_COVERED)
+
   const n = pending.length
   const m = pending.filter((d) => d.omission_flag).length
   const k = timingRisks.length
   const j = tissueConflicts ? 1 : 0
+
+  const blockers = [
+    ...indeterminate.map((d) => ({ decision_id: d.decision_id, kind: 'indeterminate', field: d.missing_field })),
+    ...settingNotCovered.map((d) => ({ decision_id: d.decision_id, kind: 'setting_not_covered' })),
+  ]
+  const fully_evaluated = blockers.length === 0
+
+  // Distinct blocking reasons for the UI to show in place of suppressed zeros.
+  const blocking_reasons = []
+  if (settingNotCovered.length > 0) {
+    blocking_reasons.push(
+      `${settingNotCovered.map((d) => d.decision_id).join(', ')}: setting not covered (locally advanced / neoadjuvant out of scope, §8 item 7)`,
+    )
+  }
+  const indetByField = indeterminate.filter((d) => d.missing_field)
+  if (indetByField.length > 0) {
+    blocking_reasons.push(
+      `${indetByField.map((d) => `${d.decision_id} (needs ${d.missing_field})`).join(', ')}: cannot evaluate — missing data`,
+    )
+  }
+  const indetNoField = indeterminate.filter((d) => !d.missing_field)
+  if (indetNoField.length > 0) {
+    blocking_reasons.push(`${indetNoField.map((d) => d.decision_id).join(', ')}: cannot evaluate`)
+  }
+
   return {
     n_pending: n,
     m_unordered: m,
     k_timing_risks: k,
     j_tissue_conflicts: j,
+    indeterminate_count: indeterminate.length,
+    setting_not_covered_count: settingNotCovered.length,
+    fully_evaluated,
+    blockers,
+    blocking_reasons,
     headline: `${n} decisions pending · ${m} with no test ordered · ${k} timing risks · ${j} tissue conflicts`,
   }
 }

@@ -13,6 +13,7 @@ import { TIER, SPECIMEN } from '../status.js'
 export const meta = {
   id: 'D6',
   tier: TIER.TWO,
+  setting_routed: true,
   question: 'Is this patient a PD-L1 candidate?',
   title: 'Immunotherapy in metastatic TNBC',
   specimen_bucket: SPECIMEN.TISSUE_IHC,
@@ -32,9 +33,9 @@ export const meta = {
 // ── trigger() — spec §4/D6 ───────────────────────────────────────────────────
 export function trigger(patient) {
   const specs = [
-    { condition: 'setting == metastatic', field: 'setting', patient_value: patient.setting, met: cmpEq(patient.setting, 'metastatic') },
+    { kind: 'applicability', condition: 'setting == metastatic', field: 'setting', patient_value: patient.setting, met: cmpEq(patient.setting, 'metastatic') },
     subtypeCondition(patient, 'TNBC'),
-    { condition: 'pdl1_done == FALSE', field: 'pdl1_done', patient_value: patient.pdl1_done, met: cmpEq(patient.pdl1_done, false) },
+    { kind: 'state', condition: 'pdl1_done == FALSE', field: 'pdl1_done', patient_value: patient.pdl1_done, met: cmpEq(patient.pdl1_done, false) },
   ]
   return resolveTrigger(specs)
 }

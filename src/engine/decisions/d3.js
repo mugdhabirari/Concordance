@@ -14,6 +14,7 @@ import { TIER, SPECIMEN } from '../status.js'
 export const meta = {
   id: 'D3',
   tier: TIER.TWO,
+  setting_routed: true,
   question: 'This says HER2-negative — but where on the spectrum (low / ultralow)?',
   title: 'HER2-low / ultralow reassessment',
   specimen_bucket: SPECIMEN.TISSUE_IHC,
@@ -37,9 +38,9 @@ export function trigger(patient) {
   const her2 = patient.her2_status
   const her2Met = isUnknown(her2) ? true : her2 === 'negative'
   const specs = [
-    { condition: 'setting == metastatic', field: 'setting', patient_value: patient.setting, met: cmpEq(patient.setting, 'metastatic') },
-    { condition: 'her2_status IN (negative, unknown)', field: 'her2_status', patient_value: her2, met: her2Met },
-    { condition: 'her2_reassessed_for_low == FALSE', field: 'her2_reassessed_for_low', patient_value: patient.her2_reassessed_for_low, met: reassessedFalse(patient) },
+    { kind: 'applicability', condition: 'setting == metastatic', field: 'setting', patient_value: patient.setting, met: cmpEq(patient.setting, 'metastatic') },
+    { kind: 'applicability', condition: 'her2_status IN (negative, unknown)', field: 'her2_status', patient_value: her2, met: her2Met },
+    { kind: 'state', condition: 'her2_reassessed_for_low == FALSE', field: 'her2_reassessed_for_low', patient_value: patient.her2_reassessed_for_low, met: reassessedFalse(patient) },
   ]
   return resolveTrigger(specs)
 }

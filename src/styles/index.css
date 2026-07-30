@@ -127,7 +127,10 @@ h1, h2, h3 { margin: 0; font-weight: 650; letter-spacing: -0.01em; }
 .ps-facts em { color: var(--ink-3); font-style: italic; }
 
 .verdict { background: #1f2430; color: #fff; border-radius: var(--radius); padding: var(--s4); margin-bottom: var(--s5); }
+.verdict-incomplete { background: #4a3a12; border: 1px solid #6b5417; }
 .verdict-headline { font-family: var(--font-mono); font-size: 15px; letter-spacing: 0.01em; }
+.verdict-blockers { margin: var(--s3) 0 0; padding-left: var(--s4); font-size: 13px; color: #f0deb0; }
+.verdict-blockers li { margin-bottom: var(--s1); }
 .verdict-parts { display: flex; flex-wrap: wrap; gap: var(--s4); margin-top: var(--s3); }
 .vp { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #b7bdc9; }
 .vp-n { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: #fff; margin-right: 6px; }
@@ -161,6 +164,7 @@ section { margin-bottom: var(--s5); }
 .status-badge.status-indeterminate { background: var(--indeterminate-bg); color: var(--indeterminate); }
 .status-badge.status-closed_by_utility { background: var(--surface-2); color: var(--ink-2); border-color: var(--line); }
 .status-badge.status-not_applicable { background: var(--surface-2); color: var(--ink-3); border-color: var(--line); }
+.status-badge.status-setting_not_covered { background: var(--indeterminate-bg); color: var(--indeterminate); }
 .status-badge.status-resolved { background: var(--ok-bg); color: var(--ok); }
 .omission-badge { background: var(--company-bg); color: var(--company); }
 .urgency-badge { background: var(--bad-bg); color: var(--bad); }
@@ -169,6 +173,8 @@ section { margin-bottom: var(--s5); }
 .util-open { background: var(--accent-bg); color: #1a2a4d; }
 .util-closed { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); }
 .indeterminate-note { margin-top: var(--s3); padding: var(--s2) var(--s3); background: var(--indeterminate-bg); color: var(--indeterminate); border-radius: var(--radius); font-size: 13px; }
+.setting-note { margin-top: var(--s3); padding: var(--s2) var(--s3); background: var(--indeterminate-bg); color: var(--indeterminate); border-radius: var(--radius); font-size: 13px; }
+.decision-card.status-setting_not_covered { border-left-color: var(--indeterminate); opacity: 0.9; }
 
 .tier2-body { margin-top: var(--s3); font-size: 13px; color: var(--ink-2); }
 .tier2-note { font-weight: 550; color: var(--ink); }

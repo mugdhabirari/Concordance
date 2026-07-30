@@ -58,18 +58,29 @@ export function triNot(v) {
 }
 
 // Resolve a list of trigger condition specs into a status + trace (spec §6).
-// Each spec: { condition, field, patient_value, met: true|false|'unknown' }.
-// Precedence: a definitively-false condition -> NOT_APPLICABLE (the decision
-// does not apply, so we need not ask the unknowns). Otherwise any unknown ->
-// INDETERMINATE naming the first unknown field. Otherwise -> PENDING.
+// Each spec: { condition, field, patient_value, met, kind }.
+//   met:  true | false | 'unknown'
+//   kind: 'applicability' (does this decision apply to this patient at all —
+//         setting, subtype, hard exclusions) | 'state' (is the test unordered /
+//         is the decision pending). Defaults to 'state'.
+//
+// Precedence (G-1 — never let an unknown required field disappear as N/A):
+//   1. An applicability condition that is definitively FALSE -> NOT_APPLICABLE.
+//      Only a genuine exclusion (wrong setting/subtype, DCIS, prior treatment)
+//      may drop a decision while other fields are still unknown.
+//   2. Any condition UNKNOWN (applicability or state) -> INDETERMINATE, naming
+//      that field. A false STATE condition must NOT mask an unknown here.
+//   3. A state condition that is definitively FALSE -> NOT_APPLICABLE (the
+//      decision is resolved / not pending).
+//   4. Otherwise -> PENDING.
 export function resolveTrigger(specs) {
   const trigger_trace = specs.map((s) => ({
     condition: s.condition,
     patient_value: s.patient_value,
     met: s.met,
   }))
-  const anyFalse = specs.find((s) => s.met === false)
-  if (anyFalse) {
+  const applicabilityFalse = specs.find((s) => s.kind === 'applicability' && s.met === false)
+  if (applicabilityFalse) {
     return { status: STATUS.NOT_APPLICABLE, pending: false, trigger_trace, missing_field: null }
   }
   const firstUnknown = specs.find((s) => s.met === TRI_UNKNOWN)
@@ -80,6 +91,10 @@ export function resolveTrigger(specs) {
       trigger_trace,
       missing_field: firstUnknown.field || null,
     }
+  }
+  const stateFalse = specs.find((s) => s.met === false)
+  if (stateFalse) {
+    return { status: STATUS.NOT_APPLICABLE, pending: false, trigger_trace, missing_field: null }
   }
   return { status: STATUS.PENDING, pending: true, trigger_trace, missing_field: null }
 }

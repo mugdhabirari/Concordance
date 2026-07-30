@@ -15,6 +15,7 @@ import { TIER, SPECIMEN } from '../status.js'
 export const meta = {
   id: 'D5',
   tier: TIER.TWO,
+  setting_routed: true,
   question: 'Why did endocrine therapy stop working (ESR1)?',
   title: 'Endocrine resistance mechanism',
   specimen_bucket: SPECIMEN.CTDNA,
@@ -28,10 +29,10 @@ export const meta = {
 //              AND esr1_tested_this_progression == FALSE.
 export function trigger(patient) {
   const specs = [
-    { condition: 'setting == metastatic', field: 'setting', patient_value: patient.setting, met: cmpEq(patient.setting, 'metastatic') },
+    { kind: 'applicability', condition: 'setting == metastatic', field: 'setting', patient_value: patient.setting, met: cmpEq(patient.setting, 'metastatic') },
     subtypeCondition(patient, 'HR_POS_HER2_NEG'),
-    { condition: 'progressing_on_endocrine_therapy == TRUE', field: 'progressing_on_endocrine_therapy', patient_value: patient.progressing_on_endocrine_therapy, met: cmpEq(patient.progressing_on_endocrine_therapy, true) },
-    { condition: 'esr1_tested_this_progression == FALSE', field: 'esr1_tested_this_progression', patient_value: patient.esr1_tested_this_progression, met: cmpEq(patient.esr1_tested_this_progression, false) },
+    { kind: 'applicability', condition: 'progressing_on_endocrine_therapy == TRUE', field: 'progressing_on_endocrine_therapy', patient_value: patient.progressing_on_endocrine_therapy, met: cmpEq(patient.progressing_on_endocrine_therapy, true) },
+    { kind: 'state', condition: 'esr1_tested_this_progression == FALSE', field: 'esr1_tested_this_progression', patient_value: patient.esr1_tested_this_progression, met: cmpEq(patient.esr1_tested_this_progression, false) },
   ]
   return resolveTrigger(specs)
 }

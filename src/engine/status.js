@@ -9,7 +9,17 @@ export const STATUS = {
   NOT_APPLICABLE: 'NOT_APPLICABLE',
   INDETERMINATE: 'INDETERMINATE',
   CLOSED_BY_UTILITY: 'CLOSED_BY_UTILITY',
+  // The patient's disease setting is outside this build's scope entirely
+  // (locally advanced / neoadjuvant — spec §8 item 7). Distinct from
+  // NOT_APPLICABLE, which means "covered setting, but this decision doesn't
+  // apply". Silently returning NOT_APPLICABLE for an uncovered setting would
+  // read as "nothing applies", which is unsafe.
+  SETTING_NOT_COVERED: 'SETTING_NOT_COVERED',
 }
+
+// Disease settings this build does not cover. `locally_advanced` routes into
+// the neoadjuvant pathway, explicitly out of scope for v2.0 (spec §8 item 7).
+export const UNCOVERED_SETTINGS = ['locally_advanced']
 
 // Per-test eligibility (spec §6).
 export const ELIGIBILITY = {

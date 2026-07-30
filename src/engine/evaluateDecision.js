@@ -4,7 +4,7 @@
 // spec §6. Pure: (decision module, patient, today) → object.
 
 import { diagnosisPrerequisite } from './globalRules.js'
-import { STATUS, TIER, URGENCY } from './status.js'
+import { STATUS, TIER, URGENCY, UNCOVERED_SETTINGS } from './status.js'
 import { recurrenceAssaysKb } from '../data/kb.js'
 
 // Human-facing specimen label per D1 test (from KB method.specimen).
@@ -97,6 +97,19 @@ export function evaluateDecision(mod, patient, today = new Date()) {
       status: g2.status,
       missing_field: g2.status === STATUS.INDETERMINATE ? g2.field : null,
       g2_reason: g2.message,
+    })
+  }
+
+  // ── Setting scope (spec §8 item 7) ────────────────────────────────────────
+  // A setting-routed decision in an out-of-scope setting (locally advanced /
+  // neoadjuvant) is not merely "not applicable" — the pathway itself is not
+  // covered by this build. Surface that distinctly so results never read as a
+  // confident "nothing applies".
+  if (mod.meta.setting_routed && UNCOVERED_SETTINGS.includes(patient.setting)) {
+    return base(mod, {
+      status: STATUS.SETTING_NOT_COVERED,
+      setting_not_covered_reason:
+        `Not covered — the ${patient.setting.replace('_', ' ')} / neoadjuvant pathway is out of scope for v2.0 (spec §8 item 7).`,
     })
   }
 

@@ -5,6 +5,34 @@ This log is the first thing the human reads. Written after every task.
 
 ---
 
+## POST-BUILD FIXES (2026-07-30)
+
+Three fixes requested after review. All committed with tests; full suite now **128 passing**.
+
+- **Fix 1 — G-1 in trigger precedence.** `resolveTrigger` previously let *any* false
+  condition short-circuit to NOT_APPLICABLE, which could let a definitively-false **state**
+  field mask an **unknown** required field (e.g. `esr1_tested==true` masking an unknown
+  `progressing_on_endocrine_therapy`). Reworked precedence: conditions are now tagged
+  `applicability` (setting, subtype, hard exclusions) vs `state`. Order is
+  **applicability-false → NOT_APPLICABLE**, then **any unknown → INDETERMINATE (named)**,
+  then **state-false → NOT_APPLICABLE**, then PENDING. Routing (wrong setting/subtype)
+  still yields NOT_APPLICABLE; a missing state field can no longer disappear a decision.
+  Audited and tagged all D1–D7 triggers. (The originally-cited D2 germline-unknown case
+  already returned INDETERMINATE; the real gap was the state-masks-applicability case,
+  now fixed and tested.)
+- **Fix 2 — `SETTING_NOT_COVERED`.** Added the status + `UNCOVERED_SETTINGS =
+  ['locally_advanced']`. Setting-routed decisions (D1, D3–D7, tagged `meta.setting_routed`)
+  now return SETTING_NOT_COVERED with a §8-item-7 reason for a locally-advanced/neoadjuvant
+  patient, instead of a misleading NOT_APPLICABLE. D2 (setting-independent) still evaluates.
+- **Fix 3 — verdict distinguishes zero from unknown.** `completenessVerdict` now reports
+  `fully_evaluated`, `indeterminate_count`, `setting_not_covered_count`, `blockers`, and
+  `blocking_reasons`. When anything is INDETERMINATE or SETTING_NOT_COVERED the results
+  header shows "Evaluation incomplete — counts withheld" with the blocking reasons instead
+  of a clean `0 · 0 · 0 · 0` (a nonzero pending count is still shown as a real finding).
+  "Zero is a finding; unknown is not."
+
+---
+
 ## COMPLETED
 
 - **T1 — Foundation** — Verified the Vite/React app builds and `npm run dev` serves

@@ -17,7 +17,9 @@ export function subtypeCondition(patient, expected) {
   } else {
     met = subtype === expected
   }
-  return { condition: `subtype == ${expected}`, field, patient_value: subtype, met }
+  // subtype is an applicability gate: a definite mismatch means the decision
+  // does not apply; an indeterminate subtype must surface as INDETERMINATE.
+  return { kind: 'applicability', condition: `subtype == ${expected}`, field, patient_value: subtype, met }
 }
 
 // The standard Tier-2 disabled response for eligibility/fit/timing/per-test

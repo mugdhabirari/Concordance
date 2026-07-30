@@ -73,6 +73,7 @@ export const STATUS_LABEL = {
   NOT_APPLICABLE: 'Not applicable',
   INDETERMINATE: 'Indeterminate',
   CLOSED_BY_UTILITY: 'Closed — decision not open',
+  SETTING_NOT_COVERED: 'Setting not covered',
 }
 
 export const ELIGIBILITY_LABEL = {

@@ -52,3 +52,21 @@ describe('T8 — ResultsView renders a real session', () => {
     expect(html.length).toBeGreaterThan(500)
   })
 })
+
+describe('T8/Fix3 — incomplete evaluation renders the blocking reason, not clean zeros', () => {
+  const p = createPatient({
+    diagnosis_confirmed: true, setting: 'locally_advanced',
+    er_status: 'positive', pr_status: 'positive', her2_status: 'negative',
+    germline_testing_done: 'none',
+  })
+  const session = evaluateSession(p, { today: new Date('2026-07-30') })
+  const html = renderToStaticMarkup(<ResultsView session={session} onEdit={() => {}} />)
+
+  it('shows "Evaluation incomplete" and the setting-not-covered reason', () => {
+    expect(html).toContain('Evaluation incomplete')
+    expect(html).toMatch(/setting not covered/i)
+  })
+  it('does not present a clean "0 decisions pending" headline', () => {
+    expect(html).not.toContain('0 decisions pending')
+  })
+})
