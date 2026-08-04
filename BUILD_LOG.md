@@ -5,9 +5,25 @@ This log is the first thing the human reads. Written after every task.
 
 ---
 
+## CURRENT VERIFICATION (2026-08-04)
+
+- `npm test` passes: **130 tests across 8 test files**.
+- Earlier counts below are retained as historical results from their respective build
+  stages: T10 completed with 116 tests, and the 2026-07-30 post-build fixes brought the
+  suite to 128 tests.
+- Determinism is conditional on the evaluation date: the clinical rules are reproducible
+  for the same patient and injected `today`, while `evaluateSession()` otherwise uses the
+  current date for `evaluated_at` and timing calculations.
+- D1 is the only fully implemented decision. D2–D7 are Tier-2 trigger-only decisions;
+  complete eligibility, assay selection, guideline fit, per-test recommendations, and
+  turnaround modeling remain `NOT_IMPLEMENTED` by design.
+
+---
+
 ## POST-BUILD FIXES (2026-07-30)
 
-Three fixes requested after review. All committed with tests; full suite now **128 passing**.
+Three fixes requested after review. All committed with tests; at that point the full suite
+was **128 passing**.
 
 - **Fix 1 — G-1 in trigger precedence.** `resolveTrigger` previously let *any* false
   condition short-circuit to NOT_APPLICABLE, which could let a definitively-false **state**
@@ -90,12 +106,13 @@ Three fixes requested after review. All committed with tests; full suite now **1
 - **T6 — Output contract** — `src/engine/evaluate.js` `evaluateSession(patient, {today})`
   emits the exact §6 session structure: `patient_summary` (subtype derived, never asked),
   `decisions[]` (sorted omissions→HIGH urgency→routine), `order_set[]`, `tissue_conflicts[]`,
-  `timing_risks[]`, `completeness_verdict`, `kb_version`, `evaluated_at`. Deterministic &
-  pure. Verified with the D1 worked example: every `gate_checklist` line carries
-  `rule_id`/`requirement`/`patient_value`/`met` (anti-vagueness); ASCO & NICE separate and
-  disagreement flagged; company claim vs neutral view distinct; every displayed test carries
-  `kb_source_ids`. All-unknown patient → all decisions INDETERMINATE, 0 pending, nothing
-  fabricated. 12 T6 tests; full suite 81 pass.
+  `timing_risks[]`, `completeness_verdict`, `kb_version`, `evaluated_at`. The clinical
+  evaluation is reproducible when `today` is injected; without it, the current date is
+  used for timestamps and timing calculations. Verified with the D1 worked example: every
+  `gate_checklist` line carries `rule_id`/`requirement`/`patient_value`/`met`
+  (anti-vagueness); ASCO & NICE separate and disagreement flagged; company claim vs neutral
+  view distinct; every displayed test carries `kb_source_ids`. All-unknown patient → all
+  decisions INDETERMINATE, 0 pending, nothing fabricated. 12 T6 tests; full suite 81 pass.
 
 - **T7 — Intake UI (Layer 0)** — `src/data/intakeVisibility.js` (progressive disclosure:
   core routing fields always; D2 germline + D1-early or D3–D7-metastatic domains revealed
@@ -218,8 +235,9 @@ _(none — no task required clinical content beyond the source files.)_
 
 **Concordance** — a molecular test completeness checker for oncologists — is built end to
 end against `files/BUILD_BRIEF.md` and `files/concordance_decision_logic_v2.md` (v2.1).
-Deterministic rule engine, no LLM in the decision path, every displayed statement traced
-to a numbered rule and a KB source id.
+Deterministic clinical rules under a fixed evaluation date, with no LLM in the decision
+path. D1 test output carries numbered rules and KB source ids; Tier-2 output is labeled
+trigger-only and does not provide assay recommendations.
 
 ### Tasks completed
 All ten brief tasks (T1–T10), each committed and logged separately:
@@ -227,8 +245,9 @@ All ten brief tasks (T1–T10), each committed and logged separately:
 - **T3** global rules G-1..G-9 · **T4** decision registry (D1 full, D2–D7 trigger-only)
 - **T5** cross-decision resolution · **T6** session output contract
 - **T7** intake UI · **T8** results UI · **T9** clinical visual design · **T10** tests
-- Final state: `npm run build` clean, `npm test` → **116 passing**, engine coverage
-  **97.7% lines / 100% functions**, working tree clean.
+- At T10 completion: `npm run build` clean, `npm test` → **116 passing**, engine coverage
+  **97.7% lines / 100% functions**, working tree clean at that historical point.
+- Current dated verification (2026-08-04): `npm test` → **130 passing across 8 files**.
 
 ### Tasks blocked
 None. No task required clinical content beyond the three source files, so nothing was
