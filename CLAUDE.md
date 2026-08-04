@@ -19,10 +19,10 @@ present under `src/`. Historical and unrelated reference artifacts remain under 
   `files/concordance_decision_logic_v2.md`, `files/recurrence_assays_kb.json`, or
   `files/breast_cancer_kb.json`.
 - D1 is Tier 1: it implements the complete pipeline defined by the current specification.
-- D2-D7 are Tier 2 and trigger-only. They may detect a pending/unordered decision and expose
+- D2-D7 are Tier 2 and trigger-only. They may detect a potentially pending/unordered decision and expose
   explicitly supported helper information, but they do not implement complete eligibility,
   assay selection, guideline fit, per-test recommendations, or turnaround modeling.
-- Preserve `INDETERMINATE`, `NOT_IMPLEMENTED`, and `SETTING_NOT_COVERED` outcomes when the
+- Preserve `NEEDS_INFORMATION`, `INDETERMINATE`, `NOT_IMPLEMENTED`, and `OUTSIDE_SCOPE` outcomes when the
   provided sources do not support a stronger result.
 - Recommend tests, never treatments. Keep guideline positions and company claims distinct.
 
@@ -39,7 +39,7 @@ npm test          # Vitest suite
 npm run coverage  # Vitest with V8 coverage
 ```
 
-The latest documented verification on 2026-08-04 is 130 passing tests across 8 test files.
+The latest documented verification on 2026-08-04 is 146 passing tests across 9 test files.
 Treat this as a dated result rather than a permanent invariant; rerun the suite after code
 changes.
 
@@ -70,7 +70,7 @@ src/
     ResultsView.jsx           results presentation
     labels.js                 display labels for engine/data tokens
   data/
-    patientModel.js           57-field patient model and derived subtype
+    patientModel.js           58-field patient model and derived subtype
     intakeVisibility.js       progressive-disclosure form flow
     kb.js                     imports current JSON knowledge bases
   engine/
@@ -100,9 +100,13 @@ Tests are colocated with the relevant `src/` modules. `dist/`, `coverage/`, and
 
 ## Data model and intake
 
-`src/data/patientModel.js` is the active runtime patient model. It contains 57 field
+`src/data/patientModel.js` is the active runtime patient model. It contains 58 field
 descriptors, `createPatient()`, the first-class `unknown` value, and `deriveSubtype()`.
 Subtype is computed from receptor fields and is never directly collected.
+
+`chemotherapy_feasibility` is a treating-clinician assertion with values `feasible`,
+`not_feasible`, `uncertain`, or `unknown`. Never derive it from age, grade, tumor size,
+ECOG alone, comorbidity alone, or any combination of patient characteristics.
 
 `files/layer0_patient_profile_schema.json` is reference material, not a runtime import.
 Keep this distinction explicit to avoid assuming that edits to the JSON schema
@@ -124,17 +128,20 @@ G-2 diagnosis prerequisite
   -> timing (Tier 1)
 ```
 
-D1 runs the full Tier-1 path. D2-D7 return after a pending trigger and expose their Tier-2
-metadata; their eligibility, fit, and timing functions deliberately return
-`NOT_IMPLEMENTED`.
+D1 runs the full Tier-1 path and has implementation status `IMPLEMENTED`. D2-D7 return
+after a provisional trigger as `POTENTIALLY_PENDING` with implementation status
+`PARTIALLY_IMPLEMENTED`; their eligibility, assay-selection, fit, and timing sections
+deliberately return `NOT_IMPLEMENTED` and emit no assay recommendations.
 
-Missing inputs use three-valued logic. A rule that requires an unknown value must not
-silently treat it as false. A genuine applicability mismatch may return
-`NOT_APPLICABLE`; an unsupported setting returns `SETTING_NOT_COVERED`.
+Missing inputs use three-valued logic. A rule that requires an unknown value returns
+`NEEDS_INFORMATION` and must not silently treat it as false. `INDETERMINATE` is reserved
+for malformed or contradictory input. A genuine applicability mismatch returns
+`NOT_APPLICABLE`; an explicitly excluded pathway returns `OUTSIDE_SCOPE`.
 
-`src/engine/crossDecision.js` groups concurrently pending decisions into one order set,
-detects limited-tissue conflicts, summarizes modeled timing, and builds the completeness
-verdict. D4 and D7 share the tissue-NGS bucket.
+`src/engine/crossDecision.js` puts only fully implemented confirmed recommendations into
+the proposed order set, then builds separate confirmed/potential completeness counts.
+Tier-2 findings remain a verification review and cannot create confirmed orders or inflate
+confirmed omissions.
 
 ## Determinism qualification
 

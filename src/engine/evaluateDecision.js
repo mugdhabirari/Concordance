@@ -1,19 +1,16 @@
-// Per-decision evaluator — the fixed pipeline of spec §9.2:
-//   G-2 → trigger → R-0 (utility) → eligibility → fit → timing
-// R-0 NEVER runs after eligibility. Produces the per-decision output object of
-// spec §6. Pure: (decision module, patient, today) → object.
+// Per-decision evaluator. D1 follows the full supported pipeline; Tier-2 decisions stop
+// after a provisional trigger and never emit assay recommendations.
 
 import { diagnosisPrerequisite } from './globalRules.js'
-import { STATUS, TIER, URGENCY, UNCOVERED_SETTINGS } from './status.js'
+import { STATUS, IMPLEMENTATION_STATUS, TIER, URGENCY } from './status.js'
 import { recurrenceAssaysKb } from '../data/kb.js'
+import { isUnknown, normalizePatient } from '../data/patientModel.js'
 
-// Human-facing specimen label per D1 test (from KB method.specimen).
 function d1SpecimenRequired(testId) {
   const rec = recurrenceAssaysKb.tests.find((t) => t.id === testId)
   return rec?.method?.specimen || 'tumor tissue'
 }
 
-// Assemble D1's per-test rows by joining eligibility + fit + claims + timing.
 function buildD1Tests(mod, patient, today) {
   const elig = mod.eligibility(patient)
   const fits = mod.fit(patient)
@@ -51,7 +48,10 @@ function buildD1Tests(mod, patient, today) {
   })
 }
 
-// Attach the Tier-2 sourced helpers a decision exposes (modality, urgency, etc.).
+function unavailableSection(reason) {
+  return { status: IMPLEMENTATION_STATUS.NOT_IMPLEMENTED, reason }
+}
+
 function buildTier2Extras(mod, patient) {
   const extras = {
     note: mod.meta.tier2_note || null,
@@ -59,6 +59,18 @@ function buildTier2Extras(mod, patient) {
     specimen_constraint: mod.meta.specimen_constraint || mod.specimen_constraint || null,
     disabled_criteria: mod.meta.disabled_criteria || null,
     interchangeability_warning: mod.meta.interchangeability_warning || null,
+    guidance: {
+      eligibility: typeof mod.eligibility === 'function'
+        ? mod.eligibility(patient)
+        : unavailableSection('Eligibility guidance is not implemented for this Tier-2 decision.'),
+      assay_selection: unavailableSection('Assay-selection guidance is not implemented for this Tier-2 decision.'),
+      guideline_fit: typeof mod.fit === 'function'
+        ? mod.fit(patient)
+        : unavailableSection('Guideline-fit guidance is not implemented for this Tier-2 decision.'),
+      timing: typeof mod.timing === 'function'
+        ? mod.timing(patient)
+        : unavailableSection('Turnaround modeling is not implemented for this Tier-2 decision.'),
+    },
   }
   if (typeof mod.modality === 'function') extras.modality = mod.modality(patient)
   if (typeof mod.perProgressionReset === 'function') extras.per_progression_reset = mod.perProgressionReset(patient)
@@ -67,107 +79,123 @@ function buildTier2Extras(mod, patient) {
   return extras
 }
 
-// Base skeleton shared by every return path (spec §6).
-function base(mod, extra = {}) {
+function implementationFor(mod) {
+  return mod.meta.tier === TIER.ONE
+    ? IMPLEMENTATION_STATUS.IMPLEMENTED
+    : IMPLEMENTATION_STATUS.PARTIALLY_IMPLEMENTED
+}
+
+// `status` remains as a compatibility alias while `decision_status` is canonical.
+function result(mod, decisionStatus = STATUS.NOT_APPLICABLE, extra = {}) {
   return {
     decision_id: mod.meta.id,
     decision_question: mod.meta.question,
     decision_title: mod.meta.title,
     tier: mod.meta.tier,
+    implementation_status: implementationFor(mod),
     specimen_bucket: mod.meta.specimen_bucket,
-    status: STATUS.NOT_APPLICABLE,
+    decision_status: decisionStatus,
+    status: decisionStatus,
     utility: null,
     trigger_trace: [],
     tests: [],
     tier2: null,
     omission_flag: false,
+    potential_omission_flag: false,
     urgency: URGENCY.ROUTINE,
     missing_field: null,
+    invalid_field: null,
     disabled_rules: null,
     kb_source_ids: mod.meta.kb_source_ids || [],
     ...extra,
   }
 }
 
-export function evaluateDecision(mod, patient, today = new Date()) {
-  // ── G-2 (diagnosis prerequisite) ──────────────────────────────────────────
+export function evaluateDecision(mod, rawPatient, today = new Date()) {
+  const patient = normalizePatient(rawPatient)
+
   const g2 = diagnosisPrerequisite(patient, mod.meta.id)
   if (!g2.ok) {
-    return base(mod, {
-      status: g2.status,
-      missing_field: g2.status === STATUS.INDETERMINATE ? g2.field : null,
+    return result(mod, g2.status, {
+      missing_field: g2.status === STATUS.NEEDS_INFORMATION ? g2.field : null,
       g2_reason: g2.message,
     })
   }
 
-  // ── Setting scope (spec §8 item 7) ────────────────────────────────────────
-  // A setting-routed decision in an out-of-scope setting (locally advanced /
-  // neoadjuvant) is not merely "not applicable" — the pathway itself is not
-  // covered by this build. Surface that distinctly so results never read as a
-  // confident "nothing applies".
-  if (mod.meta.setting_routed && UNCOVERED_SETTINGS.includes(patient.setting)) {
-    return base(mod, {
-      status: STATUS.SETTING_NOT_COVERED,
-      setting_not_covered_reason:
-        `Not covered — the ${patient.setting.replace('_', ' ')} / neoadjuvant pathway is out of scope for v2.0 (spec §8 item 7).`,
+  // Only decisions whose own pathway is explicitly excluded may return OUTSIDE_SCOPE.
+  if (mod.meta.outside_scope_settings?.includes(patient.setting)) {
+    return result(mod, STATUS.OUTSIDE_SCOPE, {
+      outside_scope_reason:
+        `The ${patient.setting.replace('_', ' ')} / neoadjuvant D1 pathway is outside the current Concordance scope (spec §8 item 7).`,
     })
   }
 
-  // ── trigger ───────────────────────────────────────────────────────────────
   const trig = mod.trigger(patient)
   const withTrace = { trigger_trace: trig.trigger_trace }
   if (trig.status !== STATUS.PENDING) {
-    return base(mod, { ...withTrace, status: trig.status, missing_field: trig.missing_field })
+    return result(mod, trig.status, {
+      ...withTrace,
+      missing_field: trig.status === STATUS.NEEDS_INFORMATION ? trig.missing_field : null,
+    })
   }
 
-  // ── Tier 2: trigger-only. Pending == a caught omission (spec §1.1) ─────────
   if (mod.meta.tier === TIER.TWO) {
     const tier2 = buildTier2Extras(mod, patient)
     const urgency = tier2.surgery_urgency?.urgency || URGENCY.ROUTINE
-    return base(mod, {
+    return result(mod, STATUS.POTENTIALLY_PENDING, {
       ...withTrace,
-      status: STATUS.PENDING,
       tier2,
-      omission_flag: true, // trigger already encodes "not on record"
+      potential_omission_flag: true,
       urgency,
     })
   }
 
-  // ── Tier 1 (D1): R-0 → eligibility → fit → timing ──────────────────────────
   const util = mod.utilityGate(patient)
-  if (util.status === STATUS.INDETERMINATE) {
-    return base(mod, {
+  if (util.status === STATUS.NEEDS_INFORMATION) {
+    return result(mod, STATUS.NEEDS_INFORMATION, {
       ...withTrace,
-      status: STATUS.INDETERMINATE,
       utility: { open: null, rule_id: util.rule_id, reason: util.reason, checklist: util.checklist },
       missing_field: util.missing_field,
       disabled_rules: util.disabled_rules,
     })
   }
-  if (util.status === STATUS.CLOSED_BY_UTILITY) {
-    return base(mod, {
+  if (util.status === STATUS.INDETERMINATE) {
+    return result(mod, STATUS.INDETERMINATE, {
       ...withTrace,
-      status: STATUS.CLOSED_BY_UTILITY,
+      utility: { open: null, rule_id: util.rule_id, reason: util.reason, checklist: util.checklist },
+      invalid_field: util.invalid_field || null,
+      disabled_rules: util.disabled_rules,
+    })
+  }
+  if (util.status === STATUS.CLOSED_BY_UTILITY) {
+    return result(mod, STATUS.CLOSED_BY_UTILITY, {
+      ...withTrace,
       utility: { open: false, rule_id: util.rule_id, reason: util.reason, closed_by: util.closed_by, checklist: util.checklist },
       disabled_rules: util.disabled_rules,
     })
   }
 
-  // R-0 open → build the tests.
-  const tests = buildD1Tests(mod, patient, today)
   const ordered = patient.recurrence_assay_ordered
-  const orderedReal = ordered && ordered !== 'none' && ordered !== 'unknown'
-  const status = orderedReal ? STATUS.RESOLVED : STATUS.PENDING
-  const omission_flag = status === STATUS.PENDING && mod.omission(patient)
+  if (isUnknown(ordered)) {
+    return result(mod, STATUS.NEEDS_INFORMATION, {
+      ...withTrace,
+      utility: { open: true, rule_id: util.rule_id, reason: util.reason, checklist: util.checklist },
+      missing_field: 'recurrence_assay_ordered',
+      order_status_known: false,
+    })
+  }
 
-  return base(mod, {
+  const tests = buildD1Tests(mod, patient, today)
+  const orderedReal = ordered !== 'none'
+  const decisionStatus = orderedReal ? STATUS.RESOLVED : STATUS.PENDING
+
+  return result(mod, decisionStatus, {
     ...withTrace,
-    status,
     utility: { open: true, rule_id: util.rule_id, reason: util.reason, checklist: util.checklist },
     disabled_rules: util.disabled_rules,
     tests,
     resolved_by: orderedReal ? ordered : null,
-    order_status_known: ordered !== 'unknown',
-    omission_flag,
+    order_status_known: true,
+    omission_flag: decisionStatus === STATUS.PENDING && mod.omission(patient),
   })
 }

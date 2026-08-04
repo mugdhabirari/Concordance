@@ -1,7 +1,7 @@
 // Shared helpers for decision trigger construction.
 
 import { deriveSubtype, isUnknown } from '../../data/patientModel.js'
-import { ELIGIBILITY } from '../status.js'
+import { IMPLEMENTATION_STATUS } from '../status.js'
 import { TRI_UNKNOWN } from '../triLogic.js'
 
 // A trigger condition spec for `subtype == <expected>`. subtype is derived
@@ -26,7 +26,7 @@ export function subtypeCondition(patient, expected) {
 // logic. No Tier-2 decision may emit an assay recommendation (spec §9.9, §1.1).
 export function tier2NotImplemented(reason) {
   return {
-    eligibility: ELIGIBILITY.NOT_IMPLEMENTED,
+    status: IMPLEMENTATION_STATUS.NOT_IMPLEMENTED,
     disabled: true,
     reason:
       reason ||

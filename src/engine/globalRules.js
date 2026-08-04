@@ -14,15 +14,15 @@ import { isUnknown } from '../data/patientModel.js'
 import { STATUS, SPECIMEN, TIMING_FLAG } from './status.js'
 
 // ── G-1 — No inference on missing data ───────────────────────────────────────
-// Any rule needing an unknown field yields INDETERMINATE, naming the field.
-// Never default, never guess. Returns { ok } or a full INDETERMINATE payload.
+// Any rule needing an unknown field yields NEEDS_INFORMATION, naming the field.
+// Never default, never guess.
 export function requireFields(patient, fields, { decision, ruleId } = {}) {
   const missing = fields.filter((f) => isUnknown(patient[f]))
   if (missing.length === 0) return { ok: true, missing: [] }
   const first = missing[0]
   return {
     ok: false,
-    status: STATUS.INDETERMINATE,
+    status: STATUS.NEEDS_INFORMATION,
     missing,
     field: first,
     rule_id: ruleId || 'G-1',
@@ -31,7 +31,7 @@ export function requireFields(patient, fields, { decision, ruleId } = {}) {
 }
 
 // ── G-2 — Diagnosis prerequisite ─────────────────────────────────────────────
-// All decisions require diagnosis_confirmed == TRUE. Unknown -> INDETERMINATE
+// All decisions require diagnosis_confirmed == TRUE. Unknown -> NEEDS_INFORMATION
 // (via G-1). Explicitly false -> NOT_APPLICABLE (no testing on unconfirmed dx).
 export function diagnosisPrerequisite(patient, decision) {
   const req = requireFields(patient, ['diagnosis_confirmed'], { decision, ruleId: 'G-2' })

@@ -68,7 +68,10 @@ The architecture accommodates seven decisions. **The knowledge base currently su
 | **TIER 1 — fully implemented** | D1 (adjuvant chemo) | Trigger, R-0, eligibility gates, ASCO + NICE fit, timing, claim provenance. Complete and tested. |
 | **TIER 2 — trigger only** | D2, D3, D4, D5, D6, D7 | `trigger()` only — it determines whether the decision is *pending*, which is what the completeness verdict counts. Eligibility, fit, and per-test logic are **explicitly stubbed and disabled**. |
 
-**Why Tier 2 still matters.** The completeness verdict — the product's headline output — only needs to know a decision is *pending and unaddressed*. "Germline testing is pending and no germline test has been ordered" is a complete, useful, fully-sourced statement. It does not require knowing which germline panel to choose. **The omission catch works at Tier 2.** Depth is what Tier 2 lacks, not correctness.
+**Why Tier 2 still matters.** A matched Tier-2 trigger is a useful provisional signal, but
+it is not a confirmed omission. Concordance reports it as `POTENTIALLY_PENDING` and keeps it
+out of confirmed omission totals and proposed orders until the complete clinical criteria
+and test-selection guidance are implemented and verified.
 
 A Tier 2 decision renders as:
 ```
@@ -99,6 +102,7 @@ Fields marked **[req]** block evaluation of at least one decision if unknown. Ev
 | `ecog_performance_status` | 0–4 \| `unknown` | R-0 (chemo candidacy) |
 | `significant_comorbidity` | boolean | R-0 (chemo candidacy) |
 | `patient_declines_chemotherapy` | boolean | R-0 hard stop for D1 |
+| `chemotherapy_feasibility` | `feasible` \| `not_feasible` \| `uncertain` \| `unknown` | D1 R-0 clinician assertion; never derived |
 
 ### 2.3 Pathology — from the report
 | Field | Type | Feeds |
@@ -106,8 +110,8 @@ Fields marked **[req]** block evaluation of at least one decision if unknown. Ev
 | `diagnosis_confirmed` **[req]** | boolean | all decisions |
 | `histology` | `IDC` \| `ILC` \| `other` \| `unknown` | context |
 | `invasive` **[req]** | boolean | D1 gate (DCIS excluded) |
-| `histologic_grade` **[req for D1]** | 1 \| 2 \| 3 \| `unknown` | R-0, Oncotype size exception |
-| `tumor_size_cm` **[req for D1]** | decimal | R-0, MammaPrint label, Oncotype exception |
+| `histologic_grade` **[req for D1]** | 1 \| 2 \| 3 \| `unknown` | Oncotype size exception |
+| `tumor_size_cm` **[req for D1]** | decimal | MammaPrint label, Oncotype exception |
 | `er_status` **[req]** | `positive` \| `negative` | subtype derivation |
 | `pr_status` | `positive` \| `negative` | recorded |
 | `her2_status` **[req]** | `positive` \| `negative` \| `low` \| `ultralow` \| `unknown` | subtype, D3 |
@@ -177,7 +181,7 @@ Never ask for subtype directly. It is a consequence of receptor fields, and aski
 **G-1 — No inference on missing data.**
 ```
 IF field required by a rule == unknown:
-    decision_status = INDETERMINATE
+    decision_status = NEEDS_INFORMATION
     output = "Cannot evaluate [decision]: [field] required. (Rule [id])"
 ```
 Never default. Never guess. `clinical_stage == unknown` must not block anything.
@@ -189,7 +193,10 @@ Never default. Never guess. `clinical_stage == unknown` must not block anything.
 - prefer ctDNA where validated for that analyte,
 - emit an explicit tissue-conflict warning naming the competing decisions.
 
-**G-4 — Batch, don't serialize.** All tests for concurrently pending decisions are presented as **one order set** with a combined turnaround estimate. Serial ordering across visits is a named failure mode, not an acceptable output.
+**G-4 — Batch, don't serialize.** Fully implemented, confirmed recommendations are
+presented as **one order set** with a combined turnaround estimate. Provisional Tier-2
+findings remain in a separate verification review. Serial ordering across visits is a named
+failure mode, not an acceptable output.
 
 **G-5 — Guideline disagreement is displayed, never resolved.** ASCO and NICE positions are separate fields. Do not average, rank, or reconcile.
 
@@ -241,13 +248,19 @@ chemo_certain =
     node_status == 4_plus
  OR chemotherapy_already_indicated == TRUE
  OR (menopausal_status == pre AND node_status == 1_to_3)      ← RxPONDER; ASCO says do not test
- OR (histologic_grade == 3 AND tumor_size_cm > 5.0)           ← ADVISORY, see §8
 
 chemo_excluded =
     patient_declines_chemotherapy == TRUE
  OR ecog_performance_status >= 3
- OR (significant_comorbidity == TRUE AND chemo_not_feasible)
+ OR chemotherapy_feasibility == not_feasible
+
+chemotherapy_feasibility IN (uncertain, unknown)
+    → NEEDS_INFORMATION when no supported utility gate has already closed D1
 ```
+`chemotherapy_feasibility` is asserted by the treating clinician. It is never derived from
+age, grade, tumor size, ECOG alone, comorbidity alone, or any combination of patient
+characteristics. Grade and tumor size remain available only to existing assay eligibility
+rules.
 FAIL → `"Recurrence assay not indicated — the chemotherapy decision is not open for this patient. [reason]"`
 Rationale: a genomic score that cannot change management is cost, delay, and tissue for nothing.
 
@@ -456,7 +469,9 @@ DECISION_OPEN_D6 = immunotherapy is a candidate line for this patient
 ### D7 — Tumor-agnostic options · **TIER 2 — TRIGGER ONLY**
 > *"Anything that works regardless of subtype?"*
 
-> **Build note.** Implement `trigger()` and the fold-into-D4-panel consolidation rule (G-4). No separate assay knowledge required — that consolidation *is* the recommendation.
+> **Build note.** Implement `trigger()` and retain the fold-into-D4 relationship as a
+> provisional review note. It must not become a confirmed order recommendation while D7
+> remains Tier 2.
 
 **Trigger**
 ```
@@ -473,7 +488,9 @@ DECISION_OPEN_D7 = ecog_performance_status <= 2
 
 **Analytes** — MSI-high / dMMR, TMB-high, NTRK fusion. Individually rare in breast cancer.
 
-**Design note** — these are the **forgettable-because-rare** targets. Do not surface as standalone orders; **fold into the same comprehensive panel as D4** (G-4). A separate NTRK order is a workflow failure.
+**Design note** — these are the **forgettable-because-rare** targets. The provisional review
+may note the intended D4/D7 consolidation, but it must not emit a standalone or confirmed
+order while the decision remains Tier 2.
 
 **Omission signature** — a refractory patient never comprehensively profiled.
 
@@ -483,7 +500,9 @@ DECISION_OPEN_D7 = ecog_performance_status <= 2
 
 After all decisions are evaluated:
 
-**5.1 Order-set consolidation (G-4)** — group all pending tests by specimen requirement:
+**5.1 Confirmed order-set consolidation (G-4)** — group only fully implemented, confirmed
+pending recommendations by specimen requirement. Tier-2 provisional findings do not enter
+the confirmed proposed order set:
 ```
 TISSUE_IHC   : HER2 reassessment (D3), PD-L1 (D6)
 TISSUE_NGS   : PIK3CA/AKT + tumor-agnostic panel (D4 + D7 — one panel)
@@ -501,11 +520,14 @@ IF tissue_adequacy IN (limited, exhausted) AND count(TISSUE_* decisions) > 1:
     identify which decision genuinely requires tissue (D3, D6 — IHC-only).
 ```
 
-**5.3 Timing summary (G-7)** — one line per pending decision: turnaround vs. `treatment_start_target_date`, with any test whose result may arrive too late explicitly flagged.
+**5.3 Timing summary (G-7)** — one line per confirmed pending decision: turnaround vs.
+`treatment_start_target_date`, with any implemented test whose result may arrive too late
+explicitly flagged.
 
 **5.4 Completeness verdict** — the headline output:
 ```
-n decisions pending · m with no test ordered · k timing risks · j tissue conflicts
+confirmed_pending · confirmed_omissions · potential_pending · potential_omissions ·
+needs_information · outside_scope · timing_risks · tissue_conflicts
 ```
 
 ---
@@ -516,7 +538,9 @@ n decisions pending · m with no test ordered · k timing risks · j tissue conf
 ```
 {
   decision_id, decision_question
-  status: PENDING | RESOLVED | NOT_APPLICABLE | INDETERMINATE | CLOSED_BY_UTILITY
+  decision_status: PENDING | POTENTIALLY_PENDING | NEEDS_INFORMATION | RESOLVED |
+                   NOT_APPLICABLE | CLOSED_BY_UTILITY | OUTSIDE_SCOPE | INDETERMINATE
+  implementation_status: IMPLEMENTED | PARTIALLY_IMPLEMENTED
   utility: { open: bool, rule_id, reason }
   trigger_trace: [ { condition, patient_value, met } ]
   tests: [ {
@@ -529,7 +553,8 @@ n decisions pending · m with no test ordered · k timing risks · j tissue conf
       specimen_required, turnaround_days, timing_flag
       kb_source_ids: [S1..S6]
   } ]
-  omission_flag: bool
+  omission_flag: bool                 // confirmed findings only
+  potential_omission_flag: bool       // provisional Tier-2 findings only
   urgency: ROUTINE | HIGH
 }
 ```
@@ -558,10 +583,13 @@ Payer coverage frequently determines which assay is orderable, independent of gu
 Flagged honestly rather than assumed:
 
 1. **D2 germline trigger criteria** — simplified above. Real criteria are NCCN's, are detailed, and change. **Must be sourced to a current NCCN version before implementation.**
-2. **R-0 `chemo_certain` thresholds** — `grade 3 AND size >5cm` is a reasonable clinical proxy, **not a sourced guideline rule.** Either source it or replace with an explicit clinician override. Do not ship as an unsourced automatic exclusion.
+2. **R-0 `chemo_certain` thresholds — resolved by removal.** `grade 3 AND size >5cm` was
+   unsourced and is not an automatic exclusion. No replacement clinical rule was inferred.
 3. **Numeric assay cutoffs** — Recurrence Score and ROR band boundaries live in package inserts not yet retrieved. Absent from this spec by design.
 4. **D6 PD-L1 assay/agent mapping** — assay-specific and agent-specific; requires per-agent sourcing.
-5. **`chemo_not_feasible`** — referenced in R-0 but not defined. Requires a clinical definition or clinician-asserted input.
+5. **Chemotherapy feasibility — resolved as explicit input.** The undefined
+   `chemo_not_feasible` concept was replaced by clinician-asserted
+   `chemotherapy_feasibility`; it is never derived.
 6. **HER2 ultralow definition** — the operational IHC-0-with-faint-staining criterion should be confirmed against current CAP/ASCO guidance.
 7. **Neoadjuvant pathway** — this spec addresses adjuvant and metastatic settings. The neoadjuvant decision path (including post-neoadjuvant residual-disease decisions) is **out of scope for v2.0** and must not be silently approximated.
 
@@ -577,5 +605,13 @@ Flagged honestly rather than assumed:
 6. Every rule in this document requires a test case, including each `unknown`-field path.
 7. Knowledge-base version is stamped on every session output.
 8. Items in §8 must be resolved or explicitly disabled before any clinical-facing use.
-9. **Tier discipline (§1.1).** Tier 2 decisions implement `trigger()` and their explicitly-noted sourced rules only. Their eligibility and fit paths return `NOT_IMPLEMENTED` and render as such. No Tier 2 decision may emit an assay recommendation.
-10. **No inferred judgment (§0.1).** Any input requiring clinical judgment is asked, never derived. If a judgment field is `unknown`, the dependent rule returns `INDETERMINATE` and names the field. The system does not estimate performance status, chemotherapy tolerance, or patient preference.
+9. **Tier discipline (§1.1).** Tier 2 decisions implement `trigger()` and their
+   explicitly-noted sourced rules only. A matched Tier-2 trigger returns
+   `POTENTIALLY_PENDING` with `PARTIALLY_IMPLEMENTED`; unavailable eligibility, assay
+   selection, fit, and timing sections return `NOT_IMPLEMENTED`. No Tier 2 decision may
+   emit an assay recommendation or enter confirmed omission totals.
+10. **No inferred judgment (§0.1).** Any input requiring clinical judgment is asked, never
+    derived. If a judgment field is `unknown`, the dependent rule returns
+    `NEEDS_INFORMATION` and names the field. `INDETERMINATE` is reserved for malformed or
+    contradictory input. The system does not estimate performance status, chemotherapy
+    tolerance, or patient preference.

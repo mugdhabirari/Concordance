@@ -11,15 +11,15 @@ const today = new Date('2026-07-30')
 const evalD = (id, p) => evaluateDecision(DECISION_BY_ID[id], p, today)
 
 // ── Fix 1: G-1 in triggers — unknown required field => INDETERMINATE ─────────
-describe('Fix 1 — unknown required trigger field returns INDETERMINATE, not NOT_APPLICABLE', () => {
-  it('D2: age 34, TNBC, germline unknown => INDETERMINATE naming germline_testing_done', () => {
+describe('Fix 1 — unknown required trigger field returns NEEDS_INFORMATION, not NOT_APPLICABLE', () => {
+  it('D2: age 34, TNBC, germline unknown => NEEDS_INFORMATION naming germline_testing_done', () => {
     const p = createPatient({
       age: 34, diagnosis_confirmed: true, setting: 'early_operable',
       er_status: 'negative', pr_status: 'negative', her2_status: 'negative',
       germline_testing_done: 'unknown',
     })
     const r = evalD('D2', p)
-    expect(r.status).toBe(STATUS.INDETERMINATE)
+    expect(r.status).toBe(STATUS.NEEDS_INFORMATION)
     expect(r.missing_field).toBe('germline_testing_done')
   })
 
@@ -33,7 +33,7 @@ describe('Fix 1 — unknown required trigger field returns INDETERMINATE, not NO
       esr1_tested_this_progression: true,
     })
     const r = evalD('D5', p)
-    expect(r.status).toBe(STATUS.INDETERMINATE)
+    expect(r.status).toBe(STATUS.NEEDS_INFORMATION)
     expect(r.missing_field).toBe('progressing_on_endocrine_therapy')
   })
 
@@ -48,7 +48,7 @@ describe('Fix 1 — unknown required trigger field returns INDETERMINATE, not NO
     expect(evalD('D5', p).status).toBe(STATUS.NOT_APPLICABLE)
   })
 
-  it('every D1–D7 trigger: an unknown required field surfaces as INDETERMINATE when nothing excludes it', () => {
+  it('every D1–D7 trigger: an unknown required field surfaces as NEEDS_INFORMATION when nothing excludes it', () => {
     // Build a patient that is on-path for each decision but leaves one required
     // state field unknown; assert none silently drop to NOT_APPLICABLE.
     const cases = {
@@ -59,27 +59,30 @@ describe('Fix 1 — unknown required trigger field returns INDETERMINATE, not NO
       D7: createPatient({ diagnosis_confirmed: true, setting: 'metastatic', current_line_of_therapy: 3, somatic_ngs_done: 'unknown' }),
     }
     for (const [id, p] of Object.entries(cases)) {
-      expect(evalD(id, p).status, `${id} should be INDETERMINATE`).toBe(STATUS.INDETERMINATE)
+      expect(evalD(id, p).status, `${id} should need information`).toBe(STATUS.NEEDS_INFORMATION)
     }
   })
 })
 
-// ── Fix 2: SETTING_NOT_COVERED for locally_advanced ──────────────────────────
-describe('Fix 2 — locally_advanced setting is not covered (not silently NOT_APPLICABLE)', () => {
+// ── Fix 2 / CON-012: explicit OUTSIDE_SCOPE semantics ────────────────────────
+describe('Fix 2 — OUTSIDE_SCOPE remains distinct from NOT_APPLICABLE', () => {
   const p = createPatient({
     diagnosis_confirmed: true, setting: 'locally_advanced',
     er_status: 'positive', pr_status: 'positive', her2_status: 'negative',
     germline_testing_done: 'none',
   })
-  it('every setting-routed decision (D1, D3–D7) returns SETTING_NOT_COVERED', () => {
-    for (const id of ['D1', 'D3', 'D4', 'D5', 'D6', 'D7']) {
-      const r = evalD(id, p)
-      expect(r.status, id).toBe(STATUS.SETTING_NOT_COVERED)
-      expect(r.setting_not_covered_reason).toMatch(/out of scope/i)
+  it('D1 returns OUTSIDE_SCOPE for its explicitly unsupported pathway', () => {
+    const r = evalD('D1', p)
+    expect(r.status).toBe(STATUS.OUTSIDE_SCOPE)
+    expect(r.outside_scope_reason).toMatch(/outside/i)
+  })
+  it('metastatic-only D3–D7 remain NOT_APPLICABLE', () => {
+    for (const id of ['D3', 'D4', 'D5', 'D6', 'D7']) {
+      expect(evalD(id, p).status, id).toBe(STATUS.NOT_APPLICABLE)
     }
   })
   it('D2 (setting-independent) still evaluates', () => {
-    expect(evalD('D2', p).status).toBe(STATUS.PENDING)
+    expect(evalD('D2', p).status).toBe(STATUS.POTENTIALLY_PENDING)
   })
 })
 
@@ -92,6 +95,7 @@ describe('Fix 3 — completeness verdict distinguishes zero from unknown', () =>
       node_status: 'negative', menopausal_status: 'post', treatment_naive: true,
       personal_history_prior_breast_ca: false, prior_neoadjuvant_therapy: false,
       prior_adjuvant_chemotherapy: false, chemotherapy_already_indicated: false,
+      chemotherapy_feasibility: 'feasible',
       patient_declines_chemotherapy: false, ecog_performance_status: '1',
       histologic_grade: '2', tumor_size_cm: 2.0, recurrence_assay_ordered: 'none',
       germline_testing_done: 'none', surgery_planned: false,
@@ -100,17 +104,17 @@ describe('Fix 3 — completeness verdict distinguishes zero from unknown', () =>
     expect(s.completeness_verdict.fully_evaluated).toBe(true)
   })
 
-  it('not fully evaluated, with blocking reasons, when a decision is INDETERMINATE', () => {
+  it('not fully evaluated, with blocking reasons, when a decision needs information', () => {
     // diagnosis confirmed, but receptors unknown => subtype indeterminate =>
     // several decisions INDETERMINATE.
     const p = createPatient({ diagnosis_confirmed: true, setting: 'metastatic' })
     const cv = evaluateSession(p, { today }).completeness_verdict
     expect(cv.fully_evaluated).toBe(false)
-    expect(cv.indeterminate_count).toBeGreaterThan(0)
+    expect(cv.needs_information).toBeGreaterThan(0)
     expect(cv.blocking_reasons.length).toBeGreaterThan(0)
   })
 
-  it('locally_advanced session reports setting-not-covered as a blocker, not a clean zero', () => {
+  it('locally_advanced session reports D1 outside scope as a blocker', () => {
     const p = createPatient({
       diagnosis_confirmed: true, setting: 'locally_advanced',
       er_status: 'positive', pr_status: 'positive', her2_status: 'negative',
@@ -118,8 +122,8 @@ describe('Fix 3 — completeness verdict distinguishes zero from unknown', () =>
     })
     const cv = evaluateSession(p, { today }).completeness_verdict
     expect(cv.fully_evaluated).toBe(false)
-    expect(cv.setting_not_covered_count).toBe(6)
-    expect(cv.blocking_reasons.join(' ')).toMatch(/setting not covered/i)
+    expect(cv.outside_scope).toBe(1)
+    expect(cv.blocking_reasons.join(' ')).toMatch(/outside current scope/i)
   })
 })
 
@@ -138,7 +142,7 @@ describe('resolveTrigger precedence (applicability-false > unknown > state-false
       { kind: 'state', field: 'b', patient_value: false, met: false },
       { kind: 'applicability', field: 'c', patient_value: 'unknown', met: 'unknown' },
     ])
-    expect(r.status).toBe(STATUS.INDETERMINATE)
+    expect(r.status).toBe(STATUS.NEEDS_INFORMATION)
     expect(r.missing_field).toBe('c')
   })
   it('state-false yields NOT_APPLICABLE when nothing unknown', () => {

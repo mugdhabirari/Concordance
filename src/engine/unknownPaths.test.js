@@ -1,11 +1,11 @@
 // T10 — the unknown-field paths. Spec G-1: any rule needing an unknown field
-// returns INDETERMINATE, naming the field; never defaults, never infers. One
+// returns NEEDS_INFORMATION, naming the field; never defaults, never infers. One
 // path per decision trigger, plus D1's R-0/eligibility/fit unknown paths, the
 // Kleene combinators, subtype indeterminacy, and the Tier-2 disabled surfaces.
 
 import { describe, it, expect } from 'vitest'
 import { createPatient, deriveSubtype } from '../data/patientModel.js'
-import { STATUS, ELIGIBILITY } from './status.js'
+import { STATUS, ELIGIBILITY, IMPLEMENTATION_STATUS } from './status.js'
 import { triAnd, triOr, triNot, cmpEq, cmpIn, cmpGt, cmpGte, TRI_UNKNOWN } from './triLogic.js'
 import * as d1 from './decisions/d1.js'
 import * as d2 from './decisions/d2.js'
@@ -61,21 +61,22 @@ describe('D1 unknown-field paths', () => {
     prior_neoadjuvant_therapy: false, prior_adjuvant_chemotherapy: false,
     node_status: 'negative', menopausal_status: 'post',
     chemotherapy_already_indicated: false, patient_declines_chemotherapy: false,
+    chemotherapy_feasibility: 'feasible',
     ecog_performance_status: '1', histologic_grade: '2', tumor_size_cm: 2.0,
   }
-  it('trigger INDETERMINATE names unknown setting', () => {
+  it('trigger NEEDS_INFORMATION names unknown setting', () => {
     const r = d1.trigger(createPatient({ ...okBase, setting: 'unknown' }))
-    expect(r.status).toBe(STATUS.INDETERMINATE)
+    expect(r.status).toBe(STATUS.NEEDS_INFORMATION)
     expect(r.missing_field).toBe('setting')
   })
-  it('trigger INDETERMINATE via unresolvable subtype names a receptor', () => {
+  it('trigger NEEDS_INFORMATION via unresolvable subtype names a receptor', () => {
     const r = d1.trigger(createPatient({ ...okBase, her2_status: 'unknown' }))
-    expect(r.status).toBe(STATUS.INDETERMINATE)
+    expect(r.status).toBe(STATUS.NEEDS_INFORMATION)
     expect(r.missing_field).toBe('her2_status')
   })
-  it('R-0 INDETERMINATE names unknown ecog when nothing else fires', () => {
+  it('R-0 NEEDS_INFORMATION names unknown ecog when nothing else fires', () => {
     const r = d1.utilityGate(createPatient({ ...okBase, ecog_performance_status: 'unknown' }))
-    expect(r.status).toBe(STATUS.INDETERMINATE)
+    expect(r.status).toBe(STATUS.NEEDS_INFORMATION)
     expect(r.missing_field).toBe('ecog_performance_status')
   })
   it('eligibility INDETERMINATE when a gate field is unknown', () => {
@@ -95,28 +96,28 @@ describe('D1 unknown-field paths', () => {
   })
 })
 
-describe('Tier-2 trigger INDETERMINATE paths', () => {
-  it('D3 INDETERMINATE when reassessment flag unknown', () => {
+describe('Tier-2 trigger NEEDS_INFORMATION paths', () => {
+  it('D3 NEEDS_INFORMATION when reassessment flag unknown', () => {
     const r = d3.trigger(createPatient({ setting: 'metastatic', her2_status: 'negative' }))
-    expect(r.status).toBe(STATUS.INDETERMINATE)
+    expect(r.status).toBe(STATUS.NEEDS_INFORMATION)
     expect(r.missing_field).toBe('her2_reassessed_for_low')
   })
-  it('D4 INDETERMINATE via unresolvable subtype', () => {
+  it('D4 NEEDS_INFORMATION via unresolvable subtype', () => {
     const r = d4.trigger(createPatient({ setting: 'metastatic', somatic_ngs_done: 'none' }))
-    expect(r.status).toBe(STATUS.INDETERMINATE)
+    expect(r.status).toBe(STATUS.NEEDS_INFORMATION)
   })
-  it('D5 INDETERMINATE when progression flag unknown', () => {
+  it('D5 NEEDS_INFORMATION when progression flag unknown', () => {
     const r = d5.trigger(createPatient({ setting: 'metastatic', er_status: 'positive', her2_status: 'negative' }))
-    expect(r.status).toBe(STATUS.INDETERMINATE)
+    expect(r.status).toBe(STATUS.NEEDS_INFORMATION)
   })
-  it('D6 INDETERMINATE when pdl1 flag unknown', () => {
+  it('D6 NEEDS_INFORMATION when pdl1 flag unknown', () => {
     const r = d6.trigger(createPatient({ setting: 'metastatic', er_status: 'negative', pr_status: 'negative', her2_status: 'negative' }))
-    expect(r.status).toBe(STATUS.INDETERMINATE)
+    expect(r.status).toBe(STATUS.NEEDS_INFORMATION)
     expect(r.missing_field).toBe('pdl1_done')
   })
-  it('D7 INDETERMINATE when line-of-therapy unknown', () => {
+  it('D7 NEEDS_INFORMATION when line-of-therapy unknown', () => {
     const r = d7.trigger(createPatient({ setting: 'metastatic', somatic_ngs_done: 'none' }))
-    expect(r.status).toBe(STATUS.INDETERMINATE)
+    expect(r.status).toBe(STATUS.NEEDS_INFORMATION)
     expect(r.missing_field).toBe('current_line_of_therapy')
   })
 })
@@ -125,9 +126,9 @@ describe('Tier-2 disabled surfaces (no assay recommendation)', () => {
   const mods = { d2, d3, d4, d5, d6, d7 }
   for (const [name, mod] of Object.entries(mods)) {
     it(`${name}: eligibility/fit/timing all NOT_IMPLEMENTED`, () => {
-      expect(mod.eligibility().eligibility).toBe(ELIGIBILITY.NOT_IMPLEMENTED)
-      expect(mod.fit().eligibility).toBe(ELIGIBILITY.NOT_IMPLEMENTED)
-      expect(mod.timing().eligibility).toBe(ELIGIBILITY.NOT_IMPLEMENTED)
+      expect(mod.eligibility().status).toBe(IMPLEMENTATION_STATUS.NOT_IMPLEMENTED)
+      expect(mod.fit().status).toBe(IMPLEMENTATION_STATUS.NOT_IMPLEMENTED)
+      expect(mod.timing().status).toBe(IMPLEMENTATION_STATUS.NOT_IMPLEMENTED)
     })
   }
 })

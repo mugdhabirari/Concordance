@@ -30,7 +30,8 @@ const NICE = KB_RULES.nice_dg58_S5
 export const meta = {
   id: 'D1',
   tier: TIER.ONE,
-  setting_routed: true, // routes on `setting` (early_operable); see UNCOVERED_SETTINGS
+  setting_routed: true,
+  outside_scope_settings: ['locally_advanced'],
   question: 'Endocrine therapy alone, or add chemotherapy?',
   title: 'Adjuvant chemotherapy in early HR+/HER2−',
   specimen_bucket: SPECIMEN.TUMOR_RNA,
@@ -70,25 +71,37 @@ export function trigger(patient) {
 }
 
 // ── utilityGate() — R-0, spec §4/D1 (runs before eligibility) ────────────────
-// DECISION_OPEN_D1 = NOT (chemo_certain OR chemo_excluded).
-// Two sub-branches are DISABLED per the prime directive / §8 (see disabled_rules):
-//   - grade 3 AND size > 5cm  (unsourced advisory, §8 item 2)
-//   - significant_comorbidity AND chemo_not_feasible  (chemo_not_feasible
-//     undefined, §8 item 5; comorbidity alone must never exclude — §0.1).
+// DECISION_OPEN_D1 = NOT (chemo_certain OR chemo_excluded). Chemotherapy feasibility is
+// asserted by the treating clinician and is never inferred from grade, size, ECOG, age,
+// comorbidity, or any combination of patient characteristics. The existing ECOG gate is
+// preserved by this refactor without expansion or reinterpretation.
 export function utilityGate(patient) {
   const ecog = patient.ecog_performance_status
+  const feasibility = patient.chemotherapy_feasibility
+  const allowedFeasibility = ['feasible', 'not_feasible', 'uncertain']
+
+  if (!isUnknown(feasibility) && !allowedFeasibility.includes(feasibility)) {
+    return {
+      open: null,
+      status: STATUS.INDETERMINATE,
+      rule_id: 'R-0',
+      invalid_field: 'chemotherapy_feasibility',
+      reason: 'Cannot interpret D1 utility: chemotherapy_feasibility is invalid.',
+      checklist: [],
+      disabled_rules: [],
+    }
+  }
+
   const conds = [
     { id: 'R0-c1', label: '4+ positive nodes — no assay evidence; chemotherapy decision not open (ASCO)', value: cmpEq(patient.node_status, '4_plus'), fields: ['node_status'] },
     { id: 'R0-c2', label: 'chemotherapy already indicated', value: cmpEq(patient.chemotherapy_already_indicated, true), fields: ['chemotherapy_already_indicated'] },
     { id: 'R0-c3', label: 'premenopausal with 1–3 nodes — chemo benefit regardless of score (RxPONDER; ASCO advises against testing)', value: triAnd(cmpEq(patient.menopausal_status, 'pre'), cmpEq(patient.node_status, '1_to_3')), fields: ['menopausal_status', 'node_status'] },
     { id: 'R0-e1', label: 'patient declines chemotherapy', value: cmpEq(patient.patient_declines_chemotherapy, true), fields: ['patient_declines_chemotherapy'] },
     { id: 'R0-e2', label: 'ECOG performance status ≥ 3', value: cmpGte(ecog, 3), fields: ['ecog_performance_status'] },
+    { id: 'R0-e3', label: 'treating clinician determined chemotherapy is not feasible', value: cmpEq(feasibility, 'not_feasible'), fields: ['chemotherapy_feasibility'] },
   ]
 
-  const disabled_rules = [
-    { id: 'R0-c4', label: 'grade 3 AND tumor size > 5.0 cm', reason: 'UNSOURCED advisory (§8 item 2); not applied — would suppress a needed test.' },
-    { id: 'R0-e3', label: 'significant comorbidity AND chemo_not_feasible', reason: 'chemo_not_feasible undefined (§8 item 5); not applied — comorbidity alone must not exclude (§0.1).' },
-  ]
+  const disabled_rules = []
 
   const firstTrue = conds.find((c) => c.value === true)
   if (firstTrue) {
@@ -97,7 +110,18 @@ export function utilityGate(patient) {
   const firstUnknown = conds.find((c) => c.value === TRI_UNKNOWN)
   if (firstUnknown) {
     const field = firstUnknown.fields.find((f) => isUnknown(patient[f])) || firstUnknown.fields[0]
-    return { open: null, status: STATUS.INDETERMINATE, rule_id: 'R-0', missing_field: field, reason: `Cannot evaluate D1 utility: ${field} required. (Rule R-0)`, checklist: conds, disabled_rules }
+    return { open: null, status: STATUS.NEEDS_INFORMATION, rule_id: 'R-0', missing_field: field, reason: `Cannot evaluate D1 utility: ${field} required. (Rule R-0)`, checklist: conds, disabled_rules }
+  }
+  if (feasibility === 'uncertain') {
+    return {
+      open: null,
+      status: STATUS.NEEDS_INFORMATION,
+      rule_id: 'R-0',
+      missing_field: 'chemotherapy_feasibility',
+      reason: 'Cannot evaluate D1 utility: chemotherapy feasibility remains uncertain. (Rule R-0)',
+      checklist: conds,
+      disabled_rules,
+    }
   }
   return { open: true, status: null, rule_id: 'R-0', reason: 'Chemotherapy decision is open — a genomic score could change management.', checklist: conds, disabled_rules }
 }

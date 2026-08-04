@@ -7,7 +7,8 @@ This log is the first thing the human reads. Written after every task.
 
 ## CURRENT VERIFICATION (2026-08-04)
 
-- `npm test` passes: **130 tests across 8 test files**.
+- `npm test -- --reporter=dot` passes: **146 tests across 9 test files**.
+- `npm run build` passes with Vite 8.1.5 (40 modules transformed).
 - Earlier counts below are retained as historical results from their respective build
   stages: T10 completed with 116 tests, and the 2026-07-30 post-build fixes brought the
   suite to 128 tests.
@@ -17,6 +18,28 @@ This log is the first thing the human reads. Written after every task.
 - D1 is the only fully implemented decision. D2–D7 are Tier-2 trigger-only decisions;
   complete eligibility, assay selection, guideline fit, per-test recommendations, and
   turnaround modeling remain `NOT_IMPLEMENTED` by design.
+
+### Priority 1 safety semantics refactor (CON-012)
+
+- Added clinician-asserted `chemotherapy_feasibility` (`feasible`, `not_feasible`,
+  `uncertain`, `unknown`) to the patient model and early-disease intake. Legacy objects
+  missing the field normalize to `unknown`; the value is never inferred.
+- Removed the unsourced grade-3/tumor-size automatic D1 hard stop and its runtime warning.
+  Grade and tumor size remain only in existing assay-eligibility rules.
+- Replaced the undefined `chemo_not_feasible` concept with the explicit clinician input.
+  `not_feasible` closes D1; `uncertain`/`unknown` return `NEEDS_INFORMATION`; malformed
+  values return `INDETERMINATE`. Existing ECOG behavior was preserved without expansion.
+- Separated patient decision status from implementation status. D1 is `IMPLEMENTED`;
+  D2–D7 are `PARTIALLY_IMPLEMENTED`; their unavailable detailed sections report
+  `NOT_IMPLEMENTED`.
+- Tier-2 matches now return `POTENTIALLY_PENDING` and `potential_omission_flag`. They do
+  not increment confirmed omissions, emit assay recommendations, enter the confirmed
+  proposed order set, or create confirmed tissue conflicts.
+- Completeness output now separates confirmed pending/omissions, potential
+  pending/omissions, needs-information, outside-scope, timing-risk, and tissue-conflict
+  counts.
+- `OUTSIDE_SCOPE` applies to the explicitly unsupported locally advanced/neoadjuvant D1
+  pathway. Metastatic-only D3–D7 remain `NOT_APPLICABLE` for that patient state.
 
 ---
 
@@ -186,8 +209,8 @@ _(none — no task required clinical content beyond the source files.)_
   only over-flag a pending germline decision, never miss one; implementing the simplified
   criteria could *exclude* a patient who warrants testing (a missed omission — the exact
   failure the product exists to prevent). Flagged in VERIFY.
-- **Tier-2 `pending` is trigger-only.** Per §1.1, the completeness verdict counts a Tier-2
-  decision as pending purely from `trigger()`; no R-0 utility gate is applied to D2–D7
+- **Historical Tier-2 behavior (superseded by CON-012).** At the original build, the
+  completeness verdict counted a Tier-2 decision as pending purely from `trigger()`; no R-0 utility gate was applied to D2–D7
   (their R-0s depend on judgment inputs like "immunotherapy is a candidate line" that are
   asked, not derived). D1 alone runs the full G-2→trigger→R-0→eligibility→fit→timing chain.
 - **Fresh Concordance app supersedes Assay Navigator.** The prior `src/` was the older
@@ -247,7 +270,8 @@ All ten brief tasks (T1–T10), each committed and logged separately:
 - **T7** intake UI · **T8** results UI · **T9** clinical visual design · **T10** tests
 - At T10 completion: `npm run build` clean, `npm test` → **116 passing**, engine coverage
   **97.7% lines / 100% functions**, working tree clean at that historical point.
-- Current dated verification (2026-08-04): `npm test` → **130 passing across 8 files**.
+- Current dated verification (2026-08-04): `npm test` → **146 passing across 9 files**;
+  `npm run build` clean.
 
 ### Tasks blocked
 None. No task required clinical content beyond the three source files, so nothing was
@@ -255,10 +279,11 @@ stopped or guessed. Where the spec's §8 flagged content as unresolved, it was s
 disabled (below), not fabricated.
 
 ### Stubbed / disabled (deliberate, per prime directive & spec §8)
-- **R-0 `chemo_certain` grade-3/size-5cm exclusion (R0-c4)** — unsourced advisory (§8.2).
-  Disabled; a grade-3 6 cm tumour does **not** suppress the recurrence-assay decision.
-- **R-0 comorbidity/`chemo_not_feasible` exclusion (R0-e3)** — `chemo_not_feasible`
-  undefined (§8.5); disabled so comorbidity alone never excludes chemo (§0.1).
+- **Resolved by CON-012:** the unsourced grade-3/size-5cm exclusion was removed entirely;
+  a grade-3 6 cm tumour does **not** suppress the recurrence-assay decision solely on those
+  values.
+- **Resolved by CON-012:** the undefined `chemo_not_feasible` concept was replaced by
+  explicit clinician-asserted `chemotherapy_feasibility`; comorbidity alone never sets it.
 - **D2 simplified NCCN risk criteria** — the risk-narrowing OR-clause (§8.1) is disabled;
   D2 fires on the sourced core (`diagnosis_confirmed AND germline_testing_done == none`).
 - **D3 IHC-score→low/ultralow category mapping** — ultralow definition unsourced (§8.6);
@@ -278,7 +303,8 @@ disabled (below), not fabricated.
    from the checkpoint commit). `files/` prototypes untouched.
 3. D2 built as sourced-core-only — the safe direction (can only over-flag a pending germline
    decision, never miss one).
-4. Tier-2 `pending` is trigger-only (§1.1); no R-0 applied to D2–D7.
+4. Tier-2 matching remains trigger-only (§1.1), but CON-012 classifies it as
+   `POTENTIALLY_PENDING`, never a confirmed omission or order recommendation.
 5. Added vitest + a `renderToStaticMarkup` smoke test for the UI (no test runner pre-existed).
 
 ### What the human must verify before trusting it

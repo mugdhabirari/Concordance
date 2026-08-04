@@ -55,6 +55,10 @@ export const OPTION_LABELS = {
   AI: 'Aromatase inhibitor',
   SERD: 'SERD',
   tamoxifen: 'Tamoxifen',
+  // clinician-assessed chemotherapy feasibility
+  feasible: 'Feasible',
+  not_feasible: 'Not feasible',
+  uncertain: 'Uncertain',
   // sex
   female: 'Female',
   male: 'Male',
@@ -68,19 +72,21 @@ export function optionLabel(value) {
 
 // Display a decision status token.
 export const STATUS_LABEL = {
-  PENDING: 'Pending',
+  PENDING: 'Confirmed pending',
+  POTENTIALLY_PENDING: 'Potentially pending',
+  NEEDS_INFORMATION: 'Needs information',
   RESOLVED: 'Resolved',
   NOT_APPLICABLE: 'Not applicable',
   INDETERMINATE: 'Indeterminate',
   CLOSED_BY_UTILITY: 'Closed — decision not open',
-  SETTING_NOT_COVERED: 'Setting not covered',
+  OUTSIDE_SCOPE: 'Outside current scope',
 }
 
 export const ELIGIBILITY_LABEL = {
   ELIGIBLE: 'Eligible',
   NOT_ELIGIBLE: 'Not eligible',
   INDETERMINATE: 'Indeterminate',
-  NOT_IMPLEMENTED: 'Not built (Tier 2)',
+  NOT_IMPLEMENTED: 'Detailed guidance not implemented',
 }
 
 export const FIT_LABEL = {

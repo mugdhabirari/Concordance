@@ -8,7 +8,7 @@
 //     kb_version, evaluated_at
 //   }
 
-import { deriveSubtype } from '../data/patientModel.js'
+import { deriveSubtype, normalizePatient } from '../data/patientModel.js'
 import { KB_VERSION } from '../data/kb.js'
 import { DECISIONS } from './decisions/index.js'
 import { evaluateDecision } from './evaluateDecision.js'
@@ -21,11 +21,20 @@ import {
 
 // Decision sort for presentation (spec T8): omissions first, then HIGH urgency,
 // then everything else; stable by registry order within a tier.
-const STATUS_RANK = { PENDING: 0, INDETERMINATE: 1, RESOLVED: 2, CLOSED_BY_UTILITY: 3, SETTING_NOT_COVERED: 4, NOT_APPLICABLE: 5 }
+const STATUS_RANK = {
+  PENDING: 0,
+  POTENTIALLY_PENDING: 1,
+  NEEDS_INFORMATION: 2,
+  INDETERMINATE: 3,
+  RESOLVED: 4,
+  CLOSED_BY_UTILITY: 5,
+  OUTSIDE_SCOPE: 6,
+  NOT_APPLICABLE: 7,
+}
 function decisionSortKey(d, idx) {
-  const omission = d.omission_flag ? 0 : 1
+  const omission = d.omission_flag ? 0 : d.potential_omission_flag ? 1 : 2
   const high = d.urgency === 'HIGH' ? 0 : 1
-  return [omission, high, STATUS_RANK[d.status] ?? 9, idx]
+  return [omission, high, STATUS_RANK[d.decision_status] ?? 9, idx]
 }
 
 function buildPatientSummary(patient) {
@@ -40,12 +49,14 @@ function buildPatientSummary(patient) {
     node_status: patient.node_status,
     receptors: { er: patient.er_status, pr: patient.pr_status, her2: patient.her2_status },
     treatment_naive: patient.treatment_naive,
+    chemotherapy_feasibility: patient.chemotherapy_feasibility,
     ordering_physician: patient.ordering_physician || null,
     institution: patient.institution || null,
   }
 }
 
-export function evaluateSession(patient, { today = new Date() } = {}) {
+export function evaluateSession(rawPatient, { today = new Date() } = {}) {
+  const patient = normalizePatient(rawPatient)
   const evaluated = DECISIONS.map((mod) => evaluateDecision(mod, patient, today))
 
   const order_set = consolidateOrderSet(evaluated)

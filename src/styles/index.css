@@ -161,12 +161,16 @@ section { margin-bottom: var(--s5); }
 .decision-badges { display: flex; gap: var(--s2); align-items: center; flex-shrink: 0; flex-wrap: wrap; }
 .status-badge, .omission-badge, .urgency-badge { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; padding: 3px 8px; border-radius: var(--radius); border: 1px solid transparent; }
 .status-badge.status-pending { background: var(--accent-bg); color: var(--accent); }
+.status-badge.status-potentially_pending { background: var(--company-bg); color: var(--company); }
+.status-badge.status-needs_information { background: var(--indeterminate-bg); color: var(--indeterminate); }
 .status-badge.status-indeterminate { background: var(--indeterminate-bg); color: var(--indeterminate); }
 .status-badge.status-closed_by_utility { background: var(--surface-2); color: var(--ink-2); border-color: var(--line); }
 .status-badge.status-not_applicable { background: var(--surface-2); color: var(--ink-3); border-color: var(--line); }
-.status-badge.status-setting_not_covered { background: var(--indeterminate-bg); color: var(--indeterminate); }
+.status-badge.status-outside_scope { background: var(--indeterminate-bg); color: var(--indeterminate); }
 .status-badge.status-resolved { background: var(--ok-bg); color: var(--ok); }
 .omission-badge { background: var(--company-bg); color: var(--company); }
+.potential-badge { background: var(--indeterminate-bg); color: var(--indeterminate); }
+.implementation-badge { font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); }
 .urgency-badge { background: var(--bad-bg); color: var(--bad); }
 
 .utility { margin-top: var(--s3); padding: var(--s2) var(--s3); border-radius: var(--radius); font-size: 13px; }
@@ -174,7 +178,7 @@ section { margin-bottom: var(--s5); }
 .util-closed { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); }
 .indeterminate-note { margin-top: var(--s3); padding: var(--s2) var(--s3); background: var(--indeterminate-bg); color: var(--indeterminate); border-radius: var(--radius); font-size: 13px; }
 .setting-note { margin-top: var(--s3); padding: var(--s2) var(--s3); background: var(--indeterminate-bg); color: var(--indeterminate); border-radius: var(--radius); font-size: 13px; }
-.decision-card.status-setting_not_covered { border-left-color: var(--indeterminate); opacity: 0.9; }
+.decision-card.status-outside_scope { border-left-color: var(--indeterminate); opacity: 0.9; }
 
 .tier2-body { margin-top: var(--s3); font-size: 13px; color: var(--ink-2); }
 .tier2-note { font-weight: 550; color: var(--ink); }
@@ -183,6 +187,8 @@ section { margin-bottom: var(--s5); }
 .warn { color: var(--company); }
 .disabled-note { color: var(--ink-3); font-size: 12px; border-left: 2px solid var(--line); padding-left: var(--s2); }
 .tier-tag { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; }
+.guidance-status ul { margin: var(--s1) 0 0 var(--s4); padding: 0; }
+.finding-groups { display: grid; gap: var(--s1); margin-top: var(--s3); font-size: 12px; color: #d9dde6; }
 
 /* Tests */
 .tests { margin-top: var(--s3); display: flex; flex-direction: column; gap: var(--s3); }

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { createPatient } from '../data/patientModel.js'
 import { evaluateSession } from './evaluate.js'
-import { STATUS, ELIGIBILITY } from './status.js'
+import { STATUS, ELIGIBILITY, IMPLEMENTATION_STATUS } from './status.js'
 
 // The D1 worked example: early-stage, postmenopausal, node-negative, HR+/HER2−,
 // grade 2, 2.2 cm, treatment-naive, no recurrence assay ordered. R-0 is open, so
@@ -26,6 +26,7 @@ function workedExampleD1() {
     prior_neoadjuvant_therapy: false,
     prior_adjuvant_chemotherapy: false,
     chemotherapy_already_indicated: false,
+    chemotherapy_feasibility: 'feasible',
     patient_declines_chemotherapy: false,
     ecog_performance_status: '1',
     recurrence_assay_ordered: 'none',
@@ -53,7 +54,8 @@ describe('T6 — session output contract (spec §6)', () => {
   const d1 = session.decisions.find((d) => d.decision_id === 'D1')
 
   it('D1 is PENDING with an omission flag (no assay ordered)', () => {
-    expect(d1.status).toBe(STATUS.PENDING)
+    expect(d1.decision_status).toBe(STATUS.PENDING)
+    expect(d1.implementation_status).toBe(IMPLEMENTATION_STATUS.IMPLEMENTED)
     expect(d1.omission_flag).toBe(true)
   })
 
@@ -103,18 +105,19 @@ describe('T6 — session output contract (spec §6)', () => {
   })
 
   it('completeness verdict is present and counts D1 as pending', () => {
-    expect(session.completeness_verdict.n_pending).toBeGreaterThanOrEqual(1)
-    expect(session.completeness_verdict.headline).toContain('pending')
+    expect(session.completeness_verdict.confirmed_pending).toBe(1)
+    expect(session.completeness_verdict.confirmed_omissions).toBe(1)
+    expect(session.completeness_verdict.headline).toContain('confirmed omission')
   })
 })
 
 describe('T6 — all-unknown patient never throws and blocks cleanly (G-1/G-2)', () => {
   it('produces a session where nothing is fabricated', () => {
     const session = evaluateSession(createPatient(), { today: new Date('2026-07-24') })
-    // diagnosis unknown -> every decision INDETERMINATE via G-2; nothing pending.
-    expect(session.completeness_verdict.n_pending).toBe(0)
+    // diagnosis unknown -> every decision NEEDS_INFORMATION via G-2; nothing pending.
+    expect(session.completeness_verdict.confirmed_pending).toBe(0)
     for (const d of session.decisions) {
-      expect(d.status).toBe(STATUS.INDETERMINATE)
+      expect(d.decision_status).toBe(STATUS.NEEDS_INFORMATION)
     }
   })
 })

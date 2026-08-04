@@ -88,6 +88,7 @@ export const FIELD_CATALOG = [
   { key: 'prior_endocrine_agent', group: 'treatment', label: 'Prior endocrine agent', type: 'enum', options: ['AI', 'SERD', 'tamoxifen', 'none'], feeds: 'D5 context' },
   { key: 'prior_adc_exposure', group: 'treatment', label: 'Prior ADC exposure', type: 'boolean', feeds: 'D3 relevance (R-0)' },
   { key: 'chemotherapy_already_indicated', group: 'treatment', label: 'Chemotherapy already indicated', type: 'boolean', feeds: 'R-0' },
+  { key: 'chemotherapy_feasibility', group: 'treatment', label: 'Has the treating clinician determined whether chemotherapy is feasible?', type: 'enum', options: ['feasible', 'not_feasible', 'uncertain'], unknownLabel: 'Not assessed / unknown', feeds: 'D1 R-0 clinician assertion; never derived' },
   { key: 'surgery_planned', group: 'treatment', label: 'Surgery planned', type: 'boolean', feeds: 'D2 timing urgency' },
   { key: 'treatment_start_target_date', group: 'treatment', label: 'Treatment start target date', type: 'date', feeds: 'G-7 timing feasibility' },
 
@@ -116,7 +117,22 @@ export function createPatient(overrides = {}) {
   for (const field of FIELD_CATALOG) {
     patient[field.key] = field.displayOnly && field.type !== 'enum' ? '' : UNKNOWN
   }
-  return { ...patient, ...overrides }
+  const merged = { ...patient, ...(overrides || {}) }
+  // Normalize legacy/saved objects that omit fields or carry null/undefined.
+  // Clinical values never default to false or a favorable value.
+  for (const field of FIELD_CATALOG) {
+    if (field.displayOnly && field.type !== 'enum') {
+      if (merged[field.key] === undefined || merged[field.key] === null) merged[field.key] = ''
+    } else if (isUnknown(merged[field.key])) {
+      merged[field.key] = UNKNOWN
+    }
+  }
+  return merged
+}
+
+// Normalize an arbitrary persisted/constructed patient object against the active catalog.
+export function normalizePatient(patient = {}) {
+  return createPatient(patient)
 }
 
 // True if a field currently holds no answer.

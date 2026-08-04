@@ -68,7 +68,7 @@ export function triNot(v) {
 //   1. An applicability condition that is definitively FALSE -> NOT_APPLICABLE.
 //      Only a genuine exclusion (wrong setting/subtype, DCIS, prior treatment)
 //      may drop a decision while other fields are still unknown.
-//   2. Any condition UNKNOWN (applicability or state) -> INDETERMINATE, naming
+//   2. Any condition UNKNOWN (applicability or state) -> NEEDS_INFORMATION, naming
 //      that field. A false STATE condition must NOT mask an unknown here.
 //   3. A state condition that is definitively FALSE -> NOT_APPLICABLE (the
 //      decision is resolved / not pending).
@@ -86,7 +86,7 @@ export function resolveTrigger(specs) {
   const firstUnknown = specs.find((s) => s.met === TRI_UNKNOWN)
   if (firstUnknown) {
     return {
-      status: STATUS.INDETERMINATE,
+      status: STATUS.NEEDS_INFORMATION,
       pending: false,
       trigger_trace,
       missing_field: firstUnknown.field || null,

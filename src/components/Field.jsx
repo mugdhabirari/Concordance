@@ -6,9 +6,9 @@ import { optionLabel } from './labels.js'
 // offers an explicit "Unknown" control so unknown is a deliberate answer, not an
 // accident. subtype is never rendered here — it is derived.
 
-function Segmented({ fieldKey, options, value, onChange, allowUnknown }) {
+function Segmented({ fieldKey, options, value, onChange, allowUnknown, unknownLabel = 'Unknown' }) {
   const buttons = options.map((opt) => ({ v: opt.value ?? opt, label: opt.label ?? optionLabel(opt) }))
-  if (allowUnknown) buttons.push({ v: UNKNOWN, label: 'Unknown' })
+  if (allowUnknown) buttons.push({ v: UNKNOWN, label: unknownLabel })
   return (
     <div className="seg" role="group">
       {buttons.map((b) => (
@@ -57,6 +57,7 @@ export default function Field({ field, value, onChange }) {
           value={value}
           onChange={onChange}
           allowUnknown
+          unknownLabel={field.unknownLabel}
         />
       </div>
     )
@@ -67,7 +68,7 @@ export default function Field({ field, value, onChange }) {
       return (
         <div className="field">
           <span className="field-label">{field.label}</span>
-          <Segmented fieldKey={key} options={options} value={value} onChange={onChange} allowUnknown />
+          <Segmented fieldKey={key} options={options} value={value} onChange={onChange} allowUnknown unknownLabel={field.unknownLabel} />
         </div>
       )
     }
@@ -75,7 +76,7 @@ export default function Field({ field, value, onChange }) {
       <label className="field">
         <span className="field-label">{field.label}</span>
         <select className="input" value={value} onChange={(e) => onChange(key, e.target.value)}>
-          <option value={UNKNOWN}>Unknown</option>
+          <option value={UNKNOWN}>{field.unknownLabel || 'Unknown'}</option>
           {options.map((opt) => (
             <option key={opt} value={opt}>{optionLabel(opt)}</option>
           ))}

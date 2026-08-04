@@ -29,7 +29,7 @@ const EARLY_FIELDS = [
   'histologic_grade', 'tumor_size_cm', 'ki67_percent', 'lvi', 'margin_status',
   'specimen_type', 'specimen_date', 'tissue_adequacy', 'archival_block_available',
   'treatment_naive', 'prior_neoadjuvant_therapy', 'prior_adjuvant_chemotherapy',
-  'chemotherapy_already_indicated', 'patient_declines_chemotherapy',
+  'chemotherapy_already_indicated', 'chemotherapy_feasibility', 'patient_declines_chemotherapy',
   'ecog_performance_status', 'significant_comorbidity', 'completed_5yr_endocrine',
   'recurrence_assay_ordered', 'treatment_start_target_date',
 ]

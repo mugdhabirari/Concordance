@@ -26,6 +26,7 @@ describe('T8 — ResultsView renders a real session', () => {
     prior_neoadjuvant_therapy: false,
     prior_adjuvant_chemotherapy: false,
     chemotherapy_already_indicated: false,
+    chemotherapy_feasibility: 'feasible',
     patient_declines_chemotherapy: false,
     ecog_performance_status: '1',
     germline_testing_done: 'none',
@@ -35,8 +36,8 @@ describe('T8 — ResultsView renders a real session', () => {
   const html = renderToStaticMarkup(<ResultsView session={session} onEdit={() => {}} />)
 
   it('shows the completeness verdict headline', () => {
-    expect(html).toContain('pending')
-    expect(html).toContain('unordered')
+    expect(html).toContain('confirmed omission')
+    expect(html).toContain('potential omission')
   })
   it('shows a D1 gate rule id and patient value', () => {
     expect(html).toContain('E1-2')
@@ -53,7 +54,7 @@ describe('T8 — ResultsView renders a real session', () => {
   })
 })
 
-describe('T8/Fix3 — incomplete evaluation renders the blocking reason, not clean zeros', () => {
+describe('T8/Fix3 — outside-scope evaluation renders the blocking reason', () => {
   const p = createPatient({
     diagnosis_confirmed: true, setting: 'locally_advanced',
     er_status: 'positive', pr_status: 'positive', her2_status: 'negative',
@@ -62,11 +63,10 @@ describe('T8/Fix3 — incomplete evaluation renders the blocking reason, not cle
   const session = evaluateSession(p, { today: new Date('2026-07-30') })
   const html = renderToStaticMarkup(<ResultsView session={session} onEdit={() => {}} />)
 
-  it('shows "Evaluation incomplete" and the setting-not-covered reason', () => {
-    expect(html).toContain('Evaluation incomplete')
-    expect(html).toMatch(/setting not covered/i)
+  it('shows the outside-scope reason', () => {
+    expect(html).toMatch(/outside current scope/i)
   })
   it('does not present a clean "0 decisions pending" headline', () => {
-    expect(html).not.toContain('0 decisions pending')
+    expect(html).not.toContain('tests missing')
   })
 })

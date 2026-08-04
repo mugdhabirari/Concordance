@@ -113,6 +113,10 @@ function Tier2Body({ tier2 }) {
   if (!tier2) return null
   return (
     <div className="tier2-body">
+      <p className="warn">
+        A provisional trigger matched, but this decision's complete clinical criteria and
+        test-selection guidance have not been implemented. Verify against current guidance.
+      </p>
       <p className="tier2-note">{tier2.note}</p>
       {tier2.specimen_constraint && <p className="constraint"><strong>Specimen:</strong> {tier2.specimen_constraint}</p>}
       {tier2.modality && (
@@ -131,13 +135,24 @@ function Tier2Body({ tier2 }) {
       {tier2.disabled_criteria && (
         <p className="disabled-note"><strong>Not built:</strong> {tier2.disabled_criteria.rule} — {tier2.disabled_criteria.reason}</p>
       )}
-      <p className="tier-tag">Tier 2 — trigger only (spec §1.1). No assay recommendation is made.</p>
+      {tier2.guidance && (
+        <div className="guidance-status">
+          <strong>Detailed guidance:</strong>
+          <ul>
+            {Object.entries(tier2.guidance).map(([section, value]) => (
+              <li key={section}><span className="mono">{section}</span>: {value.status === 'NOT_IMPLEMENTED' ? 'Detailed guidance not implemented' : value.status}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p className="tier-tag">Tier 2 — partially implemented, trigger only. No assay recommendation is made.</p>
     </div>
   )
 }
 
 function DecisionCard({ decision }) {
-  const statusClass = `status-${decision.status.toLowerCase()}`
+  const decisionStatus = decision.decision_status || decision.status
+  const statusClass = `status-${decisionStatus.toLowerCase()}`
   return (
     <article className={`decision-card ${statusClass}${decision.omission_flag ? ' is-omission' : ''}`}>
       <div className="decision-head">
@@ -146,9 +161,11 @@ function DecisionCard({ decision }) {
           <h3 className="decision-q">{decision.decision_question}</h3>
         </div>
         <div className="decision-badges">
-          {decision.omission_flag && <span className="omission-badge">Omission</span>}
+          {decision.omission_flag && <span className="omission-badge">Confirmed omission</span>}
+          {decision.potential_omission_flag && <span className="potential-badge">Potential omission — verify</span>}
           {decision.urgency === 'HIGH' && <span className="urgency-badge">HIGH urgency</span>}
-          <span className={`status-badge ${statusClass}`}>{STATUS_LABEL[decision.status] || decision.status}</span>
+          <span className={`status-badge ${statusClass}`}>{STATUS_LABEL[decisionStatus] || decisionStatus}</span>
+          <span className="implementation-badge">{decision.implementation_status}</span>
         </div>
       </div>
 
@@ -160,17 +177,23 @@ function DecisionCard({ decision }) {
         </div>
       )}
 
-      {decision.status === 'INDETERMINATE' && decision.missing_field && (
+      {decisionStatus === 'NEEDS_INFORMATION' && (
         <div className="indeterminate-note">
-          Cannot evaluate — <span className="mono">{decision.missing_field}</span> is unknown. The system never infers a missing value (G-1).
+          Needs information{decision.missing_field && <> — <span className="mono">{decision.missing_field}</span> is unknown</>}. The system never infers a missing value (G-1).
         </div>
       )}
 
-      {decision.status === 'SETTING_NOT_COVERED' && (
-        <div className="setting-note">{decision.setting_not_covered_reason}</div>
+      {decisionStatus === 'INDETERMINATE' && (
+        <div className="indeterminate-note">
+          Input is contradictory, malformed, or cannot be interpreted consistently{decision.invalid_field && <>: <span className="mono">{decision.invalid_field}</span></>}.
+        </div>
       )}
 
-      {decision.tier === 'TIER_2' && decision.status === 'PENDING' && <Tier2Body tier2={decision.tier2} />}
+      {decisionStatus === 'OUTSIDE_SCOPE' && (
+        <div className="setting-note">{decision.outside_scope_reason}</div>
+      )}
+
+      {decision.tier === 'TIER_2' && decisionStatus === 'POTENTIALLY_PENDING' && <Tier2Body tier2={decision.tier2} />}
 
       {decision.tests && decision.tests.length > 0 && (
         <div className="tests">
@@ -184,6 +207,10 @@ function DecisionCard({ decision }) {
 export default function ResultsView({ session, onEdit }) {
   if (!session) return null
   const { patient_summary: ps, completeness_verdict: cv, order_set, tissue_conflicts, timing_risks, decisions, kb_version, evaluated_at } = session
+  const confirmedOmissions = decisions.filter((d) => d.decision_status === 'PENDING' && d.omission_flag)
+  const potentialOmissions = decisions.filter((d) => d.decision_status === 'POTENTIALLY_PENDING' && d.potential_omission_flag)
+  const needsInformation = decisions.filter((d) => d.decision_status === 'NEEDS_INFORMATION')
+  const outsideScope = decisions.filter((d) => d.decision_status === 'OUTSIDE_SCOPE')
 
   return (
     <main className="app-main results">
@@ -201,49 +228,41 @@ export default function ResultsView({ session, onEdit }) {
           <span>Setting {val(ps.setting)}</span>
           <span>Menopausal {val(ps.menopausal_status)}</span>
           <span>Nodes {val(ps.node_status)}</span>
+          <span>Chemotherapy feasibility {val(ps.chemotherapy_feasibility)}</span>
           <span>ER {val(ps.receptors.er)} / PR {val(ps.receptors.pr)} / HER2 {val(ps.receptors.her2)}</span>
         </div>
       </section>
 
-      {/* 2. Completeness verdict — the headline.
-           A clean count is shown only when every decision was evaluable. When
-           anything is INDETERMINATE or SETTING_NOT_COVERED, the zero counts are
-           suppressed and the blocking reason is shown instead — a zero is a
-           finding, an unknown is not. */}
+      {/* 2. Confirmed, potential, missing-information, and outside-scope findings remain
+          separate. Provisional Tier-2 triggers never inflate confirmed omissions. */}
       <section className={`verdict${cv.fully_evaluated ? '' : ' verdict-incomplete'}`}>
-        {cv.fully_evaluated ? (
-          <>
-            <div className="verdict-headline">{cv.headline}</div>
-            <div className="verdict-parts">
-              <span className="vp"><span className="vp-n">{cv.n_pending}</span> pending</span>
-              <span className="vp vp-omission"><span className="vp-n">{cv.m_unordered}</span> unordered</span>
-              <span className="vp"><span className="vp-n">{cv.k_timing_risks}</span> timing risks</span>
-              <span className="vp"><span className="vp-n">{cv.j_tissue_conflicts}</span> tissue conflicts</span>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="verdict-headline">
-              Evaluation incomplete — {cv.blockers.length} decision{cv.blockers.length === 1 ? '' : 's'} could not be evaluated. Counts are withheld.
-            </div>
-            <ul className="verdict-blockers">
-              {cv.blocking_reasons.map((r, i) => <li key={i}>{r}</li>)}
-            </ul>
-            {cv.n_pending > 0 && (
-              <div className="verdict-parts">
-                <span className="vp"><span className="vp-n">{cv.n_pending}</span> pending (among evaluable)</span>
-                {cv.m_unordered > 0 && <span className="vp vp-omission"><span className="vp-n">{cv.m_unordered}</span> unordered</span>}
-              </div>
-            )}
-          </>
+        <div className="verdict-headline">{cv.headline}</div>
+        <div className="verdict-parts">
+          <span className="vp vp-omission"><span className="vp-n">{cv.confirmed_omissions}</span> confirmed omissions</span>
+          <span className="vp"><span className="vp-n">{cv.potential_omissions}</span> potential omissions</span>
+          <span className="vp"><span className="vp-n">{cv.needs_information}</span> need information</span>
+          <span className="vp"><span className="vp-n">{cv.outside_scope}</span> outside scope</span>
+          <span className="vp"><span className="vp-n">{cv.timing_risks}</span> timing risks</span>
+          <span className="vp"><span className="vp-n">{cv.tissue_conflicts}</span> tissue conflicts</span>
+        </div>
+        <div className="finding-groups">
+          <div><strong>Confirmed omissions:</strong> {confirmedOmissions.map((d) => d.decision_id).join(', ') || 'none'}</div>
+          <div><strong>Potential omissions requiring verification:</strong> {potentialOmissions.map((d) => d.decision_id).join(', ') || 'none'}</div>
+          <div><strong>Decisions needing more information:</strong> {needsInformation.map((d) => d.decision_id).join(', ') || 'none'}</div>
+          <div><strong>Unsupported or outside-scope decisions:</strong> {outsideScope.map((d) => d.decision_id).join(', ') || 'none'}</div>
+        </div>
+        {cv.blocking_reasons.length > 0 && (
+          <ul className="verdict-blockers">
+            {cv.blocking_reasons.map((reason, index) => <li key={index}>{reason}</li>)}
+          </ul>
         )}
       </section>
 
       {/* 3. Consolidated order set */}
       {order_set.length > 0 && (
         <section className="order-set">
-          <h2 className="section-title">Consolidated order set</h2>
-          <p className="section-sub">One order set for all concurrently pending decisions — batched, not serialized (G-4).</p>
+          <h2 className="section-title">Confirmed proposed order set</h2>
+          <p className="section-sub">Only fully supported confirmed recommendations appear here. Tier-2 findings remain in the verification review above.</p>
           <div className="order-grid">
             {order_set.map((o) => (
               <div className="order-bucket" key={o.specimen_bucket}>

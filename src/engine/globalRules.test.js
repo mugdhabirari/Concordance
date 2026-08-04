@@ -16,11 +16,11 @@ import {
 import { STATUS, TIMING_FLAG } from './status.js'
 
 describe('G-1 — no inference on missing data', () => {
-  it('returns INDETERMINATE naming the first missing field', () => {
+  it('returns NEEDS_INFORMATION naming the first missing field', () => {
     const p = createPatient() // all unknown
     const r = requireFields(p, ['age', 'menopausal_status'], { decision: 'D1', ruleId: 'R-0' })
     expect(r.ok).toBe(false)
-    expect(r.status).toBe(STATUS.INDETERMINATE)
+    expect(r.status).toBe(STATUS.NEEDS_INFORMATION)
     expect(r.field).toBe('age')
     expect(r.missing).toEqual(['age', 'menopausal_status'])
     expect(r.message).toContain('age required')
@@ -32,9 +32,9 @@ describe('G-1 — no inference on missing data', () => {
 })
 
 describe('G-2 — diagnosis prerequisite', () => {
-  it('INDETERMINATE when diagnosis_confirmed unknown', () => {
+  it('NEEDS_INFORMATION when diagnosis_confirmed unknown', () => {
     const r = diagnosisPrerequisite(createPatient(), 'D1')
-    expect(r.status).toBe(STATUS.INDETERMINATE)
+    expect(r.status).toBe(STATUS.NEEDS_INFORMATION)
   })
   it('NOT_APPLICABLE when diagnosis not confirmed', () => {
     const r = diagnosisPrerequisite(createPatient({ diagnosis_confirmed: false }), 'D1')

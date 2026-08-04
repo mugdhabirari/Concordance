@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { createPatient } from '../../data/patientModel.js'
-import { STATUS, ELIGIBILITY } from '../status.js'
+import { STATUS, ELIGIBILITY, IMPLEMENTATION_STATUS } from '../status.js'
 import * as d1 from './d1.js'
 import * as d2 from './d2.js'
 import * as d3 from './d3.js'
@@ -25,6 +25,7 @@ function d1Pending(overrides = {}) {
     node_status: 'negative',
     menopausal_status: 'post',
     chemotherapy_already_indicated: false,
+    chemotherapy_feasibility: 'feasible',
     patient_declines_chemotherapy: false,
     ecog_performance_status: '1',
     histologic_grade: '2',
@@ -44,10 +45,10 @@ describe('D1 — trigger status coverage', () => {
     const p = d1Pending({ er_status: 'negative', pr_status: 'negative' })
     expect(d1.trigger(p).status).toBe(STATUS.NOT_APPLICABLE)
   })
-  it('INDETERMINATE when a required trigger field is unknown', () => {
+  it('NEEDS_INFORMATION when a required trigger field is unknown', () => {
     const p = d1Pending({ invasive: 'unknown' })
     const r = d1.trigger(p)
-    expect(r.status).toBe(STATUS.INDETERMINATE)
+    expect(r.status).toBe(STATUS.NEEDS_INFORMATION)
     expect(r.missing_field).toBe('invasive')
   })
 })
@@ -72,21 +73,19 @@ describe('D1 — R-0 utility gate coverage', () => {
   it('CLOSED_BY_UTILITY when patient declines chemotherapy', () => {
     expect(d1.utilityGate(d1Pending({ patient_declines_chemotherapy: true })).status).toBe(STATUS.CLOSED_BY_UTILITY)
   })
-  it('INDETERMINATE when an R-0 input is unknown and no condition fires', () => {
+  it('NEEDS_INFORMATION when an R-0 input is unknown and no condition fires', () => {
     const r = d1.utilityGate(d1Pending({ node_status: 'unknown' }))
-    expect(r.status).toBe(STATUS.INDETERMINATE)
+    expect(r.status).toBe(STATUS.NEEDS_INFORMATION)
     expect(r.missing_field).toBe('node_status')
   })
-  it('DISABLES the unsourced grade-3/size-5cm exclusion (prime directive)', () => {
-    // grade 3 + size 6cm must NOT close the decision (that rule is disabled).
+  it('does not apply the removed unsourced grade-3/size-5cm exclusion', () => {
     const r = d1.utilityGate(d1Pending({ histologic_grade: '3', tumor_size_cm: 6.0 }))
     expect(r.open).toBe(true)
-    expect(r.disabled_rules.some((d) => d.id === 'R0-c4')).toBe(true)
+    expect(r.disabled_rules.some((d) => d.id === 'R0-c4')).toBe(false)
   })
-  it('DISABLES the comorbidity/chemo_not_feasible exclusion', () => {
+  it('does not infer chemotherapy feasibility from comorbidity', () => {
     const r = d1.utilityGate(d1Pending({ significant_comorbidity: true }))
     expect(r.open).toBe(true)
-    expect(r.disabled_rules.some((d) => d.id === 'R0-e3')).toBe(true)
   })
 })
 
@@ -171,15 +170,15 @@ describe('D2 — hereditary (trigger core, sourced)', () => {
     const p = createPatient({ diagnosis_confirmed: true, germline_testing_done: 'panel' })
     expect(d2.trigger(p).status).toBe(STATUS.NOT_APPLICABLE)
   })
-  it('INDETERMINATE when diagnosis unknown', () => {
-    expect(d2.trigger(createPatient({ germline_testing_done: 'none' })).status).toBe(STATUS.INDETERMINATE)
+  it('NEEDS_INFORMATION when diagnosis unknown', () => {
+    expect(d2.trigger(createPatient({ germline_testing_done: 'none' })).status).toBe(STATUS.NEEDS_INFORMATION)
   })
   it('surgery urgency HIGH when surgery planned and untested', () => {
     const p = createPatient({ surgery_planned: true, germline_testing_done: 'none' })
     expect(d2.surgeryUrgency(p).urgency).toBe('HIGH')
   })
   it('eligibility is NOT_IMPLEMENTED (Tier 2)', () => {
-    expect(d2.eligibility().eligibility).toBe(ELIGIBILITY.NOT_IMPLEMENTED)
+    expect(d2.eligibility().status).toBe(IMPLEMENTATION_STATUS.NOT_IMPLEMENTED)
   })
   it('the simplified NCCN risk criteria are disabled, not implemented', () => {
     expect(d2.meta.disabled_criteria).toBeTruthy()

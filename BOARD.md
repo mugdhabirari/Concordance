@@ -1,0 +1,346 @@
+# BOARD — Concordance
+
+This file is the single source of truth for Concordance tasks and development history.
+Mugdha, Claude, and Codex share this board. Human edits by Mugdha are authoritative.
+
+_Last updated: 2026-08-04_
+
+## Project Snapshot
+
+- **Product:** Concordance — molecular-test completeness at the point of order
+- **Runtime:** React 19, Vite 8, deterministic JavaScript decision engine
+- **Clinical scope:** D1 is Tier 1 and fully implemented to the current specification;
+  D2–D7 are Tier-2 trigger-only decisions
+- **Latest validation:** 146 tests across 9 files and the production build passed on
+  2026-08-04
+- **Repository:** `origin` is configured; ownership, authentication, reachability, and
+  synchronization must be confirmed before a push
+- **Working convention:** Every meaningful change requires a permanent `CON-###` task,
+  validation record, Change Log entry, and commit hash when committed
+
+## Current Sprint
+
+- `CON-008` — Review, commit, and push documentation cleanup
+
+## In Progress
+
+_No tasks are currently in progress._
+
+## Ready
+
+#### CON-008 — Review, commit, and push documentation cleanup
+
+* **Status:** READY
+* **Priority:** Medium
+* **Owner:** Unassigned
+* **Created:** 2026-08-04
+* **Updated:** 2026-08-04
+* **Category:** Infrastructure
+* **Objective:** Review and commit the documentation cleanup, then push it to the configured
+  personal Git remote after completing all required pre-push checks.
+* **Dependencies:** CON-001, CON-007
+* **Expected files:** `BOARD.md`, `BUILD_LOG.md`, `CLAUDE.md`, `README.md`
+* **Files changed:** None yet
+* **Validation required:** Confirm remote ownership; show branch name and files before
+  committing; review for secrets/company information; use a clear commit message; verify
+  commit; push without force or remote changes.
+* **Validation completed:** Not started
+* **Source IDs:** Not applicable — no clinical-rule changes
+* **Git commit:** Not committed
+* **Notes:** Remote ownership, authentication, reachability, upstream state, and branch
+  synchronization have not yet been confirmed.
+
+## Backlog
+
+#### CON-009 — Promote a Tier-2 decision to Tier 1
+
+* **Status:** BACKLOG
+* **Priority:** Medium
+* **Owner:** Unassigned
+* **Created:** 2026-08-04
+* **Updated:** 2026-08-04
+* **Category:** Clinical
+* **Objective:** Fully implement one of D2–D7 after the necessary eligibility, fit,
+  per-test, and timing content has been sourced and clinically reviewed.
+* **Dependencies:** CON-010
+* **Expected files:** Relevant `files/*_kb.*`, `src/engine/decisions/d*.js`, engine tests,
+  and documentation
+* **Files changed:** None
+* **Validation required:** Source review, clinical-rule tests including unknown paths,
+  session/output tests, and full test suite
+* **Validation completed:** Not started
+* **Source IDs:** Required before implementation; not yet available
+* **Git commit:** Not committed
+* **Notes:** This is a knowledge-base sourcing task as well as an engineering task. Never
+  infer unsupported clinical behavior.
+
+#### CON-010 — Source unresolved specification items
+
+* **Status:** BACKLOG
+* **Priority:** High
+* **Owner:** Unassigned
+* **Created:** 2026-08-04
+* **Updated:** 2026-08-04
+* **Category:** Clinical
+* **Objective:** Obtain reviewed sources for the disabled D2 risk criteria, D3 ultralow
+  definition, D6 assay/agent mapping, R-0 grade/size threshold, and other §8 gaps.
+* **Dependencies:** None
+* **Expected files:** Knowledge-base and specification files under `files/`; implementation
+  files only after source approval
+* **Files changed:** None
+* **Validation required:** Human clinical review, dated source IDs, provenance checks, and
+  targeted tests for any subsequently enabled rule
+* **Validation completed:** Not started
+* **Source IDs:** Required; not yet available
+* **Git commit:** Not committed
+* **Notes:** Sourcing does not itself authorize clinical-rule implementation. Any rule
+  change must be separately scoped and reviewed.
+
+#### CON-011 — Expand interactive UI test coverage
+
+* **Status:** BACKLOG
+* **Priority:** Low
+* **Owner:** Unassigned
+* **Created:** 2026-08-04
+* **Updated:** 2026-08-04
+* **Category:** Testing
+* **Objective:** Add interaction coverage for intake controls, progressive disclosure,
+  Evaluate/Edit navigation, and keyboard/accessibility behavior.
+* **Dependencies:** None
+* **Expected files:** UI test files and potentially project-local test configuration
+* **Files changed:** None
+* **Validation required:** New interaction tests and full existing test suite
+* **Validation completed:** Not started
+* **Source IDs:** Not applicable — no clinical-rule changes expected
+* **Git commit:** Not committed
+* **Notes:** Current UI coverage is primarily a server-render smoke test; engine coverage is
+  substantially deeper.
+
+## Blocked
+
+_No tasks are currently blocked._
+
+## Completed Tasks
+
+#### CON-001 — Adopt shared BOARD.md task-tracking structure
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Codex
+* **Created:** 2026-08-04
+* **Updated:** 2026-08-04
+* **Category:** Documentation
+* **Objective:** Convert `BOARD.md` to the shared required structure with permanent task
+  IDs while preserving all existing task history.
+* **Dependencies:** None
+* **Expected files:** `BOARD.md`
+* **Files changed:** `BOARD.md`
+* **Validation required:** Confirm every required section and task field is present;
+  preserve all historical board items; run whitespace validation.
+* **Validation completed:** Confirmed all nine required sections; confirmed 11 unique task
+  IDs and all required fields on every task; found no trailing whitespace; tracked
+  documentation passed `git diff --check`; manually confirmed all prior board items were
+  retained as numbered tasks.
+* **Source IDs:** Not applicable — no clinical-rule changes
+* **Git commit:** Not committed
+* **Notes:** Historical items without IDs were assigned permanent IDs CON-002 through
+  CON-011. No application or clinical logic changed.
+
+#### CON-002 — Build Concordance T1–T10
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Claude
+* **Created:** 2026-07-24
+* **Updated:** 2026-07-30
+* **Category:** Engine
+* **Objective:** Build the Concordance intake, deterministic decision engine, results UI,
+  clinical styling, and tests described in `files/BUILD_BRIEF.md`.
+* **Dependencies:** None
+* **Expected files:** `src/**`, project configuration, tests, and build documentation
+* **Files changed:** `src/**`, `package.json`, `package-lock.json`, `vite.config.js`,
+  `index.html`, `.gitignore`, `BUILD_LOG.md`
+* **Validation required:** Development server, production build, unit tests, UI smoke test,
+  and coverage
+* **Validation completed:** At T10 completion, 116 tests passed; production build was clean;
+  engine coverage was 97.7% lines and 100% functions
+* **Source IDs:** D1 used KB sources S1–S6 as applicable; D2–D7 remained trigger-only
+* **Git commit:** Commits `0a21102` through `3588c4b`
+* **Notes:** D1 was fully implemented to the current specification. D2–D7 eligibility,
+  fit, per-test logic, and timing remained `NOT_IMPLEMENTED` by design.
+
+#### CON-003 — Correct post-build evaluation edge cases
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Claude
+* **Created:** 2026-07-30
+* **Updated:** 2026-07-30
+* **Category:** Engine
+* **Objective:** Correct trigger precedence, represent unsupported settings explicitly,
+  and distinguish a clean zero verdict from incomplete evaluation.
+* **Dependencies:** CON-002
+* **Expected files:** Engine status, trigger, evaluator, results UI, and regression tests
+* **Files changed:** `src/engine/status.js`, `src/engine/triLogic.js`, decision modules,
+  `src/engine/evaluateDecision.js`, `src/engine/crossDecision.js`,
+  `src/components/ResultsView.jsx`, and regression tests
+* **Validation required:** Regression tests and full suite
+* **Validation completed:** 128 tests passed after the fixes
+* **Source IDs:** No new clinical behavior; fixes enforced existing G-1 and §8 scope
+* **Git commit:** `735092f`
+* **Notes:** Added `SETTING_NOT_COVERED` and withheld clean-zero counts when evaluation is
+  incomplete.
+
+#### CON-004 — Add current project README
+
+* **Status:** DONE
+* **Priority:** Medium
+* **Owner:** Claude
+* **Created:** 2026-07-30
+* **Updated:** 2026-07-30
+* **Category:** Documentation
+* **Objective:** Document Concordance purpose, architecture, running instructions, scope,
+  and clinical limitations.
+* **Dependencies:** CON-002, CON-003
+* **Expected files:** `README.md`
+* **Files changed:** `README.md`
+* **Validation required:** Manual documentation review
+* **Validation completed:** README committed after project build and fixes
+* **Source IDs:** Not applicable — documentation only
+* **Git commit:** `b8676a2`
+* **Notes:** Later wording and test-count cleanup is tracked separately in CON-007.
+
+#### CON-005 — Verify current test suite
+
+* **Status:** DONE
+* **Priority:** Medium
+* **Owner:** Codex
+* **Created:** 2026-08-04
+* **Updated:** 2026-08-04
+* **Category:** Testing
+* **Objective:** Establish the current test count during a read-only project analysis.
+* **Dependencies:** CON-003
+* **Expected files:** None
+* **Files changed:** None
+* **Validation required:** Run the existing Vitest suite
+* **Validation completed:** 130 tests across 8 test files passed on 2026-08-04
+* **Source IDs:** Not applicable — no clinical-rule changes
+* **Git commit:** Not committed
+* **Notes:** The first sandboxed attempt failed before test execution because child-process
+  creation returned `spawn EPERM`. The successful run used the approved execution path.
+
+#### CON-006 — Configure repository remote
+
+* **Status:** DONE
+* **Priority:** Medium
+* **Owner:** Unassigned
+* **Created:** 2026-08-04
+* **Updated:** 2026-08-04
+* **Category:** Infrastructure
+* **Objective:** Configure an `origin` Git remote for the project repository.
+* **Dependencies:** None
+* **Expected files:** Git repository configuration
+* **Files changed:** Exact historical change not recorded
+* **Validation required:** Confirm `origin` is configured
+* **Validation completed:** Local configuration showed an `origin` fetch/push URL on
+  2026-08-04
+* **Source IDs:** Not applicable — no clinical-rule changes
+* **Git commit:** Not applicable
+* **Notes:** The original board did not record who configured the remote or when. Ownership,
+  authentication, reachability, and synchronization remain unverified.
+
+#### CON-007 — Clean up project documentation
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Codex
+* **Created:** 2026-08-04
+* **Updated:** 2026-08-04
+* **Category:** Documentation
+* **Objective:** Replace stale Assay Navigator guidance, reconcile historical/current test
+  counts, qualify date-dependent determinism, and clarify Tier-2 scope and remote status.
+* **Dependencies:** CON-005, CON-006
+* **Expected files:** `CLAUDE.md`, `README.md`, `BUILD_LOG.md`, `BOARD.md`
+* **Files changed:** `CLAUDE.md`, `README.md`, `BUILD_LOG.md`, `BOARD.md`
+* **Validation required:** Documentation diff review, stale-assertion search, scope check,
+  and `git diff --check`
+* **Validation completed:** Diff reviewed; stale assertions remaining in `BUILD_LOG.md` are
+  explicitly historical; only documentation files changed; `git diff --check` passed
+* **Source IDs:** Not applicable — no clinical-rule changes
+* **Git commit:** Not committed
+* **Notes:** Tests were not rerun because runtime files did not change. `BOARD.md` remains
+  untracked until it is included in an approved commit.
+
+#### CON-012 — Safety and status semantics refactor
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Codex
+* **Created:** 2026-08-04
+* **Updated:** 2026-08-04
+* **Category:** Engine
+* **Objective:** Implement Priority 1 safety semantics: explicit clinician-provided
+  chemotherapy feasibility, separate decision and implementation statuses, potential
+  rather than confirmed Tier-2 findings, safe completeness counts, and outside-scope
+  distinctions without adding clinical rules.
+* **Dependencies:** CON-002, CON-003, CON-007
+* **Expected files:** Patient model/intake, engine status/evaluation/cross-decision modules,
+  D1, results UI, regression tests, specifications, and project documentation
+* **Files changed:** `src/data/patientModel.js`, `src/data/intakeVisibility.js`,
+  `src/components/Field.jsx`, `src/components/labels.js`, `src/components/ResultsView.jsx`,
+  `src/styles/index.css`, `src/engine/status.js`, `src/engine/triLogic.js`,
+  `src/engine/globalRules.js`, `src/engine/evaluateDecision.js`, `src/engine/evaluate.js`,
+  `src/engine/crossDecision.js`, `src/engine/decisions/_shared.js`,
+  `src/engine/decisions/d1.js`, `src/engine/safetySemantics.test.js`,
+  `src/engine/globalRules.test.js`, `src/engine/decisions/decisions.test.js`,
+  `src/engine/unknownPaths.test.js`, `src/engine/fixes.test.js`,
+  `src/engine/crossDecision.test.js`, `src/engine/evaluate.test.js`,
+  `src/components/ResultsView.smoke.test.jsx`, `files/concordance_decision_logic_v2.md`,
+  `README.md`, `CLAUDE.md`, `BUILD_LOG.md`, `BOARD.md`
+* **Validation required:** Required safety regressions; full `npm test -- --reporter=dot`;
+  production build; complete Git diff and scope review; secret/company/patient-data review;
+  confirm no unsupported clinical claims or project writes outside the authorized folder
+* **Validation completed:** Final `npm test -- --reporter=dot` passed 146 tests across 9
+  files; `npm run build` passed with Vite 8.1.5 and 40 modules transformed; `git diff
+  --check` passed; legacy runtime-token scan found no `chemo_not_feasible`,
+  `SETTING_NOT_COVERED`, legacy completeness counters, or eligibility-level
+  `NOT_IMPLEMENTED`; sensitive-pattern review found no credentials, secrets, company
+  information, or patient data. All write operations targeted the project folder.
+* **Source IDs:** No new clinical rules or external medical knowledge. Existing D1 source
+  IDs S1–S6 and existing supported utility gates were preserved. Chemotherapy feasibility
+  is an explicit clinician assertion supplied by this task, not an inferred medical rule.
+* **Git commit:** Not committed
+* **Notes:** `CON-006` was already used, so CON-012 was assigned. The unsourced grade/size
+  hard stop and warning were removed. D1 is `IMPLEMENTED`; D2–D7 are
+  `PARTIALLY_IMPLEMENTED` and produce `POTENTIALLY_PENDING` review findings, never confirmed
+  omissions or orders. Missing information now uses `NEEDS_INFORMATION`; malformed input
+  uses `INDETERMINATE`; only the explicitly unsupported D1 neoadjuvant pathway uses
+  `OUTSIDE_SCOPE`. Existing ECOG behavior remains unchanged. The first refactor test run
+  exposed and led to correction of a feasibility control-flow bug; final validation is
+  green. Priority 2 was not started.
+
+## Decision Log
+
+- **2026-08-04 — Shared board governance:** `BOARD.md` is the single source of truth for
+  project tasks and development history. All meaningful work uses permanent `CON-###` IDs.
+- **2026-08-04 — Historical preservation:** Dated historical validation results remain in
+  place. Current verification is added separately rather than rewriting prior milestones.
+- **2026-08-04 — Tier scope:** D1 is the only fully implemented decision. D2–D7 remain
+  trigger-only and produce provisional `POTENTIALLY_PENDING` findings until reviewed source
+  material supports promotion.
+- **2026-08-04 — Clinical safety:** Unsupported clinical behavior remains explicit as
+  `NEEDS_INFORMATION`, `INDETERMINATE`, `NOT_IMPLEMENTED`, or `OUTSIDE_SCOPE`; rules are
+  never invented.
+- **2026-08-04 — CON-012 status separation:** Patient decision status and product
+  implementation status are independent. Tier-2 triggers are potential findings and never
+  inflate confirmed omission or proposed-order totals.
+- **2026-08-04 — CON-012 clinician assertion:** Chemotherapy feasibility is explicitly
+  supplied by the treating clinician and never derived from patient characteristics.
+- **2026-08-04 — Pre-push controls:** Before pushing, confirm personal-remote ownership and
+  show the branch and files being committed. Never force-push, rewrite history, delete
+  branches, or change remote settings without explicit approval.
+
+## Change Log
+
+2026-08-04 14:13 — Codex — CON-001 — Migrated `BOARD.md` to the shared task structure, assigned permanent IDs to historical and future work, and preserved prior task history — All required sections and fields present; IDs unique; no trailing whitespace; tracked diff check passed — not committed
+2026-08-04 14:58 — Codex — CON-012 — Implemented Priority 1 safety/status semantics, explicit chemotherapy feasibility, provisional Tier-2 findings, and confirmed-versus-potential completeness/order handling — 146 tests passed; production build passed; diff/scope/sensitive-content checks passed — not committed

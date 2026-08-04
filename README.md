@@ -43,8 +43,9 @@ The seven decisions:
 | D7 | Tumor-agnostic options (MSI/TMB/NTRK) | Tier 2 — trigger only |
 
 **Tier scoping is intentional.** The knowledge base currently supports D1 in depth.
-D2–D7 implement `trigger()` (which is enough to flag "this decision appears pending and no
-test is on record") plus explicitly supported helper information. They are not fully
+D2–D7 implement `trigger()` (which is enough to flag "this decision may be pending and no
+test is on record") plus explicitly supported helper information. A matched Tier-2 trigger
+is `POTENTIALLY_PENDING`, not a confirmed omission. They are not fully
 implemented decisions: eligibility, assay selection, guideline fit, per-test output, and
 turnaround modeling are explicitly unavailable. No Tier-2 decision emits an assay
 recommendation from unsourced content. Promoting a decision to Tier 1 is a knowledge-base
@@ -81,7 +82,7 @@ src/
     crossDecision.js      order-set consolidation, tissue conflict, timing, verdict
     evaluate.js           evaluateSession() — the session-level entry point
   data/
-    patientModel.js       57-field patient model, derived subtype, `unknown` first-class
+    patientModel.js       58-field patient model, derived subtype, `unknown` first-class
     kb.js                 the only place raw KB JSON enters the app
     intakeVisibility.js   progressive-disclosure logic for the intake form
   components/             intake + results UI (no clinical logic)
@@ -106,6 +107,25 @@ files/                    source of truth (read-only reference)
 - **Guideline disagreement is displayed, never resolved (G-5).** ASCO and NICE positions
   are separate fields; company claims are visually distinct from guideline positions (G-6).
 - **`subtype` is derived, never asked** — computed from receptor fields (§2.8).
+- **Clinical judgment is explicit.** `chemotherapy_feasibility` is asserted by the treating
+  clinician as `feasible`, `not_feasible`, `uncertain`, or `unknown`; it is never inferred
+  from age, grade, size, ECOG alone, comorbidity alone, or combined characteristics.
+
+### Safety status model
+
+Decision status and implementation status are separate:
+
+- `PENDING` means a fully implemented rule confirms an open, unaddressed testing decision.
+- `POTENTIALLY_PENDING` means a provisional Tier-2 trigger matched and requires verification.
+- `NEEDS_INFORMATION` means required information is missing or unknown.
+- `INDETERMINATE` is reserved for malformed, contradictory, or uninterpretable input.
+- `OUTSIDE_SCOPE` means the specification explicitly excludes that pathway; it is not a
+  synonym for `NOT_APPLICABLE`.
+- D1 is `IMPLEMENTED`; D2–D7 are `PARTIALLY_IMPLEMENTED`. Their unavailable detailed
+  sections report `NOT_IMPLEMENTED` without changing the patient-specific decision status.
+
+Completeness output separates confirmed and potential findings. Tier-2 potential omissions
+do not increase `confirmed_omissions` and never enter the confirmed proposed order set.
 
 ---
 
@@ -135,7 +155,7 @@ npm run coverage  # tests with coverage report
 
 ## Tests
 
-`npm test` → **130 passing** across 8 files, verified 2026-08-04. The engine carries deep
+`npm test` → **146 passing** across 9 files, verified 2026-08-04. The engine carries deep
 coverage (**~97% lines, 100% functions**); the React tree has a full-render smoke test.
 Every rule in the spec has a test, including each `unknown`-field path.
 
@@ -148,16 +168,19 @@ requires human review.**
 
 Items the spec (§8) flagged as unresolved are **disabled, not fabricated**:
 
-- R-0 grade-3 / >5 cm chemo-certain threshold (unsourced) — disabled; never suppresses a test.
-- R-0 comorbidity / `chemo_not_feasible` exclusion (undefined) — disabled.
+- The unsourced R-0 grade-3 / >5 cm automatic hard stop was removed; grade and size remain
+  only in existing sourced assay-eligibility rules.
+- The undefined `chemo_not_feasible` concept was replaced by the explicit clinician-provided
+  `chemotherapy_feasibility` field. Significant comorbidity does not imply infeasibility.
 - D2 simplified NCCN risk criteria — disabled; D2 fires on the sourced core
   (`diagnosis_confirmed AND germline_testing_done == none`).
 - D3 IHC-score → low/ultralow category mapping — flags "not reassessed", never assigns a category.
 - D6 PD-L1 assay/agent mapping — warns assays are not interchangeable; never says which applies.
 - G-8 NGS panel-staleness verdict — no sourced reference date; advisory only.
 
-Settings out of scope (`locally_advanced` / neoadjuvant, §8 item 7) render as an explicit
-**`SETTING_NOT_COVERED`** status, never a misleading "not applicable".
+The explicitly unsupported locally advanced/neoadjuvant D1 pathway renders as
+**`OUTSIDE_SCOPE`**. Metastatic-only decisions that do not apply to a locally advanced
+patient remain **`NOT_APPLICABLE`**; the two meanings are not conflated.
 
 See [`BUILD_LOG.md`](./BUILD_LOG.md) for the full task-by-task log, every judgment call, and
 the complete list of what to verify.
