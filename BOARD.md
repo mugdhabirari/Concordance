@@ -13,14 +13,14 @@ _Last updated: 2026-08-04_
   D2–D7 are Tier-2 trigger-only decisions
 - **Latest validation:** 146 tests across 9 files and the production build passed on
   2026-08-04
-- **Repository:** `origin` is configured; ownership, authentication, reachability, and
-  synchronization must be confirmed before a push
+- **Repository:** Personal `origin` is confirmed and `master` is synchronized through
+  commit `66d34ce`
 - **Working convention:** Every meaningful change requires a permanent `CON-###` task,
   validation record, Change Log entry, and commit hash when committed
 
 ## Current Sprint
 
-- `CON-008` — Review, commit, and push documentation cleanup
+_No tasks are currently scheduled._
 
 ## In Progress
 
@@ -28,27 +28,7 @@ _No tasks are currently in progress._
 
 ## Ready
 
-#### CON-008 — Review, commit, and push documentation cleanup
-
-* **Status:** READY
-* **Priority:** Medium
-* **Owner:** Unassigned
-* **Created:** 2026-08-04
-* **Updated:** 2026-08-04
-* **Category:** Infrastructure
-* **Objective:** Review and commit the documentation cleanup, then push it to the configured
-  personal Git remote after completing all required pre-push checks.
-* **Dependencies:** CON-001, CON-007
-* **Expected files:** `BOARD.md`, `BUILD_LOG.md`, `CLAUDE.md`, `README.md`
-* **Files changed:** None yet
-* **Validation required:** Confirm remote ownership; show branch name and files before
-  committing; review for secrets/company information; use a clear commit message; verify
-  commit; push without force or remote changes.
-* **Validation completed:** Not started
-* **Source IDs:** Not applicable — no clinical-rule changes
-* **Git commit:** Not committed
-* **Notes:** Remote ownership, authentication, reachability, upstream state, and branch
-  synchronization have not yet been confirmed.
+_No tasks are currently ready._
 
 ## Backlog
 
@@ -142,7 +122,7 @@ _No tasks are currently blocked._
   documentation passed `git diff --check`; manually confirmed all prior board items were
   retained as numbered tasks.
 * **Source IDs:** Not applicable — no clinical-rule changes
-* **Git commit:** Not committed
+* **Git commit:** `66d34ce`
 * **Notes:** Historical items without IDs were assigned permanent IDs CON-002 through
   CON-011. No application or clinical logic changed.
 
@@ -242,12 +222,14 @@ _No tasks are currently blocked._
 * **Expected files:** Git repository configuration
 * **Files changed:** Exact historical change not recorded
 * **Validation required:** Confirm `origin` is configured
-* **Validation completed:** Local configuration showed an `origin` fetch/push URL on
-  2026-08-04
+* **Validation completed:** Local configuration showed an `origin` fetch/push URL;
+  personal ownership was confirmed from the `mugdhabirari` namespace and the owner-provided
+  GitHub identity; authentication, reachability, and synchronization were confirmed by the
+  successful push of `master` through `66d34ce` on 2026-08-04
 * **Source IDs:** Not applicable — no clinical-rule changes
 * **Git commit:** Not applicable
-* **Notes:** The original board did not record who configured the remote or when. Ownership,
-  authentication, reachability, and synchronization remain unverified.
+* **Notes:** The original board did not record who configured the remote or when. No remote
+  settings were changed during verification or delivery.
 
 #### CON-007 — Clean up project documentation
 
@@ -267,9 +249,34 @@ _No tasks are currently blocked._
 * **Validation completed:** Diff reviewed; stale assertions remaining in `BUILD_LOG.md` are
   explicitly historical; only documentation files changed; `git diff --check` passed
 * **Source IDs:** Not applicable — no clinical-rule changes
-* **Git commit:** Not committed
-* **Notes:** Tests were not rerun because runtime files did not change. `BOARD.md` remains
-  untracked until it is included in an approved commit.
+* **Git commit:** `66d34ce`
+* **Notes:** Tests were not rerun during the documentation-only cleanup because runtime
+  files did not change. The documentation was subsequently included with CON-012, whose
+  complete runtime validation passed before commit and push.
+
+#### CON-008 — Review, commit, and push documentation cleanup
+
+* **Status:** CANCELLED
+* **Priority:** Medium
+* **Owner:** Codex
+* **Created:** 2026-08-04
+* **Updated:** 2026-08-04
+* **Category:** Infrastructure
+* **Objective:** Review and commit the documentation cleanup, then push it to the configured
+  personal Git remote after completing all required pre-push checks.
+* **Dependencies:** CON-001, CON-007
+* **Expected files:** `BOARD.md`, `BUILD_LOG.md`, `CLAUDE.md`, `README.md`
+* **Files changed:** None under this duplicate task; the expected files were delivered by
+  CON-001, CON-007, and CON-012
+* **Validation required:** Confirm remote ownership; show branch name and files before
+  committing; review for secrets/company information; use a clear commit message; verify
+  commit; push without force or remote changes.
+* **Validation completed:** All listed checks were completed under CON-012; commit `66d34ce`
+  was pushed normally to the confirmed personal `origin/master` remote
+* **Source IDs:** Not applicable — no clinical-rule changes
+* **Git commit:** `66d34ce`
+* **Notes:** Cancelled as a duplicate after its complete outcome was delivered under
+  CON-012. No planned work was discarded.
 
 #### CON-012 — Safety and status semantics refactor
 
@@ -309,7 +316,7 @@ _No tasks are currently blocked._
 * **Source IDs:** No new clinical rules or external medical knowledge. Existing D1 source
   IDs S1–S6 and existing supported utility gates were preserved. Chemotherapy feasibility
   is an explicit clinician assertion supplied by this task, not an inferred medical rule.
-* **Git commit:** Not committed
+* **Git commit:** `66d34ce`
 * **Notes:** `CON-006` was already used, so CON-012 was assigned. The unsourced grade/size
   hard stop and warning were removed. D1 is `IMPLEMENTED`; D2–D7 are
   `PARTIALLY_IMPLEMENTED` and produce `POTENTIALLY_PENDING` review findings, never confirmed
@@ -317,7 +324,8 @@ _No tasks are currently blocked._
   uses `INDETERMINATE`; only the explicitly unsupported D1 neoadjuvant pathway uses
   `OUTSIDE_SCOPE`. Existing ECOG behavior remains unchanged. The first refactor test run
   exposed and led to correction of a feasibility control-flow bug; final validation is
-  green. Priority 2 was not started.
+  green. Author and committer identity were verified against the owner-provided GitHub
+  email before a normal push to personal `origin/master`. Priority 2 was not started.
 
 ## Decision Log
 
@@ -344,3 +352,5 @@ _No tasks are currently blocked._
 
 2026-08-04 14:13 — Codex — CON-001 — Migrated `BOARD.md` to the shared task structure, assigned permanent IDs to historical and future work, and preserved prior task history — All required sections and fields present; IDs unique; no trailing whitespace; tracked diff check passed — not committed
 2026-08-04 14:58 — Codex — CON-012 — Implemented Priority 1 safety/status semantics, explicit chemotherapy feasibility, provisional Tier-2 findings, and confirmed-versus-potential completeness/order handling — 146 tests passed; production build passed; diff/scope/sensitive-content checks passed — not committed
+2026-08-04 15:09 — Codex — CON-012 — Verified the owner-provided repository-local Git identity and pushed the Priority 1 safety refactor normally to the confirmed personal `origin/master` remote — Author and committer matched the approved GitHub identity; push advanced `master` from `b8676a2` to `66d34ce` — `66d34ce`
+2026-08-04 15:09 — Codex — CON-008 — Cancelled the duplicate documentation-delivery task after its outcome was completed under CON-012 — Required review, identity, remote, branch, file, secret, commit, and push checks completed — `66d34ce`
