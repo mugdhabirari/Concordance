@@ -14,7 +14,7 @@ _Last updated: 2026-08-05_
 - **Latest validation:** 166 tests across 10 files passed on 2026-08-04; the production
   build passed on 2026-08-05
 - **Repository:** Personal `origin` is confirmed and `master` is synchronized through
-  commit `c3ea439`
+  commit `ac02d7f`
 - **Working convention:** Every meaningful change requires a permanent `CON-###` task,
   validation record, Change Log entry, and commit hash when committed
 
@@ -363,12 +363,14 @@ _No tasks are currently blocked._
   repository-local identity and the personal `origin` remote were verified.
 * **Source IDs:** Migrated only existing repository source IDs S1–S6. No external research,
   downloads, invented citations, or new clinical claims were introduced.
-* **Git commit:** Not committed
+* **Git commit:** `ac02d7f`
 * **Notes:** Architectural migration only. The registry contains 6 sources, 21 atomic
   claims, 41 rule records, 5 test/assay records, and one knowledge snapshot. It is valid
   with 27 intentional warnings: 6 `UNVERIFIED` sources and 21 rules without supporting
   claims. D2–D7 remain `PARTIALLY_IMPLEMENTED`; Priority-1 outcomes and completeness counts
-  are unchanged. Progression-event, specimen, and test-history refactors were not started.
+  are unchanged. Author and committer identity were verified before a normal push to the
+  personal `origin/master` remote. Progression-event, specimen, and test-history refactors
+  were not started.
 
 ## Decision Log
 
@@ -402,3 +404,4 @@ _No tasks are currently blocked._
 2026-08-04 15:09 — Codex — CON-012 — Verified the owner-provided repository-local Git identity and pushed the Priority 1 safety refactor normally to the confirmed personal `origin/master` remote — Author and committer matched the approved GitHub identity; push advanced `master` from `b8676a2` to `66d34ce` — `66d34ce`
 2026-08-04 15:09 — Codex — CON-008 — Cancelled the duplicate documentation-delivery task after its outcome was completed under CON-012 — Required review, identity, remote, branch, file, secret, commit, and push checks completed — `66d34ce`
 2026-08-05 10:34 — Codex — CON-013 — Added the repository-only evidence and claim-level provenance foundation without changing clinical behavior — 166 tests passed; production build passed; JSON, diff, scope, identity, remote, and sensitive-content checks passed — not committed
+2026-08-05 10:39 — Codex — CON-013 — Committed and pushed the evidence provenance foundation to the confirmed personal `origin/master` remote — Author and committer matched the approved GitHub identity; normal push advanced `master` from `c3ea439` to `ac02d7f` — `ac02d7f`
