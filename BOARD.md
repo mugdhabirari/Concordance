@@ -20,11 +20,35 @@ _Last updated: 2026-08-05_
 
 ## Current Sprint
 
-_No tasks are currently scheduled._
+- `CON-016` — Merge clinical-history architecture and prepare D5 branch
 
 ## In Progress
 
-_No tasks are currently in progress._
+#### CON-016 — Merge clinical-history architecture and prepare D5 branch
+
+* **Status:** IN_PROGRESS
+* **Priority:** High
+* **Owner:** Codex
+* **Created:** 2026-08-05
+* **Updated:** 2026-08-05
+* **Category:** Infrastructure
+* **Objective:** Review and merge PR #1 into `master`, delete the merged clinical-history
+  feature branch locally and remotely, and create a clean branch for future D5 work.
+* **Dependencies:** CON-014, CON-015
+* **Expected files:** `BOARD.md`; Git branch and remote references
+* **Files changed:** In progress
+* **Validation required:** Verify PR #1 base, head, commit set, and merge ref; review the
+  complete diff; confirm the existing 209-test and production-build results apply; verify
+  merged `master`; delete only the merged feature branch; create D5 branch from merged
+  `master`; verify identity, remote, and clean synchronization
+* **Validation completed:** In progress
+* **Source IDs:** Not applicable — delivery and branch-management task only; no clinical
+  rules, evidence, or application behavior changes are authorized
+* **Git commit:** Not committed
+* **Notes:** The branch name `feature/con-014-clinical-history-model` remains appropriate
+  for PR #1 because CON-015 extended the same clinical-history architecture and precedence
+  work. This note intentionally documents that decision in the PR. Creating the D5 branch
+  does not authorize D5 implementation or new clinical behavior.
 
 ## Ready
 
