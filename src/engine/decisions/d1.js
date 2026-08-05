@@ -29,6 +29,7 @@ const NICE = KB_RULES.nice_dg58_S5
 
 export const meta = {
   id: 'D1',
+  rule_id: 'D1-TRIGGER',
   tier: TIER.ONE,
   setting_routed: true,
   outside_scope_settings: ['locally_advanced'],

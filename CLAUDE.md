@@ -18,6 +18,9 @@ present under `src/`. Historical and unrelated reference artifacts remain under 
 - Never invent clinical content. Clinical rules must trace to
   `files/concordance_decision_logic_v2.md`, `files/recurrence_assays_kb.json`, or
   `files/breast_cancer_kb.json`.
+- Keep sources, atomic claims, executable rules, and tests/assays as separate records.
+  A source ID alone does not establish rule support: the rule must link to a claim, and
+  the claim must link to an existing source and exact locator.
 - D1 is Tier 1: it implements the complete pipeline defined by the current specification.
 - D2-D7 are Tier 2 and trigger-only. They may detect a potentially pending/unordered decision and expose
   explicitly supported helper information, but they do not implement complete eligibility,
@@ -39,7 +42,7 @@ npm test          # Vitest suite
 npm run coverage  # Vitest with V8 coverage
 ```
 
-The latest documented verification on 2026-08-04 is 146 passing tests across 9 test files.
+The latest documented verification on 2026-08-04 is 166 passing tests across 10 test files.
 Treat this as a dated result rather than a permanent invariant; rerun the suite after code
 changes.
 
@@ -72,7 +75,9 @@ src/
   data/
     patientModel.js           58-field patient model and derived subtype
     intakeVisibility.js       progressive-disclosure form flow
-    kb.js                     imports current JSON knowledge bases
+    kb.js                     compatibility-preserving KB/evidence loader facade
+    evidence.js               independent evidence records and provenance lookup
+    evidenceValidation.js     pure registry validation
   engine/
     status.js                 shared output enums
     triLogic.js               three-valued comparisons and trigger resolution
@@ -89,6 +94,7 @@ files/
   concordance_case_study.md       product intent
   recurrence_assays_kb.json       D1 assay and guideline facts
   breast_cancer_kb.json           breast-cancer biomarker reference
+  evidence/                       structured sources, claims, rules, tests, and snapshot
   layer0_patient_profile_schema.json reference schema; not the active runtime model
   nsclc_*                         legacy/reference extension material; unused at runtime
   molecular_test_ordering.html    older standalone prototype; unused by the React app
@@ -143,6 +149,24 @@ the proposed order set, then builds separate confirmed/potential completeness co
 Tier-2 findings remain a verification review and cannot create confirmed orders or inflate
 confirmed omissions.
 
+## Evidence governance
+
+`files/evidence/` is the structured provenance layer. `sources.json` describes documents;
+`claims.json` stores one independently reviewable statement per record; `rules.json` links
+executable rule IDs to claims; `tests.json` describes assays without treating them as
+sources or recommendations; and `kb_snapshot.json` records the prototype snapshot.
+
+`src/data/evidenceValidation.js` is pure and must remain independent of patient evaluation.
+Its errors and warnings never alter a clinical result. The current migration contains only
+repository-existing `S1`–`S6` information: sources are `UNVERIFIED`, claims are
+`AUTHOR_REVIEWED`, rules are `NOT_CLINICALLY_REVIEWED`, and the snapshot is
+`PROTOTYPE_NOT_CLINICALLY_VALIDATED`.
+
+Future evidence changes must preserve the trace `UI statement → rule ID → claim ID → source
+ID + exact locator`, document reviewer identity before using `CLINICALLY_REVIEWED`, and
+version or supersede records without deleting history. Metadata alone must never promote
+D2–D7 or change patient outcomes.
+
 ## Determinism qualification
 
 The clinical rules contain no network, model, or random input. Given the same patient and
@@ -159,6 +183,7 @@ fixed date.
 - `files/concordance_decision_logic_v2.md` is the authoritative clinical decision
   specification.
 - `files/BUILD_BRIEF.md` records the implementation requirements.
+- `files/evidence/` is the structured provenance registry; legacy KB JSON remains supported.
 - `BUILD_LOG.md` is the historical engineering record; preserve dated test counts and add
   new verification entries instead of rewriting history.
 - `BOARD.md` is the lightweight task tracker.

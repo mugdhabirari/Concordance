@@ -3,7 +3,7 @@
 This file is the single source of truth for Concordance tasks and development history.
 Mugdha, Claude, and Codex share this board. Human edits by Mugdha are authoritative.
 
-_Last updated: 2026-08-04_
+_Last updated: 2026-08-05_
 
 ## Project Snapshot
 
@@ -11,10 +11,10 @@ _Last updated: 2026-08-04_
 - **Runtime:** React 19, Vite 8, deterministic JavaScript decision engine
 - **Clinical scope:** D1 is Tier 1 and fully implemented to the current specification;
   D2–D7 are Tier-2 trigger-only decisions
-- **Latest validation:** 146 tests across 9 files and the production build passed on
-  2026-08-04
+- **Latest validation:** 166 tests across 10 files passed on 2026-08-04; the production
+  build passed on 2026-08-05
 - **Repository:** Personal `origin` is confirmed and `master` is synchronized through
-  commit `66d34ce`
+  commit `c3ea439`
 - **Working convention:** Every meaningful change requires a permanent `CON-###` task,
   validation record, Change Log entry, and commit hash when committed
 
@@ -327,6 +327,49 @@ _No tasks are currently blocked._
   green. Author and committer identity were verified against the owner-provided GitHub
   email before a normal push to personal `origin/master`. Priority 2 was not started.
 
+#### CON-013 — Evidence foundation and claim-level provenance
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Codex
+* **Created:** 2026-08-04
+* **Updated:** 2026-08-05
+* **Category:** Infrastructure
+* **Objective:** Create a structured, independently validated evidence layer connecting
+  sources, atomic claims, executable rules, and tests/assays, and add claim-level
+  provenance to structured outputs without changing clinical behavior.
+* **Dependencies:** CON-012
+* **Expected files:** `files/evidence/sources.json`, `files/evidence/claims.json`,
+  `files/evidence/rules.json`, `files/evidence/tests.json`,
+  `files/evidence/kb_snapshot.json`, project-local evidence loader/validator modules and
+  tests under `src/data/`, provenance-compatible evaluator metadata, `README.md`,
+  `BUILD_LOG.md`, relevant technical documentation, and `BOARD.md`
+* **Files changed:** `files/evidence/sources.json`, `files/evidence/claims.json`,
+  `files/evidence/rules.json`, `files/evidence/tests.json`,
+  `files/evidence/kb_snapshot.json`, `src/data/evidence.js`,
+  `src/data/evidenceValidation.js`, `src/data/evidenceValidation.test.js`,
+  `src/data/kb.js`, `src/engine/evaluateDecision.js`, `src/engine/decisions/d1.js` through
+  `src/engine/decisions/d7.js`, `README.md`, `CLAUDE.md`, `BUILD_LOG.md`,
+  `files/concordance_decision_logic_v2.md`, `BOARD.md`
+* **Validation required:** Evidence-schema and referential-integrity tests; duplicate,
+  status, supersession, reviewer, claim-type, and Tier-2 implementation checks; unchanged
+  D1 behavior and Priority-1 completeness-count regressions; full
+  `npm test -- --reporter=dot`; production build; complete diff and sensitive-content
+  review; repository-local Git identity and personal-remote verification
+* **Validation completed:** `npm test -- --reporter=dot` passed 166 tests across 10 files;
+  `npm run build` passed with Vite 8.1.5 and 47 modules transformed; all five new JSON
+  files parsed successfully; `git diff --check` passed; scope and sensitive-pattern review
+  found no new clinical behavior, credentials, work email, secrets, or patient data;
+  repository-local identity and the personal `origin` remote were verified.
+* **Source IDs:** Migrated only existing repository source IDs S1–S6. No external research,
+  downloads, invented citations, or new clinical claims were introduced.
+* **Git commit:** Not committed
+* **Notes:** Architectural migration only. The registry contains 6 sources, 21 atomic
+  claims, 41 rule records, 5 test/assay records, and one knowledge snapshot. It is valid
+  with 27 intentional warnings: 6 `UNVERIFIED` sources and 21 rules without supporting
+  claims. D2–D7 remain `PARTIALLY_IMPLEMENTED`; Priority-1 outcomes and completeness counts
+  are unchanged. Progression-event, specimen, and test-history refactors were not started.
+
 ## Decision Log
 
 - **2026-08-04 — Shared board governance:** `BOARD.md` is the single source of truth for
@@ -347,6 +390,10 @@ _No tasks are currently blocked._
 - **2026-08-04 — Pre-push controls:** Before pushing, confirm personal-remote ownership and
   show the branch and files being committed. Never force-push, rewrite history, delete
   branches, or change remote settings without explicit approval.
+- **2026-08-05 — CON-013 evidence governance:** Sources, atomic claims, executable rules,
+  and tests/assays are separate records. A rule is not supported by a source ID alone; it
+  must link to a claim that links to a valid source and exact repository locator. Registry
+  warnings never alter patient outcomes or promote Tier-2 decisions.
 
 ## Change Log
 
@@ -354,3 +401,4 @@ _No tasks are currently blocked._
 2026-08-04 14:58 — Codex — CON-012 — Implemented Priority 1 safety/status semantics, explicit chemotherapy feasibility, provisional Tier-2 findings, and confirmed-versus-potential completeness/order handling — 146 tests passed; production build passed; diff/scope/sensitive-content checks passed — not committed
 2026-08-04 15:09 — Codex — CON-012 — Verified the owner-provided repository-local Git identity and pushed the Priority 1 safety refactor normally to the confirmed personal `origin/master` remote — Author and committer matched the approved GitHub identity; push advanced `master` from `b8676a2` to `66d34ce` — `66d34ce`
 2026-08-04 15:09 — Codex — CON-008 — Cancelled the duplicate documentation-delivery task after its outcome was completed under CON-012 — Required review, identity, remote, branch, file, secret, commit, and push checks completed — `66d34ce`
+2026-08-05 10:34 — Codex — CON-013 — Added the repository-only evidence and claim-level provenance foundation without changing clinical behavior — 166 tests passed; production build passed; JSON, diff, scope, identity, remote, and sensitive-content checks passed — not committed

@@ -15,6 +15,7 @@ import { URGENCY, TIER, SPECIMEN } from '../status.js'
 
 export const meta = {
   id: 'D2',
+  rule_id: 'D2-TRIGGER',
   tier: TIER.TWO,
   question: 'Is this germline — and does it change surgery, systemic therapy, and the family?',
   title: 'Hereditary predisposition',

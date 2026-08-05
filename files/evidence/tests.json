@@ -1,0 +1,52 @@
+[
+  {
+    "test_id": "oncotype_dx",
+    "name": "Oncotype DX Breast Recurrence Score",
+    "test_type": "GENOMIC_RECURRENCE_ASSAY",
+    "decision_ids": ["D1"],
+    "claim_ids": [
+      "CLM-ONCOTYPE-MANUFACTURER-PREDICTIVE",
+      "CLM-ONCOTYPE-NEUTRAL-PREDICTIVE",
+      "CLM-ONCOTYPE-SPECIMEN",
+      "CLM-ONCOTYPE-TURNAROUND"
+    ]
+  },
+  {
+    "test_id": "prosigna",
+    "name": "Prosigna (PAM50 / ROR)",
+    "test_type": "GENOMIC_RECURRENCE_ASSAY",
+    "decision_ids": ["D1"],
+    "claim_ids": [
+      "CLM-PROSIGNA-POSTMENOPAUSAL",
+      "CLM-PROSIGNA-PROGNOSTIC",
+      "CLM-PROSIGNA-SPECIMEN"
+    ]
+  },
+  {
+    "test_id": "mammaprint",
+    "name": "MammaPrint (70-gene signature)",
+    "test_type": "GENOMIC_RECURRENCE_ASSAY",
+    "decision_ids": ["D1"],
+    "claim_ids": [
+      "CLM-MAMMAPRINT-FDA-ELIGIBILITY",
+      "CLM-MAMMAPRINT-MANUFACTURER-PROGNOSTIC",
+      "CLM-MAMMAPRINT-NEUTRAL-PROGNOSTIC",
+      "CLM-MAMMAPRINT-SPECIMEN",
+      "CLM-MAMMAPRINT-TURNAROUND"
+    ]
+  },
+  {
+    "test_id": "endopredict",
+    "name": "EndoPredict (EPclin)",
+    "test_type": "GENOMIC_RECURRENCE_ASSAY",
+    "decision_ids": ["D1"],
+    "claim_ids": ["CLM-ENDOPREDICT-MANUFACTURER-PREDICTIVE"]
+  },
+  {
+    "test_id": "bci",
+    "name": "Breast Cancer Index (BCI)",
+    "test_type": "GENOMIC_RECURRENCE_ASSAY",
+    "decision_ids": ["D1"],
+    "claim_ids": ["CLM-BCI-EXTENDED-ENDOCRINE", "CLM-BCI-PREDICTIVE"]
+  }
+]

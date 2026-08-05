@@ -13,6 +13,7 @@ import { TIER, SPECIMEN } from '../status.js'
 
 export const meta = {
   id: 'D3',
+  rule_id: 'D3-TRIGGER',
   tier: TIER.TWO,
   setting_routed: true,
   question: 'This says HER2-negative — but where on the spectrum (low / ultralow)?',

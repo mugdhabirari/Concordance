@@ -541,13 +541,15 @@ needs_information · outside_scope · timing_risks · tissue_conflicts
   decision_status: PENDING | POTENTIALLY_PENDING | NEEDS_INFORMATION | RESOLVED |
                    NOT_APPLICABLE | CLOSED_BY_UTILITY | OUTSIDE_SCOPE | INDETERMINATE
   implementation_status: IMPLEMENTED | PARTIALLY_IMPLEMENTED
-  utility: { open: bool, rule_id, reason }
+  provenance: { rule_id, claim_ids[], source_ids[] }
+  utility: { open: bool, rule_id, reason, provenance }
   trigger_trace: [ { condition, patient_value, met } ]
   tests: [ {
       test_id, role
       eligibility: ELIGIBLE | NOT_ELIGIBLE | INDETERMINATE
       failed_gate: rule_id | null
-      gate_checklist: [ { rule_id, requirement, patient_value, met } ]
+      gate_checklist: [ { rule_id, requirement, patient_value, met,
+                          claim_ids[], source_ids[] } ]
       asco_fit, nice_fit, guidelines_disagree
       claim_type, claim_source
       specimen_required, turnaround_days, timing_flag
@@ -569,6 +571,33 @@ needs_information · outside_scope · timing_risks · tissue_conflicts
 ```
 
 **The `gate_checklist` is the anti-vagueness mechanism.** Every line shows the requirement, **the patient's actual value**, and whether it was met. The clinician watches the rule execute against their patient — never a generic statement of policy.
+
+### 6.1 Claim-level evidence foundation
+
+Clinical and operational concepts are stored separately:
+
+```text
+Source → publication or document
+Claim  → one independently reviewable statement supported by a source
+Rule   → executable behavior supported by one or more claims
+Test   → assay, modality, or testing concept involved in a decision
+```
+
+The structured trace is `UI statement → rule ID → claim ID → source ID + exact source
+locator`. Legacy `kb_source_ids` remain in the output for compatibility; the new
+`provenance` objects add claim-level links without changing visible wording or evaluation
+behavior.
+
+The current registry is an architectural migration of repository-existing `S1`–`S6`
+information only. Its sources are `UNVERIFIED`, its claims are `AUTHOR_REVIEWED`, its rules
+are `NOT_CLINICALLY_REVIEWED`, and its knowledge snapshot is
+`PROTOTYPE_NOT_CLINICALLY_VALIDATED`. These labels must not be strengthened without
+documented review. Unknown metadata remains `null`.
+
+Evidence validation is pure and independent of patient evaluation. Errors or warnings about
+missing links, duplicate IDs, statuses, reviewers, or supersession never alter a patient
+outcome. Metadata alone cannot promote D2–D7, add an assay recommendation, or change
+eligibility or completeness counts.
 
 ---
 

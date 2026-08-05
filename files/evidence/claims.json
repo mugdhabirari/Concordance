@@ -1,0 +1,459 @@
+[
+  {
+    "claim_id": "CLM-D1-HR-HER2-SCOPE",
+    "statement": "The recurrence-assay category is limited to hormone-receptor-positive, HER2-negative disease in the current repository.",
+    "source_ids": ["S4"],
+    "source_locators": [
+      {
+        "source_id": "S4",
+        "locator": "files/recurrence_assays_kb.json#/cross_cutting_concepts/hard_stops_both_guidelines/0"
+      }
+    ],
+    "claim_type": "ELIGIBILITY_CRITERION",
+    "jurisdiction": null,
+    "population": "Early-stage breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-D1-NODE-LIMIT",
+    "statement": "The current repository records no supporting evidence for recurrence assays in patients with four or more positive nodes.",
+    "source_ids": ["S4"],
+    "source_locators": [
+      {
+        "source_id": "S4",
+        "locator": "files/recurrence_assays_kb.json#/cross_cutting_concepts/hard_stops_both_guidelines/1"
+      }
+    ],
+    "claim_type": "ELIGIBILITY_CRITERION",
+    "jurisdiction": null,
+    "population": "Early-stage hormone-receptor-positive, HER2-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-D1-PRE-N1-NOT-RECOMMENDED",
+    "statement": "The repository's ASCO matrix marks recurrence assays not recommended for premenopausal patients with one to three positive nodes because chemotherapy benefit appears present regardless of genomic score.",
+    "source_ids": ["S4"],
+    "source_locators": [
+      {
+        "source_id": "S4",
+        "locator": "files/recurrence_assays_kb.json#/guideline_rules/asco_2022_S4/premenopausal_or_50_or_under/nodes_1_to_3"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Premenopausal early-stage hormone-receptor-positive, HER2-negative breast cancer with one to three positive nodes",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-D1-ASCO-FIT-MATRIX",
+    "statement": "The repository contains assay-specific ASCO positions stratified by menopausal and nodal status.",
+    "source_ids": ["S4"],
+    "source_locators": [
+      {
+        "source_id": "S4",
+        "locator": "files/recurrence_assays_kb.json#/guideline_rules/asco_2022_S4"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Early-stage hormone-receptor-positive, HER2-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-D1-NICE-FIT-MATRIX",
+    "statement": "The repository contains assay-specific NICE positions stratified by nodal status.",
+    "source_ids": ["S5"],
+    "source_locators": [
+      {
+        "source_id": "S5",
+        "locator": "files/recurrence_assays_kb.json#/guideline_rules/nice_dg58_S5"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Early-stage breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-D1-GUIDELINE-DISAGREEMENT",
+    "statement": "The repository records that ASCO and NICE positions can differ, especially in node-positive disease.",
+    "source_ids": ["S4", "S5"],
+    "source_locators": [
+      {
+        "source_id": "S4",
+        "locator": "files/recurrence_assays_kb.json#/cross_cutting_concepts/guideline_disagreement"
+      },
+      {
+        "source_id": "S5",
+        "locator": "files/recurrence_assays_kb.json#/cross_cutting_concepts/guideline_disagreement"
+      }
+    ],
+    "claim_type": "CLINICAL_CONTEXT",
+    "jurisdiction": null,
+    "population": "Early-stage breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-PROSIGNA-POSTMENOPAUSAL",
+    "statement": "The Prosigna record limits its validated or indicated population to postmenopausal patients.",
+    "source_ids": ["S1", "S5"],
+    "source_locators": [
+      {
+        "source_id": "S1",
+        "locator": "files/recurrence_assays_kb.json#/tests/1/eligibility_gates/0"
+      },
+      {
+        "source_id": "S5",
+        "locator": "files/recurrence_assays_kb.json#/tests/1/eligibility_gates/0"
+      }
+    ],
+    "claim_type": "ELIGIBILITY_CRITERION",
+    "jurisdiction": null,
+    "population": "Postmenopausal early breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-MAMMAPRINT-FDA-ELIGIBILITY",
+    "statement": "The MammaPrint record describes FDA use for stage I or II, node-negative disease with tumor size no greater than 5 cm.",
+    "source_ids": ["S3"],
+    "source_locators": [
+      {
+        "source_id": "S3",
+        "locator": "files/recurrence_assays_kb.json#/tests/2/eligibility_gates/0"
+      }
+    ],
+    "claim_type": "REGULATORY_INDICATION",
+    "jurisdiction": null,
+    "population": "Stage I or II node-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-BCI-EXTENDED-ENDOCRINE",
+    "statement": "The Breast Cancer Index record requires completion of approximately five years of endocrine therapy because it addresses the extended-endocrine decision.",
+    "source_ids": ["S4"],
+    "source_locators": [
+      {
+        "source_id": "S4",
+        "locator": "files/recurrence_assays_kb.json#/tests/4/eligibility_gates/1"
+      }
+    ],
+    "claim_type": "TIMING_REQUIREMENT",
+    "jurisdiction": null,
+    "population": "Hormone-receptor-positive, HER2-negative early breast cancer after endocrine therapy",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-ONCOTYPE-MANUFACTURER-PREDICTIVE",
+    "statement": "The Oncotype DX manufacturer record claims the assay is both prognostic and predictive of chemotherapy benefit.",
+    "source_ids": ["S2"],
+    "source_locators": [
+      {
+        "source_id": "S2",
+        "locator": "files/recurrence_assays_kb.json#/tests/0/prognostic_predictive/claim"
+      }
+    ],
+    "claim_type": "MANUFACTURER_CLAIM",
+    "jurisdiction": null,
+    "population": "Early-stage hormone-receptor-positive, HER2-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-ONCOTYPE-NEUTRAL-PREDICTIVE",
+    "statement": "The Oncotype DX neutral view in the repository records predictive evidence as uncertain while accepting prognostic ability.",
+    "source_ids": ["S5"],
+    "source_locators": [
+      {
+        "source_id": "S5",
+        "locator": "files/recurrence_assays_kb.json#/tests/0/prognostic_predictive/neutral_view"
+      }
+    ],
+    "claim_type": "CLINICAL_CONTEXT",
+    "jurisdiction": null,
+    "population": "Early-stage hormone-receptor-positive, HER2-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-PROSIGNA-PROGNOSTIC",
+    "statement": "The Prosigna manufacturer record describes the assay as prognostic and not as directly predictive of chemotherapy benefit.",
+    "source_ids": ["S1"],
+    "source_locators": [
+      {
+        "source_id": "S1",
+        "locator": "files/recurrence_assays_kb.json#/tests/1/prognostic_predictive/claim"
+      }
+    ],
+    "claim_type": "MANUFACTURER_CLAIM",
+    "jurisdiction": null,
+    "population": "Postmenopausal early-stage hormone-receptor-positive, HER2-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-MAMMAPRINT-MANUFACTURER-PROGNOSTIC",
+    "statement": "The MammaPrint record describes its FDA intended use as prognostic.",
+    "source_ids": ["S3"],
+    "source_locators": [
+      {
+        "source_id": "S3",
+        "locator": "files/recurrence_assays_kb.json#/tests/2/prognostic_predictive/claim"
+      }
+    ],
+    "claim_type": "MANUFACTURER_CLAIM",
+    "jurisdiction": null,
+    "population": "Early-stage breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-MAMMAPRINT-NEUTRAL-PROGNOSTIC",
+    "statement": "The MammaPrint neutral view in the repository records that guidelines treat the assay as prognostic.",
+    "source_ids": ["S4", "S5"],
+    "source_locators": [
+      {
+        "source_id": "S4",
+        "locator": "files/recurrence_assays_kb.json#/tests/2/prognostic_predictive/neutral_view"
+      },
+      {
+        "source_id": "S5",
+        "locator": "files/recurrence_assays_kb.json#/tests/2/prognostic_predictive/neutral_view"
+      }
+    ],
+    "claim_type": "CLINICAL_CONTEXT",
+    "jurisdiction": null,
+    "population": "Early-stage breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-ENDOPREDICT-MANUFACTURER-PREDICTIVE",
+    "statement": "The EndoPredict record distinguishes a manufacturer predictive claim from the repository's cautious treatment of that claim.",
+    "source_ids": ["S5"],
+    "source_locators": [
+      {
+        "source_id": "S5",
+        "locator": "files/recurrence_assays_kb.json#/tests/3/prognostic_predictive/claim"
+      }
+    ],
+    "claim_type": "MANUFACTURER_CLAIM",
+    "jurisdiction": null,
+    "population": "Hormone-receptor-positive, HER2-negative early breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-BCI-PREDICTIVE",
+    "statement": "The Breast Cancer Index record describes prognostic value and predictive value for extended-endocrine-therapy benefit.",
+    "source_ids": ["S4"],
+    "source_locators": [
+      {
+        "source_id": "S4",
+        "locator": "files/recurrence_assays_kb.json#/tests/4/prognostic_predictive/claim"
+      }
+    ],
+    "claim_type": "CLINICAL_CONTEXT",
+    "jurisdiction": null,
+    "population": "Hormone-receptor-positive, HER2-negative early breast cancer after endocrine therapy",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-ONCOTYPE-SPECIMEN",
+    "statement": "The Oncotype DX record specifies tumor tissue from core biopsy or surgical excision.",
+    "source_ids": ["S2"],
+    "source_locators": [
+      {
+        "source_id": "S2",
+        "locator": "files/recurrence_assays_kb.json#/tests/0/method/specimen"
+      }
+    ],
+    "claim_type": "SPECIMEN_REQUIREMENT",
+    "jurisdiction": null,
+    "population": "Early-stage breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-PROSIGNA-SPECIMEN",
+    "statement": "The Prosigna record specifies tumor tissue.",
+    "source_ids": ["S1", "S5"],
+    "source_locators": [
+      {
+        "source_id": "S1",
+        "locator": "files/recurrence_assays_kb.json#/tests/1/method/specimen"
+      },
+      {
+        "source_id": "S5",
+        "locator": "files/recurrence_assays_kb.json#/tests/1/method/specimen"
+      }
+    ],
+    "claim_type": "SPECIMEN_REQUIREMENT",
+    "jurisdiction": null,
+    "population": "Postmenopausal early breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-MAMMAPRINT-SPECIMEN",
+    "statement": "The MammaPrint record specifies tumor tissue from core biopsy or surgical resection, including FFPE.",
+    "source_ids": ["S3"],
+    "source_locators": [
+      {
+        "source_id": "S3",
+        "locator": "files/recurrence_assays_kb.json#/tests/2/method/specimen"
+      }
+    ],
+    "claim_type": "SPECIMEN_REQUIREMENT",
+    "jurisdiction": null,
+    "population": "Early-stage breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-ONCOTYPE-TURNAROUND",
+    "statement": "The Oncotype DX record gives an approximate turnaround of two weeks.",
+    "source_ids": ["S2"],
+    "source_locators": [
+      {
+        "source_id": "S2",
+        "locator": "files/recurrence_assays_kb.json#/tests/0/turnaround"
+      }
+    ],
+    "claim_type": "TURNAROUND_ESTIMATE",
+    "jurisdiction": null,
+    "population": null,
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-MAMMAPRINT-TURNAROUND",
+    "statement": "The MammaPrint record gives an approximate turnaround of six business days.",
+    "source_ids": ["S3"],
+    "source_locators": [
+      {
+        "source_id": "S3",
+        "locator": "files/recurrence_assays_kb.json#/tests/2/turnaround"
+      }
+    ],
+    "claim_type": "TURNAROUND_ESTIMATE",
+    "jurisdiction": null,
+    "population": null,
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  }
+]

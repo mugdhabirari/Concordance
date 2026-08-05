@@ -12,6 +12,7 @@ import { TIER, SPECIMEN } from '../status.js'
 
 export const meta = {
   id: 'D6',
+  rule_id: 'D6-TRIGGER',
   tier: TIER.TWO,
   setting_routed: true,
   question: 'Is this patient a PD-L1 candidate?',

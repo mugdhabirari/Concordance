@@ -14,6 +14,7 @@ import { TIER, SPECIMEN } from '../status.js'
 
 export const meta = {
   id: 'D5',
+  rule_id: 'D5-TRIGGER',
   tier: TIER.TWO,
   setting_routed: true,
   question: 'Why did endocrine therapy stop working (ESR1)?',

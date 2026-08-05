@@ -5,10 +5,10 @@ This log is the first thing the human reads. Written after every task.
 
 ---
 
-## CURRENT VERIFICATION (2026-08-04)
+## CURRENT VERIFICATION (2026-08-05)
 
-- `npm test -- --reporter=dot` passes: **146 tests across 9 test files**.
-- `npm run build` passes with Vite 8.1.5 (40 modules transformed).
+- `npm test -- --reporter=dot` passes: **166 tests across 10 test files**.
+- `npm run build` passes with Vite 8.1.5 (47 modules transformed).
 - Earlier counts below are retained as historical results from their respective build
   stages: T10 completed with 116 tests, and the 2026-07-30 post-build fixes brought the
   suite to 128 tests.
@@ -40,6 +40,27 @@ This log is the first thing the human reads. Written after every task.
   counts.
 - `OUTSIDE_SCOPE` applies to the explicitly unsupported locally advanced/neoadjuvant D1
   pathway. Metastatic-only D3–D7 remain `NOT_APPLICABLE` for that patient state.
+
+### Priority 2 evidence foundation (CON-013)
+
+- Added independent structured registries for 6 existing sources, 21 atomic claims, 41
+  executable-rule metadata records, 5 existing D1 tests/assays, and one knowledge snapshot.
+- Migrated only repository-existing `S1`–`S6` information. Unknown bibliographic metadata
+  remains `null`; no evidence was researched, downloaded, invented, or treated as clinically
+  validated.
+- Added the pure `validateEvidenceRegistry()` utility. It reports referential-integrity,
+  duplicate-ID, invalid-status, missing-reviewer, supersession-cycle, unsupported-rule, and
+  Tier-2 implementation problems without network access, file mutation, or patient-outcome
+  changes.
+- Extended structured decision output with `rule_id → claim_ids → source_ids` provenance
+  while preserving existing clinical wording, legacy `kb_source_ids`, D1 behavior,
+  completeness counts, and the confirmed proposed order set.
+- The snapshot review status is `PROTOTYPE_NOT_CLINICALLY_VALIDATED`. All 6 migrated sources
+  remain `UNVERIFIED`, claims default to `AUTHOR_REVIEWED`, and rules remain
+  `NOT_CLINICALLY_REVIEWED`. Validation therefore returns 27 intentional warnings: 6
+  unverified sources and 21 rules that still lack supporting claims.
+- D2–D7 remain `PARTIALLY_IMPLEMENTED`, trigger-only, and unable to become fully implemented
+  through metadata alone. No commercial assay recommendation was added.
 
 ---
 
@@ -270,7 +291,7 @@ All ten brief tasks (T1–T10), each committed and logged separately:
 - **T7** intake UI · **T8** results UI · **T9** clinical visual design · **T10** tests
 - At T10 completion: `npm run build` clean, `npm test` → **116 passing**, engine coverage
   **97.7% lines / 100% functions**, working tree clean at that historical point.
-- Current dated verification (2026-08-04): `npm test` → **146 passing across 9 files**;
+- Current dated verification (2026-08-04): `npm test` → **166 passing across 10 files**;
   `npm run build` clean.
 
 ### Tasks blocked

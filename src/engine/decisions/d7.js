@@ -12,6 +12,7 @@ import { TIER, SPECIMEN } from '../status.js'
 
 export const meta = {
   id: 'D7',
+  rule_id: 'D7-TRIGGER',
   tier: TIER.TWO,
   setting_routed: true,
   question: 'Anything that works regardless of subtype (MSI-high, TMB-high, NTRK)?',

@@ -11,6 +11,7 @@ import { TIER, SPECIMEN } from '../status.js'
 
 export const meta = {
   id: 'D4',
+  rule_id: 'D4-TRIGGER',
   tier: TIER.TWO,
   setting_routed: true,
   question: 'Is there a PI3K/AKT-pathway target?',

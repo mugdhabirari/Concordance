@@ -3,8 +3,36 @@
 
 import { diagnosisPrerequisite } from './globalRules.js'
 import { STATUS, IMPLEMENTATION_STATUS, TIER, URGENCY } from './status.js'
-import { recurrenceAssaysKb } from '../data/kb.js'
+import { recurrenceAssaysKb, provenanceForRule } from '../data/kb.js'
 import { isUnknown, normalizePatient } from '../data/patientModel.js'
+
+function testRuleId(prefix, testId) {
+  return `D1-${prefix}-${testId.toUpperCase().replaceAll('_', '-')}`
+}
+
+function checklistWithProvenance(checklist = []) {
+  return checklist.map((item) => ({
+    ...item,
+    ...provenanceForRule(item.rule_id),
+  }))
+}
+
+function ruleOutput(value) {
+  if (!value?.rule_id) return value
+  return { ...value, provenance: provenanceForRule(value.rule_id) }
+}
+
+function utilityOutput(utility) {
+  const provenance = provenanceForRule(utility.rule_id)
+  return {
+    ...utility,
+    checklist: (utility.checklist || []).map((item) => ({
+      ...item,
+      provenance,
+    })),
+    provenance,
+  }
+}
 
 function d1SpecimenRequired(testId) {
   const rec = recurrenceAssaysKb.tests.find((t) => t.id === testId)
@@ -28,7 +56,7 @@ function buildD1Tests(mod, patient, today) {
       eligibility: e.eligibility,
       failed_gate: e.failed_gate,
       eligibility_reason: e.reason,
-      gate_checklist: e.gate_checklist,
+      gate_checklist: checklistWithProvenance(e.gate_checklist),
       asco_fit: f.asco_fit,
       nice_fit: f.nice_fit,
       guidelines_disagree: f.guidelines_disagree,
@@ -37,12 +65,19 @@ function buildD1Tests(mod, patient, today) {
         neutral_view: c.neutral_view,
         has_company_predictive_gap: c.has_company_predictive_gap,
         source: c.source,
+        provenance: provenanceForRule(testRuleId('CLAIM', id)),
       },
       specimen_required: d1SpecimenRequired(id),
+      specimen_provenance: provenanceForRule(testRuleId('SPECIMEN', id)),
       turnaround_days: t.turnaround_days,
       turnaround_kb_value: t.turnaround_kb_value,
       timing_flag: t.timing_flag,
       timing_reason: t.timing_reason,
+      timing_provenance: provenanceForRule(testRuleId('TIMING', id)),
+      guideline_provenance: {
+        asco: provenanceForRule('D1-ASCO-FIT'),
+        nice: provenanceForRule('D1-NICE-FIT'),
+      },
       kb_source_ids: [...(mod.meta.kb_source_ids || []), ...(t.source ? [t.source] : [])],
     }
   })
@@ -72,10 +107,10 @@ function buildTier2Extras(mod, patient) {
         : unavailableSection('Turnaround modeling is not implemented for this Tier-2 decision.'),
     },
   }
-  if (typeof mod.modality === 'function') extras.modality = mod.modality(patient)
-  if (typeof mod.perProgressionReset === 'function') extras.per_progression_reset = mod.perProgressionReset(patient)
-  if (typeof mod.consolidation === 'function') extras.consolidation = mod.consolidation()
-  if (typeof mod.surgeryUrgency === 'function') extras.surgery_urgency = mod.surgeryUrgency(patient)
+  if (typeof mod.modality === 'function') extras.modality = ruleOutput(mod.modality(patient))
+  if (typeof mod.perProgressionReset === 'function') extras.per_progression_reset = ruleOutput(mod.perProgressionReset(patient))
+  if (typeof mod.consolidation === 'function') extras.consolidation = ruleOutput(mod.consolidation())
+  if (typeof mod.surgeryUrgency === 'function') extras.surgery_urgency = ruleOutput(mod.surgeryUrgency(patient))
   return extras
 }
 
@@ -107,6 +142,7 @@ function result(mod, decisionStatus = STATUS.NOT_APPLICABLE, extra = {}) {
     invalid_field: null,
     disabled_rules: null,
     kb_source_ids: mod.meta.kb_source_ids || [],
+    provenance: provenanceForRule(mod.meta.rule_id),
     ...extra,
   }
 }
@@ -119,6 +155,7 @@ export function evaluateDecision(mod, rawPatient, today = new Date()) {
     return result(mod, g2.status, {
       missing_field: g2.status === STATUS.NEEDS_INFORMATION ? g2.field : null,
       g2_reason: g2.message,
+      active_provenance: provenanceForRule('G-2'),
     })
   }
 
@@ -154,7 +191,7 @@ export function evaluateDecision(mod, rawPatient, today = new Date()) {
   if (util.status === STATUS.NEEDS_INFORMATION) {
     return result(mod, STATUS.NEEDS_INFORMATION, {
       ...withTrace,
-      utility: { open: null, rule_id: util.rule_id, reason: util.reason, checklist: util.checklist },
+      utility: utilityOutput({ open: null, rule_id: util.rule_id, reason: util.reason, checklist: util.checklist }),
       missing_field: util.missing_field,
       disabled_rules: util.disabled_rules,
     })
@@ -162,7 +199,7 @@ export function evaluateDecision(mod, rawPatient, today = new Date()) {
   if (util.status === STATUS.INDETERMINATE) {
     return result(mod, STATUS.INDETERMINATE, {
       ...withTrace,
-      utility: { open: null, rule_id: util.rule_id, reason: util.reason, checklist: util.checklist },
+      utility: utilityOutput({ open: null, rule_id: util.rule_id, reason: util.reason, checklist: util.checklist }),
       invalid_field: util.invalid_field || null,
       disabled_rules: util.disabled_rules,
     })
@@ -170,7 +207,7 @@ export function evaluateDecision(mod, rawPatient, today = new Date()) {
   if (util.status === STATUS.CLOSED_BY_UTILITY) {
     return result(mod, STATUS.CLOSED_BY_UTILITY, {
       ...withTrace,
-      utility: { open: false, rule_id: util.rule_id, reason: util.reason, closed_by: util.closed_by, checklist: util.checklist },
+      utility: utilityOutput({ open: false, rule_id: util.rule_id, reason: util.reason, closed_by: util.closed_by, checklist: util.checklist }),
       disabled_rules: util.disabled_rules,
     })
   }
@@ -179,7 +216,7 @@ export function evaluateDecision(mod, rawPatient, today = new Date()) {
   if (isUnknown(ordered)) {
     return result(mod, STATUS.NEEDS_INFORMATION, {
       ...withTrace,
-      utility: { open: true, rule_id: util.rule_id, reason: util.reason, checklist: util.checklist },
+      utility: utilityOutput({ open: true, rule_id: util.rule_id, reason: util.reason, checklist: util.checklist }),
       missing_field: 'recurrence_assay_ordered',
       order_status_known: false,
     })
@@ -191,7 +228,7 @@ export function evaluateDecision(mod, rawPatient, today = new Date()) {
 
   return result(mod, decisionStatus, {
     ...withTrace,
-    utility: { open: true, rule_id: util.rule_id, reason: util.reason, checklist: util.checklist },
+    utility: utilityOutput({ open: true, rule_id: util.rule_id, reason: util.reason, checklist: util.checklist }),
     disabled_rules: util.disabled_rules,
     tests,
     resolved_by: orderedReal ? ordered : null,
