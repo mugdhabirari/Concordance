@@ -42,7 +42,7 @@ npm test          # Vitest suite
 npm run coverage  # Vitest with V8 coverage
 ```
 
-The latest documented verification on 2026-08-04 is 166 passing tests across 10 test files.
+The latest documented verification on 2026-08-05 is 197 passing tests across 11 test files.
 Treat this as a dated result rather than a permanent invariant; rerun the suite after code
 changes.
 
@@ -74,6 +74,8 @@ src/
     labels.js                 display labels for engine/data tokens
   data/
     patientModel.js           58-field patient model and derived subtype
+    clinicalHistory.js        structured history records, legacy normalization, pure helpers
+    clinicalHistoryValidation.js pure history validation with errors and warnings
     intakeVisibility.js       progressive-disclosure form flow
     kb.js                     compatibility-preserving KB/evidence loader facade
     evidence.js               independent evidence records and provenance lookup
@@ -113,6 +115,27 @@ Subtype is computed from receptor fields and is never directly collected.
 `chemotherapy_feasibility` is a treating-clinician assertion with values `feasible`,
 `not_feasible`, `uncertain`, or `unknown`. Never derive it from age, grade, tumor size,
 ECOG alone, comorbidity alone, or any combination of patient characteristics.
+
+`src/data/clinicalHistory.js` adds structured `progression_events`, `specimens`, and
+`molecular_tests` collections plus `current_progression_event_id`. Keep clinical events,
+collected specimens, test orders, result availability, adequacy, analyte coverage, and
+decision resolution separate. In particular, `ORDERED` is not `RESULTED`, and `RESULTED`
+does not establish coverage of an analyte.
+
+The structured collections are an additive migration layer. Existing decision modules may
+continue reading legacy scalar fields until a separately sourced and reviewed clinical-rule
+task migrates them. Do not deepen D5 or reinterpret D1–D7 while changing this model. When
+normalizing legacy data:
+
+- never invent a progression event from `progressing_on_endocrine_therapy`;
+- never invent dates, record IDs, specimens, adequacy, or analyte coverage;
+- mark derived records `legacy_derived` and retain their `legacy_source_fields`;
+- treat an explicitly supplied structured collection as authoritative, including `[]`;
+- preserve unknown clinical information as `null`, `UNKNOWN`, or an empty collection—not
+  as a false clinical conclusion.
+
+`src/data/clinicalHistoryValidation.js` is pure. Validation errors or warnings must not
+modify patient records, resolve decisions, or become new clinical rules.
 
 `files/layer0_patient_profile_schema.json` is reference material, not a runtime import.
 Keep this distinction explicit to avoid assuming that edits to the JSON schema

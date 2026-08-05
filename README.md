@@ -84,6 +84,8 @@ src/
     evaluate.js           evaluateSession() — the session-level entry point
   data/
     patientModel.js       58-field patient model, derived subtype, `unknown` first-class
+    clinicalHistory.js    event/specimen/test records, normalization, and pure lookups
+    clinicalHistoryValidation.js pure structural and referential validation
     kb.js                 compatibility-preserving KB and evidence loader facade
     evidence.js           independent evidence records and rule-provenance lookup
     evidenceValidation.js pure registry validation (no I/O or outcome changes)
@@ -120,6 +122,28 @@ files/                    source of truth (read-only reference)
 - **Clinical judgment is explicit.** `chemotherapy_feasibility` is asserted by the treating
   clinician as `feasible`, `not_feasible`, `uncertain`, or `unknown`; it is never inferred
   from age, grade, size, ECOG alone, comorbidity alone, or combined characteristics.
+
+### Clinical-history foundation
+
+The patient model supports three independent structured histories:
+
+- A **clinical event** records when a progression occurred and which event is current.
+- A **specimen** records collected material, its source, availability, and explicitly
+  recorded adequacy. Multiple specimens can coexist.
+- A **molecular test** records an order and its lifecycle, links to an event and specimen,
+  and separately records result availability, result adequacy, and panel/analyte coverage.
+
+These concepts are deliberately not interchangeable. An order is not a result; a resulted
+test does not prove that every analyte was covered; an adequate specimen does not prove that
+the test produced a usable result; and none of those states alone resolves a clinical
+decision. `src/data/clinicalHistoryValidation.js` reports structured errors and warnings
+without mutating records or evaluating decisions.
+
+Legacy scalar fields remain available to the current D1–D7 modules. Normalization derives
+conservative, `legacy_derived` specimen or test records only where a legacy value explicitly
+supports them, and never invents dates, identifiers, progression events, or coverage. The
+new history model is an architecture foundation only: it does not deepen D5, promote D2–D7,
+or change clinical recommendations or completeness semantics.
 
 ### Safety status model
 
@@ -165,7 +189,7 @@ npm run coverage  # tests with coverage report
 
 ## Tests
 
-`npm test` → **166 passing** across 10 files, verified 2026-08-04. The engine carries deep
+`npm test -- --reporter=dot` → **197 passing** across 11 files, verified 2026-08-05. The engine carries deep
 coverage (**~97% lines, 100% functions**); the React tree has a full-render smoke test.
 Every rule in the spec has a test, including each `unknown`-field path.
 

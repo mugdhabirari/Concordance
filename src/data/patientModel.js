@@ -11,6 +11,8 @@
 //      defaults; every value is explicitly chosen or explicitly unknown).
 //   4. deriveSubtype() — the §2.8 derivation. subtype is NEVER an input.
 
+import { normalizeClinicalHistory } from './clinicalHistory.js'
+
 // A single sentinel for "not answered". Matches the spec's `unknown` enum token
 // so KB/enum comparisons and the missing-data check use the same value.
 export const UNKNOWN = 'unknown'
@@ -127,7 +129,7 @@ export function createPatient(overrides = {}) {
       merged[field.key] = UNKNOWN
     }
   }
-  return merged
+  return { ...merged, ...normalizeClinicalHistory(merged) }
 }
 
 // Normalize an arbitrary persisted/constructed patient object against the active catalog.
