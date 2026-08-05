@@ -403,7 +403,7 @@ _No tasks are currently blocked._
   personal `origin` remote were verified
 * **Source IDs:** Not applicable — architectural data-model migration only; no clinical
   rules, evidence claims, guideline interpretations, or assay additions were introduced
-* **Git commit:** Not committed
+* **Git commit:** `6a41b51`
 * **Notes:** Work is isolated on `feature/con-014-clinical-history-model`. Structured
   histories are additive and are not yet consumed by D1–D7 or exposed in the intake UI.
   Legacy fields remain authoritative for current decisions. Legacy-derived records can
@@ -447,4 +447,4 @@ _No tasks are currently blocked._
 2026-08-04 15:09 — Codex — CON-008 — Cancelled the duplicate documentation-delivery task after its outcome was completed under CON-012 — Required review, identity, remote, branch, file, secret, commit, and push checks completed — `66d34ce`
 2026-08-05 10:34 — Codex — CON-013 — Added the repository-only evidence and claim-level provenance foundation without changing clinical behavior — 166 tests passed; production build passed; JSON, diff, scope, identity, remote, and sensitive-content checks passed — not committed
 2026-08-05 10:39 — Codex — CON-013 — Committed and pushed the evidence provenance foundation to the confirmed personal `origin/master` remote — Author and committer matched the approved GitHub identity; normal push advanced `master` from `c3ea439` to `ac02d7f` — `ac02d7f`
-2026-08-05 11:03 — Codex — CON-014 — Added structured progression, specimen, and molecular-test histories with conservative legacy normalization, pure helpers, and validation without changing clinical behavior — 197 tests passed; production build, diff, scope, identity, remote, and sensitive-content checks passed — not committed
+2026-08-05 11:03 — Codex — CON-014 — Added structured progression, specimen, and molecular-test histories with conservative legacy normalization, pure helpers, and validation without changing clinical behavior — 197 tests passed; production build, diff, scope, identity, remote, and sensitive-content checks passed — `6a41b51`
