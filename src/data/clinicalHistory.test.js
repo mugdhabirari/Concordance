@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  HISTORY_SOURCE,
   PROGRESSION_STATUS,
   SPECIMEN_ADEQUACY,
   SPECIMEN_STATUS,
@@ -352,6 +353,219 @@ describe('CON-014 — structured history validation', () => {
     const before = JSON.stringify(patient)
     validateClinicalHistory(patient)
     expect(JSON.stringify(patient)).toBe(before)
+  })
+})
+
+describe('CON-015 — structured authority and legacy conflict policy', () => {
+  it('marks supplied structured arrays as authoritative, including explicit empty arrays', () => {
+    const history = normalizeClinicalHistory({
+      progressing_on_endocrine_therapy: true,
+      specimen_type: 'core_biopsy',
+      esr1_tested_this_progression: true,
+      progression_events: [],
+      specimens: [],
+      molecular_tests: [],
+    })
+    expect(history.clinical_history_sources).toEqual({
+      progression_events: HISTORY_SOURCE.STRUCTURED,
+      specimens: HISTORY_SOURCE.STRUCTURED,
+      molecular_tests: HISTORY_SOURCE.STRUCTURED,
+    })
+    expect(history.progression_events).toEqual([])
+    expect(history.specimens).toEqual([])
+    expect(history.molecular_tests).toEqual([])
+  })
+
+  it('marks legacy derivation as fallback-only and keeps normalization idempotent', () => {
+    const normalized = normalizePatient({
+      specimen_type: 'core_biopsy',
+      somatic_ngs_done: 'tissue',
+    })
+    expect(normalized.clinical_history_sources).toEqual({
+      progression_events: HISTORY_SOURCE.ABSENT,
+      specimens: HISTORY_SOURCE.LEGACY_DERIVED,
+      molecular_tests: HISTORY_SOURCE.LEGACY_DERIVED,
+    })
+    expect(normalizePatient(normalized).clinical_history_sources)
+      .toEqual(normalized.clinical_history_sources)
+  })
+
+  it('does not fall back when a structured collection is present but invalid', () => {
+    const patient = normalizePatient({
+      specimen_type: 'core_biopsy',
+      specimens: null,
+    })
+    expect(patient.specimens).toEqual([])
+    expect(patient.clinical_history_sources.specimens).toBe(HISTORY_SOURCE.INVALID)
+    const result = validateClinicalHistory(patient)
+    expect(validationCodes(result)).toContain('INVALID_STRUCTURED_HISTORY')
+    expect(patient.specimens).toEqual([])
+  })
+
+  it('warns when a legacy progression boolean contradicts the structured current event', () => {
+    const patient = structuredPatient()
+    patient.progressing_on_endocrine_therapy = false
+    const result = validateClinicalHistory(patient)
+    expect(result.warnings).toContainEqual(expect.objectContaining({
+      code: 'LEGACY_STRUCTURED_CONFLICT',
+      legacy_field: 'progressing_on_endocrine_therapy',
+      structured_collection: 'progression_events',
+    }))
+  })
+
+  it('does not report a conflict for legacy false with authoritative empty progression history', () => {
+    const patient = normalizePatient({
+      progressing_on_endocrine_therapy: false,
+      progression_events: [],
+    })
+    expect(validateClinicalHistory(patient).warnings).not.toContainEqual(expect.objectContaining({
+      code: 'LEGACY_STRUCTURED_CONFLICT',
+      legacy_field: 'progressing_on_endocrine_therapy',
+    }))
+  })
+
+  it('warns rather than fabricating an ESR1 link when legacy true meets empty structured history', () => {
+    const patient = normalizePatient({
+      esr1_tested_this_progression: true,
+      progression_events: [{
+        progression_event_id: 'progression-current',
+        event_date: '2026-04-01',
+        endocrine_progression: true,
+        status: PROGRESSION_STATUS.CURRENT,
+      }],
+      current_progression_event_id: 'progression-current',
+      molecular_tests: [],
+    })
+    expect(patient.molecular_tests).toEqual([])
+    const result = validateClinicalHistory(patient)
+    expect(result.warnings).toContainEqual(expect.objectContaining({
+      code: 'LEGACY_STRUCTURED_CONFLICT',
+      legacy_field: 'esr1_tested_this_progression',
+      structured_collection: 'molecular_tests',
+    }))
+  })
+
+  it('warns when legacy false contradicts a current-progression structured ESR1 record', () => {
+    const patient = normalizePatient({
+      esr1_tested_this_progression: false,
+      progression_events: [{
+        progression_event_id: 'progression-current',
+        event_date: '2026-04-01',
+        endocrine_progression: true,
+        status: PROGRESSION_STATUS.CURRENT,
+      }],
+      current_progression_event_id: 'progression-current',
+      molecular_tests: [{
+        molecular_test_id: 'esr1-current',
+        test_id: 'esr1',
+        progression_event_id: 'progression-current',
+        result_date: '2026-04-08',
+        lifecycle_status: TEST_LIFECYCLE.RESULTED,
+        adequacy_status: TEST_ADEQUACY.ADEQUATE,
+        result_status: TEST_RESULT_STATUS.AVAILABLE,
+      }],
+    })
+    expect(validateClinicalHistory(patient).warnings).toContainEqual(expect.objectContaining({
+      code: 'LEGACY_STRUCTURED_CONFLICT',
+      legacy_field: 'esr1_tested_this_progression',
+    }))
+  })
+
+  it('does not equate an ESR1 order with a completed current-progression test', () => {
+    const patient = normalizePatient({
+      esr1_tested_this_progression: false,
+      progression_events: [{
+        progression_event_id: 'progression-current',
+        event_date: '2026-04-01',
+        endocrine_progression: true,
+        status: PROGRESSION_STATUS.CURRENT,
+      }],
+      current_progression_event_id: 'progression-current',
+      molecular_tests: [{
+        molecular_test_id: 'esr1-current',
+        test_id: 'esr1',
+        progression_event_id: 'progression-current',
+        lifecycle_status: TEST_LIFECYCLE.ORDERED,
+        adequacy_status: TEST_ADEQUACY.UNKNOWN,
+        result_status: TEST_RESULT_STATUS.UNKNOWN,
+      }],
+    })
+    expect(validateClinicalHistory(patient).warnings).not.toContainEqual(expect.objectContaining({
+      code: 'LEGACY_STRUCTURED_CONFLICT',
+      legacy_field: 'esr1_tested_this_progression',
+    }))
+  })
+
+  it('does not equate an ordered somatic panel with legacy somatic-NGS done', () => {
+    const ordered = normalizePatient({
+      somatic_ngs_done: 'tissue',
+      molecular_tests: [{
+        molecular_test_id: 'ngs-ordered',
+        test_id: 'somatic_ngs',
+        modality: 'TISSUE',
+        lifecycle_status: TEST_LIFECYCLE.ORDERED,
+        adequacy_status: TEST_ADEQUACY.UNKNOWN,
+        result_status: TEST_RESULT_STATUS.UNKNOWN,
+      }],
+    })
+    expect(validateClinicalHistory(ordered).warnings).toContainEqual(expect.objectContaining({
+      code: 'LEGACY_STRUCTURED_CONFLICT',
+      legacy_field: 'somatic_ngs_done',
+    }))
+
+    const resulted = normalizePatient({
+      somatic_ngs_done: 'tissue',
+      molecular_tests: [{
+        molecular_test_id: 'ngs-resulted',
+        test_id: 'somatic_ngs',
+        modality: 'TISSUE',
+        result_date: '2026-04-08',
+        lifecycle_status: TEST_LIFECYCLE.RESULTED,
+        adequacy_status: TEST_ADEQUACY.ADEQUATE,
+        result_status: TEST_RESULT_STATUS.AVAILABLE,
+      }],
+    })
+    expect(validateClinicalHistory(resulted).warnings).not.toContainEqual(expect.objectContaining({
+      code: 'LEGACY_STRUCTURED_CONFLICT',
+      legacy_field: 'somatic_ngs_done',
+    }))
+  })
+
+  it('rejects stale provenance that labels structured records absent or legacy-derived', () => {
+    const patient = structuredPatient()
+    patient.clinical_history_sources.progression_events = HISTORY_SOURCE.ABSENT
+    patient.clinical_history_sources.specimens = HISTORY_SOURCE.LEGACY_DERIVED
+    const result = validateClinicalHistory(patient)
+    expect(result.errors.filter((error) => error.code === 'HISTORY_SOURCE_MISMATCH'))
+      .toHaveLength(2)
+  })
+
+  it('warns when global legacy specimen data cannot map safely to multiple specimens', () => {
+    const patient = structuredPatient()
+    patient.specimen_type = 'core_biopsy'
+    expect(validateClinicalHistory(patient).warnings).toContainEqual(expect.objectContaining({
+      code: 'LEGACY_STRUCTURED_AMBIGUITY',
+      legacy_fields: ['specimen_type'],
+      structured_collection: 'specimens',
+    }))
+  })
+
+  it('keeps legacy-derived true records unlinked and explicitly uncertain', () => {
+    const patient = normalizePatient({ esr1_tested_this_progression: true })
+    expect(patient.clinical_history_sources.molecular_tests)
+      .toBe(HISTORY_SOURCE.LEGACY_DERIVED)
+    expect(patient.molecular_tests).toEqual([
+      expect.objectContaining({
+        molecular_test_id: null,
+        progression_event_id: null,
+        specimen_id: null,
+        order_date: null,
+        collection_date: null,
+        result_date: null,
+        lifecycle_status: TEST_LIFECYCLE.UNKNOWN,
+        legacy_derived: true,
+      }),
+    ])
   })
 })
 

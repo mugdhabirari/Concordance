@@ -42,7 +42,7 @@ npm test          # Vitest suite
 npm run coverage  # Vitest with V8 coverage
 ```
 
-The latest documented verification on 2026-08-05 is 197 passing tests across 11 test files.
+The latest documented verification on 2026-08-05 is 209 passing tests across 11 test files.
 Treat this as a dated result rather than a permanent invariant; rerun the suite after code
 changes.
 
@@ -136,6 +136,25 @@ normalizing legacy data:
 
 `src/data/clinicalHistoryValidation.js` is pure. Validation errors or warnings must not
 modify patient records, resolve decisions, or become new clinical rules.
+
+### Structured-history precedence contract
+
+Apply this order exactly:
+
+1. A present, valid structured collection is authoritative, including explicit `[]`.
+2. Use legacy fields only if the corresponding structured collection is absent.
+3. If structured input is present but invalid, return validation errors; never fall back.
+4. Never allow a legacy boolean to override contradictory structured history or create a
+   fabricated progression, specimen, identifier, date, result, adequacy, or coverage link.
+5. Emit `LEGACY_STRUCTURED_CONFLICT` for direct contradictions and
+   `LEGACY_STRUCTURED_AMBIGUITY` when a legacy scalar cannot map safely to structured
+   history. Any future decision that depends on such a warning must return
+   `INDETERMINATE` until reconciled.
+
+`clinical_history_sources` preserves whether each collection is `STRUCTURED`,
+`LEGACY_DERIVED`, `ABSENT`, or `INVALID`. Do not remove or overwrite that provenance during
+normalization. Before implementing structured D5 logic, add the decision-level conflict
+gate and tests; the current validation policy does not authorize deeper D5 behavior.
 
 `files/layer0_patient_profile_schema.json` is reference material, not a runtime import.
 Keep this distinction explicit to avoid assuming that edits to the JSON schema

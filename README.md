@@ -145,6 +145,26 @@ supports them, and never invents dates, identifiers, progression events, or cove
 new history model is an architecture foundation only: it does not deepen D5, promote D2–D7,
 or change clinical recommendations or completeness semantics.
 
+#### Structured authority and legacy fallback
+
+The migration follows a fail-closed precedence contract:
+
+1. A supplied structured collection is authoritative after validation. Presence matters:
+   an explicit `[]` means an authoritative empty history.
+2. Legacy fields are fallback-only when the corresponding structured collection is absent.
+3. Invalid structured input produces validation errors and never activates legacy fallback.
+4. Legacy booleans cannot override contradictory structured records. A legacy `true` can
+   produce only an unlinked `legacy_derived` record when fallback is needed; it cannot
+   fabricate an event, specimen, identifier, date, result, adequacy, or coverage.
+5. Comparable contradictions emit `LEGACY_STRUCTURED_CONFLICT`; unsafe one-to-many mappings
+   emit `LEGACY_STRUCTURED_AMBIGUITY`. A future decision that depends on either condition
+   must return `INDETERMINATE` until the records are reconciled rather than guessing.
+
+`clinical_history_sources` records `STRUCTURED`, `LEGACY_DERIVED`, `ABSENT`, or `INVALID`
+for each collection so this precedence survives repeated normalization. Conflict validation
+is implemented now; decision-level enforcement is a prerequisite for, not an implementation
+of, future D5 work. Current D1–D7 outputs remain unchanged.
+
 ### Safety status model
 
 Decision status and implementation status are separate:
@@ -189,7 +209,7 @@ npm run coverage  # tests with coverage report
 
 ## Tests
 
-`npm test -- --reporter=dot` → **197 passing** across 11 files, verified 2026-08-05. The engine carries deep
+`npm test -- --reporter=dot` → **209 passing** across 11 files, verified 2026-08-05. The engine carries deep
 coverage (**~97% lines, 100% functions**); the React tree has a full-render smoke test.
 Every rule in the spec has a test, including each `unknown`-field path.
 

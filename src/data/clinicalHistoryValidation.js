@@ -1,4 +1,5 @@
 import {
+  HISTORY_SOURCE,
   PROGRESSION_STATUS,
   SPECIMEN_ADEQUACY,
   SPECIMEN_STATUS,
@@ -6,6 +7,7 @@ import {
   TEST_ADEQUACY,
   TEST_LIFECYCLE,
   TEST_RESULT_STATUS,
+  isTestResultAvailable,
 } from './clinicalHistory.js'
 
 const VALID_LIFECYCLES = new Set(Object.values(TEST_LIFECYCLE))
@@ -15,9 +17,254 @@ const VALID_SPECIMEN_TYPES = new Set(Object.values(SPECIMEN_TYPE))
 const VALID_SPECIMEN_ADEQUACY = new Set(Object.values(SPECIMEN_ADEQUACY))
 const VALID_ADEQUACY_STATUSES = new Set(Object.values(TEST_ADEQUACY))
 const VALID_RESULT_STATUSES = new Set(Object.values(TEST_RESULT_STATUS))
+const VALID_HISTORY_SOURCES = new Set(Object.values(HISTORY_SOURCE))
+
+const LEGACY_SPECIMEN_TYPES = {
+  core_biopsy: SPECIMEN_TYPE.TISSUE,
+  surgical_excision: SPECIMEN_TYPE.TISSUE,
+  fna_cytology: SPECIMEN_TYPE.CYTOLOGY,
+}
 
 function issue(code, entityType, entityId, message) {
   return { code, entity_type: entityType, entity_id: entityId ?? null, message }
+}
+
+function hasOwn(record, key) {
+  return Object.prototype.hasOwnProperty.call(record || {}, key)
+}
+
+function isKnownLegacyValue(value) {
+  return value !== undefined && value !== null && value !== '' && value !== 'unknown'
+}
+
+function historySource(patient, key) {
+  const recorded = patient?.clinical_history_sources?.[key]
+  if (!hasOwn(patient, key)) return HISTORY_SOURCE.ABSENT
+  if (!Array.isArray(patient[key])) return HISTORY_SOURCE.INVALID
+  if (patient[key].length === 0 && VALID_HISTORY_SOURCES.has(recorded)) return recorded
+  if (
+    recorded === HISTORY_SOURCE.LEGACY_DERIVED &&
+    patient[key].every((record) => record?.legacy_derived === true)
+  ) {
+    return HISTORY_SOURCE.LEGACY_DERIVED
+  }
+  return HISTORY_SOURCE.STRUCTURED
+}
+
+function conflictWarning(legacyField, structuredCollection, message) {
+  return {
+    ...issue('LEGACY_STRUCTURED_CONFLICT', 'patient', null, message),
+    legacy_field: legacyField,
+    structured_collection: structuredCollection,
+  }
+}
+
+function ambiguityWarning(legacyFields, structuredCollection, message) {
+  return {
+    ...issue('LEGACY_STRUCTURED_AMBIGUITY', 'patient', null, message),
+    legacy_fields: legacyFields,
+    structured_collection: structuredCollection,
+  }
+}
+
+function validateHistorySources(patient, errors) {
+  const recorded = patient?.clinical_history_sources
+  if (recorded === undefined || recorded === null) return
+  if (typeof recorded !== 'object' || Array.isArray(recorded)) {
+    errors.push(issue(
+      'INVALID_HISTORY_SOURCES',
+      'patient',
+      null,
+      'clinical_history_sources must be an object when provided.',
+    ))
+    return
+  }
+  for (const key of ['progression_events', 'specimens', 'molecular_tests']) {
+    if (!VALID_HISTORY_SOURCES.has(recorded[key])) {
+      errors.push(issue(
+        'INVALID_HISTORY_SOURCE',
+        'patient',
+        null,
+        `clinical_history_sources.${key} has invalid value ${String(recorded[key])}.`,
+      ))
+    }
+    if (
+      recorded[key] === HISTORY_SOURCE.ABSENT &&
+      Array.isArray(patient[key]) &&
+      patient[key].length > 0
+    ) {
+      errors.push(issue(
+        'HISTORY_SOURCE_MISMATCH',
+        'patient',
+        null,
+        `clinical_history_sources.${key} cannot be ABSENT when records are present.`,
+      ))
+    }
+    if (
+      recorded[key] === HISTORY_SOURCE.LEGACY_DERIVED &&
+      Array.isArray(patient[key]) &&
+      patient[key].some((record) => record?.legacy_derived !== true)
+    ) {
+      errors.push(issue(
+        'HISTORY_SOURCE_MISMATCH',
+        'patient',
+        null,
+        `clinical_history_sources.${key} cannot be LEGACY_DERIVED when a structured record is present.`,
+      ))
+    }
+  }
+}
+
+function validateLegacyProgressionConflict(patient, progressionEvents, warnings) {
+  if (historySource(patient, 'progression_events') !== HISTORY_SOURCE.STRUCTURED) return
+  const legacyValue = patient?.progressing_on_endocrine_therapy
+  if (legacyValue !== true && legacyValue !== false) return
+
+  const currentId = patient.current_progression_event_id
+  const current = progressionEvents.find((event) => event.progression_event_id === currentId)
+  if (current && (current.endocrine_progression === true || current.endocrine_progression === false)) {
+    if (current.endocrine_progression !== legacyValue) {
+      warnings.push(conflictWarning(
+        'progressing_on_endocrine_therapy',
+        'progression_events',
+        'Legacy endocrine-progression value conflicts with the structured current progression event.',
+      ))
+    }
+    return
+  }
+
+  if (progressionEvents.length === 0) {
+    if (legacyValue === true) {
+      warnings.push(conflictWarning(
+        'progressing_on_endocrine_therapy',
+        'progression_events',
+        'Legacy endocrine-progression value is true while authoritative progression history is empty.',
+      ))
+    }
+  } else {
+    warnings.push(ambiguityWarning(
+      ['progressing_on_endocrine_therapy'],
+      'progression_events',
+      'Legacy endocrine-progression value cannot be reconciled because no explicit current structured event supplies the corresponding value.',
+    ))
+  }
+}
+
+function validateLegacySpecimenConflict(patient, specimens, warnings) {
+  if (historySource(patient, 'specimens') !== HISTORY_SOURCE.STRUCTURED) return
+  const legacyFields = [
+    'specimen_type',
+    'specimen_date',
+    'tissue_adequacy',
+    'archival_block_available',
+  ].filter((field) => isKnownLegacyValue(patient?.[field]))
+  if (legacyFields.length === 0) return
+
+  if (specimens.length === 0) {
+    warnings.push(conflictWarning(
+      legacyFields.join(','),
+      'specimens',
+      'Legacy specimen data is present while authoritative structured specimen history is empty.',
+    ))
+    return
+  }
+  if (specimens.length > 1) {
+    warnings.push(ambiguityWarning(
+      legacyFields,
+      'specimens',
+      'Global legacy specimen fields cannot be mapped safely to one of multiple structured specimens.',
+    ))
+    return
+  }
+
+  const specimen = specimens[0]
+  const comparisons = [
+    ['specimen_type', LEGACY_SPECIMEN_TYPES[patient.specimen_type], specimen.specimen_type],
+    ['specimen_date', patient.specimen_date, specimen.collection_date],
+    ['tissue_adequacy', String(patient.tissue_adequacy).toUpperCase(), specimen.tissue_adequacy],
+    ['archival_block_available', patient.archival_block_available, specimen.archival_block_available],
+  ]
+  for (const [field, legacyValue, structuredValue] of comparisons) {
+    if (!legacyFields.includes(field) || legacyValue === undefined || structuredValue === null) continue
+    if (legacyValue !== structuredValue) {
+      warnings.push(conflictWarning(
+        field,
+        'specimens',
+        `Legacy ${field} conflicts with the single structured specimen record.`,
+      ))
+    }
+  }
+}
+
+function isEsr1Record(record) {
+  if (String(record.test_id).toLowerCase() === 'esr1') return true
+  if (Array.isArray(record.analytes)) {
+    return record.analytes.some((analyte) => String(analyte).toUpperCase() === 'ESR1')
+  }
+  return Array.isArray(record.coverage?.analytes) &&
+    record.coverage.analytes.some((analyte) => String(analyte).toUpperCase() === 'ESR1')
+}
+
+function validateLegacyTestConflict(patient, molecularTests, warnings) {
+  if (historySource(patient, 'molecular_tests') !== HISTORY_SOURCE.STRUCTURED) return
+
+  const legacyEsr1 = patient?.esr1_tested_this_progression
+  if (legacyEsr1 === true || legacyEsr1 === false) {
+    const currentId = patient.current_progression_event_id
+    if (!currentId) {
+      if (molecularTests.some(isEsr1Record)) {
+        warnings.push(ambiguityWarning(
+          ['esr1_tested_this_progression'],
+          'molecular_tests',
+          'Legacy ESR1 status cannot be reconciled because no current progression identifier is available.',
+        ))
+      } else if (legacyEsr1 === true) {
+        warnings.push(conflictWarning(
+          'esr1_tested_this_progression',
+          'molecular_tests',
+          'Legacy ESR1 status is true while authoritative molecular-test history contains no ESR1 record.',
+        ))
+      }
+    } else {
+      const hasCurrentEsr1Result = molecularTests.some(
+        (record) => record.progression_event_id === currentId &&
+          isEsr1Record(record) &&
+          isTestResultAvailable(record),
+      )
+      if (hasCurrentEsr1Result !== legacyEsr1) {
+        warnings.push(conflictWarning(
+          'esr1_tested_this_progression',
+          'molecular_tests',
+          'Legacy ESR1 status conflicts with ESR1 records linked to the current structured progression.',
+        ))
+      }
+    }
+  }
+
+  const legacySomatic = patient?.somatic_ngs_done
+  if (isKnownLegacyValue(legacySomatic)) {
+    const modalities = new Set(molecularTests
+      .filter((record) => String(record.test_id).toLowerCase() === 'somatic_ngs' &&
+        isTestResultAvailable(record))
+      .map((record) => record.modality))
+    const expected = legacySomatic === 'both'
+      ? ['TISSUE', 'CTDNA']
+      : legacySomatic === 'tissue'
+        ? ['TISSUE']
+        : legacySomatic === 'ctdna'
+          ? ['CTDNA']
+          : []
+    const conflicts = legacySomatic === 'none'
+      ? modalities.size > 0
+      : expected.some((modality) => !modalities.has(modality))
+    if (conflicts) {
+      warnings.push(conflictWarning(
+        'somatic_ngs_done',
+        'molecular_tests',
+        'Legacy somatic-NGS modality conflicts with authoritative molecular-test history.',
+      ))
+    }
+  }
 }
 
 function collection(patient, key, entityType, errors) {
@@ -237,9 +484,21 @@ function validateLifecycleConsistency(record, errors, warnings) {
 export function validateClinicalHistory(patient = {}) {
   const errors = []
   const warnings = []
+  validateHistorySources(patient, errors)
   const progressionEvents = collection(patient, 'progression_events', 'progression_event', errors)
   const specimens = collection(patient, 'specimens', 'specimen', errors)
   const molecularTests = collection(patient, 'molecular_tests', 'molecular_test', errors)
+
+  for (const key of ['progression_events', 'specimens', 'molecular_tests']) {
+    if (historySource(patient, key) === HISTORY_SOURCE.INVALID) {
+      errors.push(issue(
+        'INVALID_STRUCTURED_HISTORY',
+        'patient',
+        null,
+        `${key} was supplied in an invalid form; legacy fallback is disabled.`,
+      ))
+    }
+  }
 
   const progressionIds = collectIds(
     progressionEvents,
@@ -393,6 +652,10 @@ export function validateClinicalHistory(patient = {}) {
     validateCoverage(test.coverage, id, errors)
     validateLifecycleConsistency(test, errors, warnings)
   }
+
+  validateLegacyProgressionConflict(patient, progressionEvents, warnings)
+  validateLegacySpecimenConflict(patient, specimens, warnings)
+  validateLegacyTestConflict(patient, molecularTests, warnings)
 
   return { valid: errors.length === 0, errors, warnings }
 }

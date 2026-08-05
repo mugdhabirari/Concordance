@@ -202,6 +202,29 @@ supports them. It must not fabricate progression events, dates, identifiers, spe
 adequacy, or analyte coverage. D5 remains Tier 2 and trigger-only; this model does not change
 its behavior or any other recommendation or completeness result.
 
+#### 2.9.1 Authority, fallback, and conflict contract
+
+Structured history and legacy scalar fields use the following strict precedence:
+
+1. When a structured collection is supplied and passes validation, it is authoritative.
+   An explicit empty array is a supplied, authoritative empty history.
+2. Legacy fields are fallback-only for patient objects where the corresponding structured
+   collection is absent.
+3. A present but invalid structured collection fails validation. It must not be replaced or
+   obscured by a legacy-derived collection.
+4. A legacy boolean cannot override contradictory structured records. A legacy `true` must
+   never be converted into a test linked to a fabricated progression event, specimen,
+   identifier, or date, and it must not imply a result, adequacy, or analyte coverage.
+5. A direct contradiction produces a structured `LEGACY_STRUCTURED_CONFLICT` warning. An
+   unsafe or one-to-many mapping produces `LEGACY_STRUCTURED_AMBIGUITY`. Once a decision
+   consumes structured history, a conflict relevant to that decision must yield
+   `INDETERMINATE` until reconciled rather than a guessed answer.
+
+Normalization records the source of each collection as `STRUCTURED`, `LEGACY_DERIVED`,
+`ABSENT`, or `INVALID`. Conflict warnings are validation output only and do not currently
+change D1–D7. Decision-level enforcement and its tests are mandatory before or as part of
+structured D5 implementation.
+
 ---
 
 ## 3. Global rules

@@ -58,6 +58,13 @@ export const TEST_RESULT_STATUS = Object.freeze({
   UNKNOWN: 'UNKNOWN',
 })
 
+export const HISTORY_SOURCE = Object.freeze({
+  STRUCTURED: 'STRUCTURED',
+  LEGACY_DERIVED: 'LEGACY_DERIVED',
+  ABSENT: 'ABSENT',
+  INVALID: 'INVALID',
+})
+
 const ACTIVE_LIFECYCLES = new Set([
   TEST_LIFECYCLE.ORDERED,
   TEST_LIFECYCLE.SPECIMEN_PENDING,
@@ -110,6 +117,25 @@ function hasOwn(record, key) {
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function recordedHistorySource(patient, key) {
+  const value = patient.clinical_history_sources?.[key]
+  return Object.values(HISTORY_SOURCE).includes(value) ? value : null
+}
+
+function suppliedCollectionSource(patient, key) {
+  const recorded = recordedHistorySource(patient, key)
+  if (!hasOwn(patient, key)) return null
+  if (!Array.isArray(patient[key])) return HISTORY_SOURCE.INVALID
+  if (patient[key].length === 0 && recorded) return recorded
+  if (
+    recorded === HISTORY_SOURCE.LEGACY_DERIVED &&
+    patient[key].every((record) => record?.legacy_derived === true)
+  ) {
+    return HISTORY_SOURCE.LEGACY_DERIVED
+  }
+  return HISTORY_SOURCE.STRUCTURED
 }
 
 function isMissing(value) {
@@ -298,25 +324,41 @@ function deriveLegacyMolecularTests(patient) {
 // when the corresponding collection is absent, and never invents identifiers or dates.
 export function normalizeClinicalHistory(patient = {}) {
   const source = isRecord(patient) ? patient : {}
+  const progressionSource = suppliedCollectionSource(source, 'progression_events')
+  const specimenSource = suppliedCollectionSource(source, 'specimens')
+  const molecularTestSource = suppliedCollectionSource(source, 'molecular_tests')
   const progressionEvents = hasOwn(source, 'progression_events')
     ? (Array.isArray(source.progression_events)
         ? source.progression_events.map(normalizeProgressionEvent)
         : source.progression_events)
     : []
+  const derivedSpecimens = specimenSource === null ? deriveLegacySpecimens(source) : []
   const specimens = hasOwn(source, 'specimens')
     ? (Array.isArray(source.specimens) ? source.specimens.map(normalizeSpecimen) : source.specimens)
-    : deriveLegacySpecimens(source)
+    : derivedSpecimens
+  const derivedMolecularTests = molecularTestSource === null
+    ? deriveLegacyMolecularTests(source)
+    : []
   const molecularTests = hasOwn(source, 'molecular_tests')
     ? (Array.isArray(source.molecular_tests)
         ? source.molecular_tests.map(normalizeMolecularTest)
         : source.molecular_tests)
-    : deriveLegacyMolecularTests(source)
+    : derivedMolecularTests
 
   return {
     progression_events: progressionEvents ?? [],
     current_progression_event_id: nullable(source.current_progression_event_id),
     specimens: specimens ?? [],
     molecular_tests: molecularTests ?? [],
+    clinical_history_sources: {
+      progression_events: progressionSource || HISTORY_SOURCE.ABSENT,
+      specimens: specimenSource || (derivedSpecimens.length
+        ? HISTORY_SOURCE.LEGACY_DERIVED
+        : HISTORY_SOURCE.ABSENT),
+      molecular_tests: molecularTestSource || (derivedMolecularTests.length
+        ? HISTORY_SOURCE.LEGACY_DERIVED
+        : HISTORY_SOURCE.ABSENT),
+    },
   }
 }
 

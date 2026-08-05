@@ -7,7 +7,7 @@ This log is the first thing the human reads. Written after every task.
 
 ## CURRENT VERIFICATION (2026-08-05)
 
-- `npm test -- --reporter=dot` passes: **197 tests across 11 test files**.
+- `npm test -- --reporter=dot` passes: **209 tests across 11 test files**.
 - `npm run build` passes with Vite 8.1.5 (48 modules transformed).
 - Earlier counts below are retained as historical results from their respective build
   stages: T10 completed with 116 tests, and the 2026-07-30 post-build fixes brought the
@@ -80,6 +80,23 @@ This log is the first thing the human reads. Written after every task.
 - Kept clinical events, specimens, orders, results, adequacy, coverage, and decision
   resolution as separate concepts. No clinical rule, guideline interpretation, assay,
   omission classification, evidence record, or recommendation changed.
+
+### Structured-history authority policy (CON-015)
+
+- Defined and tested an explicit precedence contract: valid supplied structured histories
+  are authoritative, including `[]`; legacy fields are fallback-only; and malformed
+  structured input fails validation without activating fallback.
+- Added `clinical_history_sources` provenance with `STRUCTURED`, `LEGACY_DERIVED`, `ABSENT`,
+  and `INVALID` states so authority survives repeated normalization.
+- Added pure conflict detection. Directly comparable contradictions return
+  `LEGACY_STRUCTURED_CONFLICT`; legacy scalar data that cannot map safely to structured
+  records returns `LEGACY_STRUCTURED_AMBIGUITY`.
+- Confirmed that a legacy true value can create only an explicitly uncertain, unlinked
+  fallback record and cannot fabricate progression, specimen, identifier, date, result,
+  adequacy, or coverage relationships.
+- This is a prerequisite contract for future D5 integration, not D5 implementation. A
+  future decision affected by a conflict must return `INDETERMINATE`; current D1–D7
+  behavior remains unchanged.
 
 ---
 
@@ -310,7 +327,7 @@ All ten brief tasks (T1–T10), each committed and logged separately:
 - **T7** intake UI · **T8** results UI · **T9** clinical visual design · **T10** tests
 - At T10 completion: `npm run build` clean, `npm test` → **116 passing**, engine coverage
   **97.7% lines / 100% functions**, working tree clean at that historical point.
-- Current dated verification (2026-08-05): `npm test -- --reporter=dot` → **197 passing across 11 files**;
+- Current dated verification (2026-08-05): `npm test -- --reporter=dot` → **209 passing across 11 files**;
   `npm run build` clean.
 
 ### Tasks blocked
