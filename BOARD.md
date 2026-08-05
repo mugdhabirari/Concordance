@@ -11,7 +11,7 @@ _Last updated: 2026-08-05_
 - **Runtime:** React 19, Vite 8, deterministic JavaScript decision engine
 - **Clinical scope:** D1 is Tier 1 and fully implemented to the current specification;
   D2–D7 are Tier-2 trigger-only decisions
-- **Latest validation:** 166 tests across 10 files passed on 2026-08-04; the production
+- **Latest validation:** 209 tests across 11 files passed on 2026-08-05; the production
   build passed on 2026-08-05
 - **Repository:** Personal `origin` is confirmed and `master` is synchronized through
   commit `ac02d7f`
@@ -20,11 +20,35 @@ _Last updated: 2026-08-05_
 
 ## Current Sprint
 
-_No tasks are currently scheduled._
+- `CON-016` — Merge clinical-history architecture and prepare D5 branch
 
 ## In Progress
 
-_No tasks are currently in progress._
+#### CON-016 — Merge clinical-history architecture and prepare D5 branch
+
+* **Status:** IN_PROGRESS
+* **Priority:** High
+* **Owner:** Codex
+* **Created:** 2026-08-05
+* **Updated:** 2026-08-05
+* **Category:** Infrastructure
+* **Objective:** Review and merge PR #1 into `master`, delete the merged clinical-history
+  feature branch locally and remotely, and create a clean branch for future D5 work.
+* **Dependencies:** CON-014, CON-015
+* **Expected files:** `BOARD.md`; Git branch and remote references
+* **Files changed:** In progress
+* **Validation required:** Verify PR #1 base, head, commit set, and merge ref; review the
+  complete diff; confirm the existing 209-test and production-build results apply; verify
+  merged `master`; delete only the merged feature branch; create D5 branch from merged
+  `master`; verify identity, remote, and clean synchronization
+* **Validation completed:** In progress
+* **Source IDs:** Not applicable — delivery and branch-management task only; no clinical
+  rules, evidence, or application behavior changes are authorized
+* **Git commit:** Not committed
+* **Notes:** The branch name `feature/con-014-clinical-history-model` remains appropriate
+  for PR #1 because CON-015 extended the same clinical-history architecture and precedence
+  work. This note intentionally documents that decision in the PR. Creating the D5 branch
+  does not authorize D5 implementation or new clinical behavior.
 
 ## Ready
 
@@ -372,6 +396,80 @@ _No tasks are currently blocked._
   personal `origin/master` remote. Progression-event, specimen, and test-history refactors
   were not started.
 
+#### CON-014 — Clinical event, specimen, and molecular-test history
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Codex
+* **Created:** 2026-08-05
+* **Updated:** 2026-08-05
+* **Category:** Infrastructure
+* **Objective:** Add structured progression events, specimen inventory, molecular-test
+  history, lifecycle, and panel/analyte coverage with legacy-safe normalization and pure
+  helpers, while preserving all existing decision outcomes.
+* **Dependencies:** CON-012, CON-013
+* **Expected files:** `src/data/patientModel.js`, new clinical-history model/validation
+  modules and tests under `src/data/`, `README.md`, `CLAUDE.md`, `BUILD_LOG.md`,
+  `files/concordance_decision_logic_v2.md`, and `BOARD.md`
+* **Files changed:** `src/data/clinicalHistory.js`,
+  `src/data/clinicalHistoryValidation.js`, `src/data/clinicalHistory.test.js`,
+  `src/data/patientModel.js`, `README.md`, `CLAUDE.md`, `BUILD_LOG.md`,
+  `files/concordance_decision_logic_v2.md`, `BOARD.md`
+* **Validation required:** Structured-history normalization and helper tests; duplicate,
+  reference, lifecycle, chronology, specimen, adequacy, and coverage validation tests;
+  unchanged D1 and Priority-1 completeness regressions; evidence-validation regression;
+  full `npm test -- --reporter=dot`; production build; complete diff and sensitive-content
+  review; repository-local identity and personal-remote verification
+* **Validation completed:** Focused history suite passed 31 tests; full
+  `npm test -- --reporter=dot` passed 197 tests across 11 files; `npm run build` passed
+  with Vite 8.1.5 and 48 modules transformed; `git diff --check`, complete indexed-diff,
+  scope, and sensitive-pattern reviews passed; repository-local author identity and the
+  personal `origin` remote were verified
+* **Source IDs:** Not applicable — architectural data-model migration only; no clinical
+  rules, evidence claims, guideline interpretations, or assay additions were introduced
+* **Git commit:** `6a41b51`
+* **Notes:** Work is isolated on `feature/con-014-clinical-history-model`. Structured
+  histories are additive and are not yet consumed by D1–D7 or exposed in the intake UI.
+  Legacy fields remain authoritative for current decisions. Legacy-derived records can
+  lack IDs and therefore produce explicit validation warnings. D5 remains trigger-only;
+  omission semantics, recommendations, evidence data, and clinical outcomes are unchanged.
+
+#### CON-015 — Structured-history authority and legacy-conflict policy
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Codex
+* **Created:** 2026-08-05
+* **Updated:** 2026-08-05
+* **Category:** Infrastructure
+* **Objective:** Define, document, and test that valid structured histories are
+  authoritative, legacy fields are fallback-only, and legacy/structured conflicts are
+  surfaced without fabricated links or guessed clinical answers before D5 integration.
+* **Dependencies:** CON-014
+* **Expected files:** `src/data/clinicalHistory.js`,
+  `src/data/clinicalHistoryValidation.js`, `src/data/clinicalHistory.test.js`,
+  `README.md`, `CLAUDE.md`, `BUILD_LOG.md`,
+  `files/concordance_decision_logic_v2.md`, `BOARD.md`
+* **Files changed:** `src/data/clinicalHistory.js`,
+  `src/data/clinicalHistoryValidation.js`, `src/data/clinicalHistory.test.js`,
+  `README.md`, `CLAUDE.md`, `BUILD_LOG.md`,
+  `files/concordance_decision_logic_v2.md`, `BOARD.md`
+* **Validation required:** Authority/fallback, explicit-empty, invalid-structured,
+  contradiction-warning, and no-fabrication tests; unchanged D1/Priority-1 regressions;
+  full `npm test -- --reporter=dot`; production build; diff and scope review
+* **Validation completed:** Focused clinical-history suite passed 43 tests; full
+  `npm test -- --reporter=dot` passed 209 tests across 11 files; `npm run build` passed
+  with Vite 8.1.5 and 48 modules transformed; `git diff --check`, complete diff, scope,
+  and sensitive-pattern reviews passed; no decision-engine file changed
+* **Source IDs:** Not applicable — data precedence and validation policy only; no clinical
+  rule, guideline interpretation, assay, or evidence change was introduced
+* **Git commit:** `52eeab6`
+* **Notes:** Work remains on `feature/con-014-clinical-history-model` so it can be reviewed
+  with the history foundation. Validation now emits conflicts and ambiguities, but current
+  D1–D7 behavior is unchanged. Before structured D5 integration, the decision layer must
+  convert relevant conflict/ambiguity warnings to `INDETERMINATE`; this task does not
+  implement or deepen D5.
+
 ## Decision Log
 
 - **2026-08-04 — Shared board governance:** `BOARD.md` is the single source of truth for
@@ -396,6 +494,14 @@ _No tasks are currently blocked._
   and tests/assays are separate records. A rule is not supported by a source ID alone; it
   must link to a claim that links to a valid source and exact repository locator. Registry
   warnings never alter patient outcomes or promote Tier-2 decisions.
+- **2026-08-05 — CON-014 history separation:** Clinical events, specimens, molecular-test
+  orders, test results, adequacy, analyte coverage, and decision resolution are separate
+  records or states. Legacy scalar fields remain available until a separately reviewed
+  clinical-rule migration adopts the structured histories.
+- **2026-08-05 — CON-015 structured authority:** Explicit structured collections are
+  authoritative, including `[]`; legacy derivation occurs only when a collection is absent;
+  malformed structured input cannot fall back; and legacy conflicts or unsafe mappings are
+  surfaced for reconciliation rather than guessed.
 
 ## Change Log
 
@@ -405,3 +511,5 @@ _No tasks are currently blocked._
 2026-08-04 15:09 — Codex — CON-008 — Cancelled the duplicate documentation-delivery task after its outcome was completed under CON-012 — Required review, identity, remote, branch, file, secret, commit, and push checks completed — `66d34ce`
 2026-08-05 10:34 — Codex — CON-013 — Added the repository-only evidence and claim-level provenance foundation without changing clinical behavior — 166 tests passed; production build passed; JSON, diff, scope, identity, remote, and sensitive-content checks passed — not committed
 2026-08-05 10:39 — Codex — CON-013 — Committed and pushed the evidence provenance foundation to the confirmed personal `origin/master` remote — Author and committer matched the approved GitHub identity; normal push advanced `master` from `c3ea439` to `ac02d7f` — `ac02d7f`
+2026-08-05 11:03 — Codex — CON-014 — Added structured progression, specimen, and molecular-test histories with conservative legacy normalization, pure helpers, and validation without changing clinical behavior — 197 tests passed; production build, diff, scope, identity, remote, and sensitive-content checks passed — `6a41b51`
+2026-08-05 11:27 — Codex — CON-015 — Defined, documented, and tested structured-history authority, legacy fallback, no-fabrication, and conflict-warning behavior without implementing D5 — 209 tests passed; production build, diff, scope, and sensitive-content checks passed — `52eeab6`

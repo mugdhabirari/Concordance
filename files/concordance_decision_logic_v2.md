@@ -39,7 +39,7 @@ It is a completeness and timing check at the order moment. The failure modes it 
 | **Rare-target blindspot** | MSI/TMB/NTRK never considered in a refractory patient |
 | **Tissue exhaustion** | Sequential single-gene tests consume the block; NGS then impossible |
 
-**Architecture: deterministic rule engine. No LLM in the decision path.** Identical input returns identical output. Every statement traces to a numbered rule and a knowledge-base source ID. Nothing is generated at runtime.
+**Architecture: deterministic rule engine. No LLM in the decision path.** The same patient input and the same injected evaluation date return the same clinical result. Without an injected date, `evaluateSession()` uses the current date, so `evaluated_at` and date-dependent timing may vary. Every statement traces to a numbered rule and a knowledge-base source ID. Nothing is generated at runtime.
 
 ---
 
@@ -173,6 +173,57 @@ subtype =
   otherwise                                          → INDETERMINATE
 ```
 Never ask for subtype directly. It is a consequence of receptor fields, and asking for it invites contradiction with the pathology report.
+
+### 2.9 Structured clinical-history migration
+
+The runtime model also supports additive structured history collections:
+
+```text
+progression_events[] + current_progression_event_id
+specimens[]
+molecular_tests[]
+```
+
+A progression event is a dated clinical occurrence. A specimen is collected material with
+its own type, site, availability, and explicitly recorded adequacy. A molecular-test record
+is an order and lifecycle record that may reference one event and one specimen. Its result
+availability, result adequacy, and panel/analyte coverage are separate states.
+
+The common test lifecycle is `NOT_ORDERED`, `ORDERED`, `SPECIMEN_PENDING`, `COLLECTED`,
+`PROCESSING`, `RESULTED`, `FAILED`, `CANCELLED`, `INSUFFICIENT`, or `UNKNOWN`. An order does
+not imply a result; a result does not imply coverage of every analyte; specimen adequacy does
+not imply result availability; and none of these facts alone establishes decision
+resolution.
+
+This is a compatibility architecture, not a new clinical rule. Existing scalar fields in
+§§2.3, 2.5, and 2.6 remain available to the current decision modules. Legacy normalization
+may create `legacy_derived` specimen or test records only where an explicit recorded value
+supports them. It must not fabricate progression events, dates, identifiers, specimens,
+adequacy, or analyte coverage. D5 remains Tier 2 and trigger-only; this model does not change
+its behavior or any other recommendation or completeness result.
+
+#### 2.9.1 Authority, fallback, and conflict contract
+
+Structured history and legacy scalar fields use the following strict precedence:
+
+1. When a structured collection is supplied and passes validation, it is authoritative.
+   An explicit empty array is a supplied, authoritative empty history.
+2. Legacy fields are fallback-only for patient objects where the corresponding structured
+   collection is absent.
+3. A present but invalid structured collection fails validation. It must not be replaced or
+   obscured by a legacy-derived collection.
+4. A legacy boolean cannot override contradictory structured records. A legacy `true` must
+   never be converted into a test linked to a fabricated progression event, specimen,
+   identifier, or date, and it must not imply a result, adequacy, or analyte coverage.
+5. A direct contradiction produces a structured `LEGACY_STRUCTURED_CONFLICT` warning. An
+   unsafe or one-to-many mapping produces `LEGACY_STRUCTURED_AMBIGUITY`. Once a decision
+   consumes structured history, a conflict relevant to that decision must yield
+   `INDETERMINATE` until reconciled rather than a guessed answer.
+
+Normalization records the source of each collection as `STRUCTURED`, `LEGACY_DERIVED`,
+`ABSENT`, or `INVALID`. Conflict warnings are validation output only and do not currently
+change D1–D7. Decision-level enforcement and its tests are mandatory before or as part of
+structured D5 implementation.
 
 ---
 
