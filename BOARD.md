@@ -439,7 +439,7 @@ _No tasks are currently blocked._
   and sensitive-pattern reviews passed; no decision-engine file changed
 * **Source IDs:** Not applicable — data precedence and validation policy only; no clinical
   rule, guideline interpretation, assay, or evidence change was introduced
-* **Git commit:** Not committed
+* **Git commit:** `52eeab6`
 * **Notes:** Work remains on `feature/con-014-clinical-history-model` so it can be reviewed
   with the history foundation. Validation now emits conflicts and ambiguities, but current
   D1–D7 behavior is unchanged. Before structured D5 integration, the decision layer must
@@ -488,4 +488,4 @@ _No tasks are currently blocked._
 2026-08-05 10:34 — Codex — CON-013 — Added the repository-only evidence and claim-level provenance foundation without changing clinical behavior — 166 tests passed; production build passed; JSON, diff, scope, identity, remote, and sensitive-content checks passed — not committed
 2026-08-05 10:39 — Codex — CON-013 — Committed and pushed the evidence provenance foundation to the confirmed personal `origin/master` remote — Author and committer matched the approved GitHub identity; normal push advanced `master` from `c3ea439` to `ac02d7f` — `ac02d7f`
 2026-08-05 11:03 — Codex — CON-014 — Added structured progression, specimen, and molecular-test histories with conservative legacy normalization, pure helpers, and validation without changing clinical behavior — 197 tests passed; production build, diff, scope, identity, remote, and sensitive-content checks passed — `6a41b51`
-2026-08-05 11:27 — Codex — CON-015 — Defined, documented, and tested structured-history authority, legacy fallback, no-fabrication, and conflict-warning behavior without implementing D5 — 209 tests passed; production build, diff, scope, and sensitive-content checks passed — not committed
+2026-08-05 11:27 — Codex — CON-015 — Defined, documented, and tested structured-history authority, legacy fallback, no-fabrication, and conflict-warning behavior without implementing D5 — 209 tests passed; production build, diff, scope, and sensitive-content checks passed — `52eeab6`
