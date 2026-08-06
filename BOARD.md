@@ -14,45 +14,46 @@ _Last updated: 2026-08-05_
 - **Latest validation:** 209 tests across 11 files passed on 2026-08-05; the production
   build passed on 2026-08-05
 - **Repository:** Personal `origin` is confirmed and `master` is synchronized through
-  commit `ac02d7f`
+  PR #1 merge commit `3a5f0e1`
 - **Working convention:** Every meaningful change requires a permanent `CON-###` task,
   validation record, Change Log entry, and commit hash when committed
 
 ## Current Sprint
 
-- `CON-016` — Merge clinical-history architecture and prepare D5 branch
+_No tasks are currently scheduled._
 
 ## In Progress
 
-#### CON-016 — Merge clinical-history architecture and prepare D5 branch
-
-* **Status:** IN_PROGRESS
-* **Priority:** High
-* **Owner:** Codex
-* **Created:** 2026-08-05
-* **Updated:** 2026-08-05
-* **Category:** Infrastructure
-* **Objective:** Review and merge PR #1 into `master`, delete the merged clinical-history
-  feature branch locally and remotely, and create a clean branch for future D5 work.
-* **Dependencies:** CON-014, CON-015
-* **Expected files:** `BOARD.md`; Git branch and remote references
-* **Files changed:** In progress
-* **Validation required:** Verify PR #1 base, head, commit set, and merge ref; review the
-  complete diff; confirm the existing 209-test and production-build results apply; verify
-  merged `master`; delete only the merged feature branch; create D5 branch from merged
-  `master`; verify identity, remote, and clean synchronization
-* **Validation completed:** In progress
-* **Source IDs:** Not applicable — delivery and branch-management task only; no clinical
-  rules, evidence, or application behavior changes are authorized
-* **Git commit:** Not committed
-* **Notes:** The branch name `feature/con-014-clinical-history-model` remains appropriate
-  for PR #1 because CON-015 extended the same clinical-history architecture and precedence
-  work. This note intentionally documents that decision in the PR. Creating the D5 branch
-  does not authorize D5 implementation or new clinical behavior.
+_No tasks are currently in progress._
 
 ## Ready
 
-_No tasks are currently ready._
+#### CON-017 — Integrate D5 with structured progression and test history
+
+* **Status:** READY
+* **Priority:** High
+* **Owner:** Unassigned
+* **Created:** 2026-08-05
+* **Updated:** 2026-08-05
+* **Category:** Clinical
+* **Objective:** Migrate D5 from legacy booleans to authoritative structured progression
+  and molecular-test history, including decision-level conflict handling, without
+  inventing unsupported clinical behavior.
+* **Dependencies:** CON-010, CON-015, CON-016
+* **Expected files:** D5 decision and shared engine integration, structured-history
+  helpers/validation, D5 and session regression tests, architecture documentation, and
+  `BOARD.md`
+* **Files changed:** None
+* **Validation required:** Approved source IDs for any clinical-rule change; current versus
+  prior progression tests; order/result/coverage distinctions; legacy fallback;
+  conflict-to-`INDETERMINATE` handling; unchanged D1 and completeness regressions; full
+  test suite and production build
+* **Validation completed:** Not started
+* **Source IDs:** Required before changing or deepening D5 clinical behavior
+* **Git commit:** Not committed
+* **Notes:** Prepared branch: `feature/con-017-d5-structured-history`. Branch creation does
+  not start implementation. D5 remains Tier-2 trigger-only until this task is explicitly
+  started and its source requirements are satisfied.
 
 ## Backlog
 
@@ -470,6 +471,38 @@ _No tasks are currently blocked._
   convert relevant conflict/ambiguity warnings to `INDETERMINATE`; this task does not
   implement or deepen D5.
 
+#### CON-016 — Merge clinical-history architecture and prepare D5 branch
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Codex
+* **Created:** 2026-08-05
+* **Updated:** 2026-08-05
+* **Category:** Infrastructure
+* **Objective:** Review and merge PR #1 into `master`, delete the merged clinical-history
+  feature branch locally and remotely, and create a clean branch for future D5 work.
+* **Dependencies:** CON-014, CON-015
+* **Expected files:** `BOARD.md`; Git branch and remote references
+* **Files changed:** `BOARD.md`; local and remote Git branch references
+* **Validation required:** Verify PR #1 base, head, commit set, and merge ref; review the
+  complete diff; confirm the existing 209-test and production-build results apply; verify
+  merged `master`; delete only the merged feature branch; create D5 branch from merged
+  `master`; verify identity, remote, and clean synchronization
+* **Validation completed:** PR #1 base `39ddb38`, reviewed head `468cfd9`, and four required
+  architecture commits were verified; the complete merge diff passed `git diff --check`;
+  merged `master` passed 209 tests across 11 files; the production build had passed on the
+  identical runtime tree before the BOARD-only handoff commit; merge `3a5f0e1` was pushed
+  normally to personal `origin/master`; the fully merged CON-014 branch was deleted locally
+  and remotely; the D5 branch was prepared from updated `master`
+* **Source IDs:** Not applicable — delivery and branch-management task only; no clinical
+  rules, evidence, or application behavior changed
+* **Git commit:** `3a5f0e1`
+* **Notes:** The branch name `feature/con-014-clinical-history-model` remained appropriate
+  for PR #1 because CON-015 extended the same clinical-history architecture and precedence
+  work. That rationale was included in the PR through the CON-016 board record and merge
+  message. The post-merge build rerun was blocked by the execution-approval quota, not a
+  build failure; the previously successful build covered the identical runtime files.
+
 ## Decision Log
 
 - **2026-08-04 — Shared board governance:** `BOARD.md` is the single source of truth for
@@ -502,6 +535,9 @@ _No tasks are currently blocked._
   authoritative, including `[]`; legacy derivation occurs only when a collection is absent;
   malformed structured input cannot fall back; and legacy conflicts or unsafe mappings are
   surfaced for reconciliation rather than guessed.
+- **2026-08-05 — CON-016 branch scope:** PR #1 intentionally used the CON-014 branch for
+  both CON-014 and CON-015 because the precedence contract extended the same architecture.
+  Future D5 work starts from a separate CON-017 branch and remains source-gated.
 
 ## Change Log
 
@@ -513,3 +549,4 @@ _No tasks are currently blocked._
 2026-08-05 10:39 — Codex — CON-013 — Committed and pushed the evidence provenance foundation to the confirmed personal `origin/master` remote — Author and committer matched the approved GitHub identity; normal push advanced `master` from `c3ea439` to `ac02d7f` — `ac02d7f`
 2026-08-05 11:03 — Codex — CON-014 — Added structured progression, specimen, and molecular-test histories with conservative legacy normalization, pure helpers, and validation without changing clinical behavior — 197 tests passed; production build, diff, scope, identity, remote, and sensitive-content checks passed — `6a41b51`
 2026-08-05 11:27 — Codex — CON-015 — Defined, documented, and tested structured-history authority, legacy fallback, no-fabrication, and conflict-warning behavior without implementing D5 — 209 tests passed; production build, diff, scope, and sensitive-content checks passed — `52eeab6`
+2026-08-05 20:34 — Codex — CON-016 — Reviewed and merged PR #1, documented the shared CON-014/CON-015 branch scope, deleted the fully merged feature branch, and prepared a separate D5 branch — 209 tests passed on merged master; identical runtime build previously passed; remote/local merge and branch checks passed — `3a5f0e1`
