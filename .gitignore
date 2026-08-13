@@ -2,3 +2,9 @@ node_modules
 dist
 coverage
 .DS_Store
+
+# Local environment files may contain secrets.
+.env
+.env.local
+.env.*
+!.env.example

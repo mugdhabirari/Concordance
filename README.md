@@ -207,6 +207,21 @@ npm run coverage  # tests with coverage report
 
 ---
 
+## Evidence API secrets
+
+Keep local API credentials in `.env.local`; it is ignored by Git and must never be
+committed. `.env.example` is the committed, value-free template for supported variable
+names. Never use `VITE_*` variables for secrets because Vite exposes them to the browser,
+and never paste real keys into Codex or Claude prompts.
+
+Evidence APIs that require credentials must be called through local or server-side tooling,
+where Node code can read values such as `process.env.NCBI_API_KEY`, rather than directly
+from React. `NCBI_API_KEY` is optional: future PubMed tooling must continue to work at low
+request volume when it is absent and use it automatically when it is set locally. Never put
+credentials in source code, URLs, logs, snapshots, errors, `README.md`, or `BOARD.md`.
+
+---
+
 ## Tests
 
 `npm test -- --reporter=dot` → **209 passing** across 11 files, verified 2026-08-05. The engine carries deep
