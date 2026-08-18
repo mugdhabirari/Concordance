@@ -121,6 +121,26 @@ _No tasks are currently in progress._
 * **Notes:** Current UI coverage is primarily a server-render smoke test; engine coverage is
   substantially deeper.
 
+#### CON-015 — Add read-only PubMed evidence connector
+
+* **Status:** READY
+* **Priority:** Low
+* **Owner:** Unassigned
+* **Created:** 2026-08-18
+* **Updated:** 2026-08-18
+* **Category:** Infrastructure
+* **Objective:** Add a read-only PubMed evidence connector under `evidence-tools/pubmed/` that
+  queries NCBI E-utilities and returns structured candidate evidence records for human review.
+* **Constraints:** Results must be marked `researchCandidate` and must not be automatically
+  added to approved evidence, claims, or clinical rules. D1–D7 behavior must not change.
+* **Expected files:** `evidence-tools/pubmed/index.js`, `evidence-tools/pubmed/pubmedClient.js`,
+  test file, and README entry. Add an npm script `evidence:pubmed` and update documentation.
+* **Validation required:** Unit tests for parsing, no changes to clinical behavior, no secrets
+  committed. Manual review before approving any evidence for claims.
+* **Git commit:** Not committed
+* **Notes:** Tool reads `NCBI_API_KEY` from `.env.local` if present. The API key must never be
+  printed or committed.
+
 ## Blocked
 
 _No tasks are currently blocked._
