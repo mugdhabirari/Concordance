@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createPatient } from './data/patientModel.js'
 import { createD1ExamplePatient } from './data/d1ExamplePatient.js'
-import { loadPatient, savePatient } from './data/sessionPersist.js'
+import { loadPatient, savePatient, clearPatient } from './data/sessionPersist.js'
 import { evaluateSession } from './engine/evaluate.js'
 import { KB_VERSION } from './data/kb.js'
 import PatientIntake from './components/PatientIntake.jsx'
@@ -27,6 +27,14 @@ function App() {
     const next = createD1ExamplePatient()
     setPatient(next)
     savePatient(next)
+  }
+
+  function handleNewPatient() {
+    const next = createPatient()
+    setPatient(next)
+    clearPatient()
+    setSession(null)
+    setView('intake')
   }
 
   function handleEvaluate() {
@@ -63,6 +71,7 @@ function App() {
             onChange={handleChange}
             onEvaluate={handleEvaluate}
             onLoadD1Example={handleLoadD1Example}
+            onNewPatient={handleNewPatient}
           />
         </main>
       ) : (
