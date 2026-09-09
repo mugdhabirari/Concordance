@@ -78,6 +78,15 @@ function App() {
     setView('intake')
   }
 
+  function handleRunD1Example() {
+    const next = createD1ExamplePatient()
+    setPatient(next)
+    commit(next)
+    setSession(evaluateSession(next, { today: new Date() }))
+    setView('results')
+    window.scrollTo(0, 0)
+  }
+
   function handleNewPatient() {
     const rec = makeCase(createPatient())
     upsertCase(rec)
@@ -143,8 +152,8 @@ function App() {
             <div className="product-head">
               <h1 className="product-title">Concordance</h1>
               <p className="product-tagline">
-                Molecular test completeness at the point of order. For this patient, at this moment —
-                is there a pending decision with an unordered test behind it?
+                Early HR+/HER2− recurrence-assay completeness. For this patient — is an unordered
+                tumor-RNA assay still sitting behind an open decision?
               </p>
             </div>
             <PatientIntake
@@ -152,6 +161,7 @@ function App() {
               onChange={handleChange}
               onEvaluate={handleEvaluate}
               onLoadD1Example={handleLoadD1Example}
+              onRunD1Example={handleRunD1Example}
               onNewPatient={handleNewPatient}
             />
           </main>

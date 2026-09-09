@@ -4,7 +4,7 @@ import Field from './Field.jsx'
 // Layer 0 intake — one continuous form, grouped per spec §2 (brief T7).
 // Progressive disclosure via visibleGroups(patient). Nothing recommends or
 // updates live; a single Evaluate button submits. subtype is never asked.
-export default function PatientIntake({ patient, onChange, onEvaluate, onLoadD1Example, onNewPatient }) {
+export default function PatientIntake({ patient, onChange, onEvaluate, onLoadD1Example, onRunD1Example, onNewPatient }) {
   const groups = visibleGroups(patient)
   return (
     <form className="intake" onSubmit={(e) => { e.preventDefault(); onEvaluate() }}>
@@ -28,13 +28,16 @@ export default function PatientIntake({ patient, onChange, onEvaluate, onLoadD1E
           reported as indeterminate — the system never infers a missing value.
         </p>
         <div className="intake-action-buttons">
+          <button type="button" className="btn-evaluate" onClick={onRunD1Example}>
+            Run D1 example
+          </button>
           <button type="button" className="btn-example" onClick={onLoadD1Example}>
-            Load D1 example
+            Load D1 into form
           </button>
           <button type="button" className="btn-example" onClick={onNewPatient}>
             New patient
           </button>
-          <button type="submit" className="btn-evaluate">Evaluate</button>
+          <button type="submit" className="btn-example">Evaluate this patient</button>
         </div>
       </div>
     </form>
