@@ -5,6 +5,7 @@ import { diagnosisPrerequisite } from './globalRules.js'
 import { STATUS, IMPLEMENTATION_STATUS, TIER, URGENCY } from './status.js'
 import { recurrenceAssaysKb, provenanceForRule } from '../data/kb.js'
 import { isUnknown, normalizePatient } from '../data/patientModel.js'
+import { d5StructuredHistoryIndeterminate } from './d5History.js'
 
 function testRuleId(prefix, testId) {
   return `D1-${prefix}-${testId.toUpperCase().replaceAll('_', '-')}`
@@ -165,6 +166,15 @@ export function evaluateDecision(mod, rawPatient, today = new Date()) {
       outside_scope_reason:
         `The ${patient.setting.replace('_', ' ')} / neoadjuvant D1 pathway is outside the current Concordance scope (spec §8 item 7).`,
     })
+  }
+
+  if (mod.meta.id === 'D5') {
+    const historyBlocker = d5StructuredHistoryIndeterminate(patient)
+    if (historyBlocker) {
+      return result(mod, STATUS.INDETERMINATE, {
+        invalid_field: historyBlocker.invalid_field,
+      })
+    }
   }
 
   const trig = mod.trigger(patient)

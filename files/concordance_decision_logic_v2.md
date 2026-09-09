@@ -199,8 +199,9 @@ This is a compatibility architecture, not a new clinical rule. Existing scalar f
 §§2.3, 2.5, and 2.6 remain available to the current decision modules. Legacy normalization
 may create `legacy_derived` specimen or test records only where an explicit recorded value
 supports them. It must not fabricate progression events, dates, identifiers, specimens,
-adequacy, or analyte coverage. D5 remains Tier 2 and trigger-only; this model does not change
-its behavior or any other recommendation or completeness result.
+adequacy, or analyte coverage. D5 remains Tier 2 and trigger-only. D5 trigger and G-8
+signals resolve from structured history when those collections are present; this does not
+add assays, eligibility, fit, timing, or other recommendations.
 
 #### 2.9.1 Authority, fallback, and conflict contract
 
@@ -221,9 +222,9 @@ Structured history and legacy scalar fields use the following strict precedence:
    `INDETERMINATE` until reconciled rather than a guessed answer.
 
 Normalization records the source of each collection as `STRUCTURED`, `LEGACY_DERIVED`,
-`ABSENT`, or `INVALID`. Conflict warnings are validation output only and do not currently
-change D1–D7. Decision-level enforcement and its tests are mandatory before or as part of
-structured D5 implementation.
+`ABSENT`, or `INVALID`. D5 converts relevant conflict/ambiguity warnings and invalid
+`progression_events` / `molecular_tests` collections to `INDETERMINATE`. Other decisions
+do not consume structured history yet.
 
 ---
 

@@ -6,10 +6,16 @@
 // and the ctDNA modality rule — all sourced and high-value. The omission
 // signature (a "tested" flag carried forward across progressions) is catchable
 // without any assay-selection knowledge.
+//
+// CON-017: trigger/G-8 signals resolve from structured progression_events and
+// molecular_tests when those collections are present, including explicit [].
+// Legacy booleans remain fallback-only. This is data-authority migration, not
+// assay selection, eligibility, fit, or timing.
 
 import { cmpEq, resolveTrigger } from '../triLogic.js'
 import { subtypeCondition, tier2NotImplemented } from './_shared.js'
 import { esr1ReopensOnProgression } from '../globalRules.js'
+import { resolveEsr1TestedThisProgression, resolveProgressingOnEndocrineTherapy } from '../d5History.js'
 import { TIER, SPECIMEN } from '../status.js'
 
 export const meta = {
@@ -29,11 +35,13 @@ export const meta = {
 // PENDING_D5 = metastatic AND HR+/HER2− AND progressing_on_endocrine_therapy
 //              AND esr1_tested_this_progression == FALSE.
 export function trigger(patient) {
+  const progressingOnEndocrineTherapy = resolveProgressingOnEndocrineTherapy(patient)
+  const esr1TestedThisProgression = resolveEsr1TestedThisProgression(patient)
   const specs = [
     { kind: 'applicability', condition: 'setting == metastatic', field: 'setting', patient_value: patient.setting, met: cmpEq(patient.setting, 'metastatic') },
     subtypeCondition(patient, 'HR_POS_HER2_NEG'),
-    { kind: 'applicability', condition: 'progressing_on_endocrine_therapy == TRUE', field: 'progressing_on_endocrine_therapy', patient_value: patient.progressing_on_endocrine_therapy, met: cmpEq(patient.progressing_on_endocrine_therapy, true) },
-    { kind: 'state', condition: 'esr1_tested_this_progression == FALSE', field: 'esr1_tested_this_progression', patient_value: patient.esr1_tested_this_progression, met: cmpEq(patient.esr1_tested_this_progression, false) },
+    { kind: 'applicability', condition: 'progressing_on_endocrine_therapy == TRUE', field: 'progressing_on_endocrine_therapy', patient_value: progressingOnEndocrineTherapy, met: cmpEq(progressingOnEndocrineTherapy, true) },
+    { kind: 'state', condition: 'esr1_tested_this_progression == FALSE', field: 'esr1_tested_this_progression', patient_value: esr1TestedThisProgression, met: cmpEq(esr1TestedThisProgression, false) },
   ]
   return resolveTrigger(specs)
 }

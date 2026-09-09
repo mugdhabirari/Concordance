@@ -153,8 +153,9 @@ Apply this order exactly:
 
 `clinical_history_sources` preserves whether each collection is `STRUCTURED`,
 `LEGACY_DERIVED`, `ABSENT`, or `INVALID`. Do not remove or overwrite that provenance during
-normalization. Before implementing structured D5 logic, add the decision-level conflict
-gate and tests; the current validation policy does not authorize deeper D5 behavior.
+normalization. D5 `evaluateDecision` maps relevant `LEGACY_STRUCTURED_CONFLICT` /
+`LEGACY_STRUCTURED_AMBIGUITY` warnings and invalid D5 collections to `INDETERMINATE`.
+That gate is data-authority only; it does not authorize assay selection or Tier-1 D5.
 
 `files/layer0_patient_profile_schema.json` is reference material, not a runtime import.
 Keep this distinction explicit to avoid assuming that edits to the JSON schema

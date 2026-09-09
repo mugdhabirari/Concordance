@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { createPatient } from '../data/patientModel.js'
+import { createD1ExamplePatient } from '../data/d1ExamplePatient.js'
 import { evaluateSession } from './evaluate.js'
 import { STATUS, ELIGIBILITY, IMPLEMENTATION_STATUS } from './status.js'
 
@@ -7,30 +8,7 @@ import { STATUS, ELIGIBILITY, IMPLEMENTATION_STATUS } from './status.js'
 // grade 2, 2.2 cm, treatment-naive, no recurrence assay ordered. R-0 is open, so
 // the recurrence-assay decision is genuinely pending.
 function workedExampleD1() {
-  return createPatient({
-    patient_name: 'Example, A.',
-    mrn: '0001',
-    age: 58,
-    diagnosis_confirmed: true,
-    setting: 'early_operable',
-    invasive: true,
-    histologic_grade: '2',
-    tumor_size_cm: 2.2,
-    er_status: 'positive',
-    pr_status: 'positive',
-    her2_status: 'negative',
-    node_status: 'negative',
-    menopausal_status: 'post',
-    treatment_naive: true,
-    personal_history_prior_breast_ca: false,
-    prior_neoadjuvant_therapy: false,
-    prior_adjuvant_chemotherapy: false,
-    chemotherapy_already_indicated: false,
-    chemotherapy_feasibility: 'feasible',
-    patient_declines_chemotherapy: false,
-    ecog_performance_status: '1',
-    recurrence_assay_ordered: 'none',
-  })
+  return createD1ExamplePatient()
 }
 
 describe('T6 — session output contract (spec §6)', () => {

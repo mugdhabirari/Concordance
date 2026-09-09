@@ -3,7 +3,7 @@
 This file is the single source of truth for Concordance tasks and development history.
 Mugdha, Claude, and Codex share this board. Human edits by Mugdha are authoritative.
 
-_Last updated: 2026-08-05_
+_Last updated: 2026-09-09_
 
 ## Project Snapshot
 
@@ -11,8 +11,9 @@ _Last updated: 2026-08-05_
 - **Runtime:** React 19, Vite 8, deterministic JavaScript decision engine
 - **Clinical scope:** D1 is Tier 1 and fully implemented to the current specification;
   D2–D7 are Tier-2 trigger-only decisions
-- **Latest validation:** 209 tests across 11 files passed on 2026-08-05; the production
-  build passed on 2026-08-05
+- **Latest validation:** 222 tests across 12 files passed on 2026-09-09; the production
+  build passed on 2026-09-09. The 2026-08-05 result of 209 tests across 11 files remains
+  the prior recorded verification.
 - **Repository:** Personal `origin` is confirmed and `master` is synchronized through
   PR #1 merge commit `3a5f0e1`
 - **Working convention:** Every meaningful change requires a permanent `CON-###` task,
@@ -28,32 +29,7 @@ _No tasks are currently in progress._
 
 ## Ready
 
-#### CON-017 — Integrate D5 with structured progression and test history
-
-* **Status:** READY
-* **Priority:** High
-* **Owner:** Unassigned
-* **Created:** 2026-08-05
-* **Updated:** 2026-08-05
-* **Category:** Clinical
-* **Objective:** Migrate D5 from legacy booleans to authoritative structured progression
-  and molecular-test history, including decision-level conflict handling, without
-  inventing unsupported clinical behavior.
-* **Dependencies:** CON-010, CON-015, CON-016
-* **Expected files:** D5 decision and shared engine integration, structured-history
-  helpers/validation, D5 and session regression tests, architecture documentation, and
-  `BOARD.md`
-* **Files changed:** None
-* **Validation required:** Approved source IDs for any clinical-rule change; current versus
-  prior progression tests; order/result/coverage distinctions; legacy fallback;
-  conflict-to-`INDETERMINATE` handling; unchanged D1 and completeness regressions; full
-  test suite and production build
-* **Validation completed:** Not started
-* **Source IDs:** Required before changing or deepening D5 clinical behavior
-* **Git commit:** Not committed
-* **Notes:** Prepared branch: `feature/con-017-d5-structured-history`. Branch creation does
-  not start implementation. D5 remains Tier-2 trigger-only until this task is explicitly
-  started and its source requirements are satisfied.
+_No tasks are currently ready._
 
 ## Backlog
 
@@ -503,6 +479,44 @@ _No tasks are currently blocked._
   message. The post-merge build rerun was blocked by the execution-approval quota, not a
   build failure; the previously successful build covered the identical runtime files.
 
+#### CON-017 — Integrate D5 with structured progression and test history
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Kushagra
+* **Created:** 2026-08-05
+* **Updated:** 2026-09-09
+* **Category:** Clinical
+* **Objective:** Migrate D5 from legacy booleans to authoritative structured progression
+  and molecular-test history, including decision-level conflict handling, without
+  inventing unsupported clinical behavior.
+* **Dependencies:** CON-010, CON-015, CON-016
+* **Expected files:** D5 decision and shared engine integration, structured-history
+  helpers/validation, D5 and session regression tests, architecture documentation, and
+  `BOARD.md`
+* **Files changed:** `src/engine/d5History.js`, `src/engine/d5StructuredHistory.test.js`,
+  `src/engine/decisions/d5.js`, `src/engine/evaluateDecision.js`,
+  `src/engine/globalRules.js`, `src/data/clinicalHistory.test.js`, `CLAUDE.md`,
+  `README.md`, `BUILD_LOG.md`, `files/concordance_decision_logic_v2.md`, `BOARD.md`
+* **Validation required:** Approved source IDs for any clinical-rule change; current versus
+  prior progression tests; order/result/coverage distinctions; legacy fallback;
+  conflict-to-`INDETERMINATE` handling; unchanged D1 and completeness regressions; full
+  test suite and production build
+* **Validation completed:** Focused CON-017 suite passed 13 tests; full
+  `npm test -- --reporter=dot` passed 222 tests across 12 files; `npm run build` passed
+  with Vite 8.1.5 and 50 modules transformed; `git diff --check` passed. D5 remains
+  Tier-2 trigger-only. D1 worked-example PENDING omission and non-D5 session outputs
+  remained unchanged.
+* **Source IDs:** Not applicable for this data-authority migration — no assays, eligibility,
+  fit, timing, or new clinical-rule behavior were added; D5 remains Tier-2 trigger-only
+* **Git commit:** `134679a`
+* **Notes:** Implemented on `feature/con-017-d5-structured-history`. Structured
+  `progression_events` / `molecular_tests` are authoritative when present, including
+  explicit `[]`. Legacy booleans remain fallback-only when those collections are absent.
+  Relevant `LEGACY_STRUCTURED_CONFLICT` / `LEGACY_STRUCTURED_AMBIGUITY` warnings and
+  invalid D5 collections become D5 `INDETERMINATE` at `evaluateDecision`. ORDERED is not
+  tested; prior-progression ESR1 does not count for this progression.
+
 ## Decision Log
 
 - **2026-08-04 — Shared board governance:** `BOARD.md` is the single source of truth for
@@ -538,6 +552,10 @@ _No tasks are currently blocked._
 - **2026-08-05 — CON-016 branch scope:** PR #1 intentionally used the CON-014 branch for
   both CON-014 and CON-015 because the precedence contract extended the same architecture.
   Future D5 work starts from a separate CON-017 branch and remains source-gated.
+- **2026-09-09 — CON-017 D5 data-authority:** D5 trigger and G-8 signals resolve from
+  structured progression and molecular-test history when those collections are present.
+  D5 stays Tier-2 trigger-only. Relevant structured/legacy conflicts are `INDETERMINATE`.
+  D1–D4/D6/D7 are unchanged.
 
 ## Change Log
 
@@ -550,3 +568,4 @@ _No tasks are currently blocked._
 2026-08-05 11:03 — Codex — CON-014 — Added structured progression, specimen, and molecular-test histories with conservative legacy normalization, pure helpers, and validation without changing clinical behavior — 197 tests passed; production build, diff, scope, identity, remote, and sensitive-content checks passed — `6a41b51`
 2026-08-05 11:27 — Codex — CON-015 — Defined, documented, and tested structured-history authority, legacy fallback, no-fabrication, and conflict-warning behavior without implementing D5 — 209 tests passed; production build, diff, scope, and sensitive-content checks passed — `52eeab6`
 2026-08-05 20:34 — Codex — CON-016 — Reviewed and merged PR #1, documented the shared CON-014/CON-015 branch scope, deleted the fully merged feature branch, and prepared a separate D5 branch — 209 tests passed on merged master; identical runtime build previously passed; remote/local merge and branch checks passed — `3a5f0e1`
+2026-09-09 00:20 — Kushagra — CON-017 — Bound D5 trigger and G-8 to structured progression/test history with conflict-to-INDETERMINATE handling, without promoting D5 or changing D1 — 222 tests passed across 12 files; production build passed; `git diff --check` passed — `134679a`

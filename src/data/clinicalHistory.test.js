@@ -681,11 +681,13 @@ describe('CON-014 — unchanged decision behavior', () => {
       specimens: structuredPatient().specimens,
       molecular_tests: structuredPatient().molecular_tests,
     }), { today })
-    expect(withHistory.decisions).toEqual(legacyOnly.decisions)
+    const d1Of = (session) => session.decisions.find((decision) => decision.decision_id === 'D1')
+    const exceptD5 = (session) => session.decisions.filter((decision) => decision.decision_id !== 'D5')
+    expect(d1Of(withHistory)).toEqual(d1Of(legacyOnly))
+    expect(exceptD5(withHistory)).toEqual(exceptD5(legacyOnly))
     expect(withHistory.order_set).toEqual(legacyOnly.order_set)
     expect(withHistory.completeness_verdict).toEqual(legacyOnly.completeness_verdict)
-    expect(withHistory.decisions.find((decision) => decision.decision_id === 'D1').decision_status)
-      .toBe(STATUS.PENDING)
+    expect(d1Of(withHistory).decision_status).toBe(STATUS.PENDING)
   })
 
   it('preserves Priority-1 confirmed and potential completeness counts', () => {
