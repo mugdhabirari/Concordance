@@ -109,6 +109,12 @@ h1, h2, h3 { margin: 0; font-weight: 650; letter-spacing: -0.01em; }
   flex-wrap: wrap;
 }
 .intake-hint { color: var(--ink-2); font-size: 13px; max-width: 60ch; margin: 0; }
+.intake-action-buttons { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.btn-example {
+  font: inherit; font-weight: 550; font-size: 14px; padding: 9px 16px; cursor: pointer;
+  background: none; color: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.btn-example:hover { border-color: var(--ink-3); }
 .btn-evaluate {
   font: inherit; font-weight: 650; font-size: 15px; padding: 10px 28px; cursor: pointer;
   background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: var(--radius);

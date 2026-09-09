@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { createPatient } from './data/patientModel.js'
+import { createD1ExamplePatient } from './data/d1ExamplePatient.js'
 import { loadPatient, savePatient } from './data/sessionPersist.js'
 import { evaluateSession } from './engine/evaluate.js'
 import { KB_VERSION } from './data/kb.js'
@@ -20,6 +21,12 @@ function App() {
       savePatient(next)
       return next
     })
+  }
+
+  function handleLoadD1Example() {
+    const next = createD1ExamplePatient()
+    setPatient(next)
+    savePatient(next)
   }
 
   function handleEvaluate() {
@@ -51,7 +58,12 @@ function App() {
               is there a pending decision with an unordered test behind it?
             </p>
           </div>
-          <PatientIntake patient={patient} onChange={handleChange} onEvaluate={handleEvaluate} />
+          <PatientIntake
+            patient={patient}
+            onChange={handleChange}
+            onEvaluate={handleEvaluate}
+            onLoadD1Example={handleLoadD1Example}
+          />
         </main>
       ) : (
         <ResultsView session={session} onEdit={handleEdit} />
