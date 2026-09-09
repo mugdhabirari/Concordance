@@ -44,3 +44,12 @@ export function loadPatient(storage = defaultStorage()) {
     return null
   }
 }
+
+export function clearPatient(storage = defaultStorage()) {
+  if (!storage) return
+  try {
+    storage.removeItem(PATIENT_STORAGE_KEY)
+  } catch {
+    // Storage may be unavailable (quota / private mode). Intake still works in memory.
+  }
+}

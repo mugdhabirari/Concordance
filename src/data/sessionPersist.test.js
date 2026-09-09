@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createPatient, UNKNOWN } from './patientModel.js'
-import { loadPatient, savePatient } from './sessionPersist.js'
+import { PATIENT_STORAGE_KEY, loadPatient, savePatient, clearPatient } from './sessionPersist.js'
 
 function memoryStorage() {
   const data = {}
@@ -66,5 +66,16 @@ describe('sessionPersist', () => {
 
   it('returns null when storage is empty', () => {
     expect(loadPatient(memoryStorage())).toBeNull()
+  })
+
+  it('clearPatient removes PATIENT_STORAGE_KEY so loadPatient returns null', () => {
+    const storage = memoryStorage()
+    savePatient(createPatient({ patient_name: 'Mugdha case' }), storage)
+    expect(storage.getItem(PATIENT_STORAGE_KEY)).not.toBeNull()
+
+    clearPatient(storage)
+
+    expect(storage.getItem(PATIENT_STORAGE_KEY)).toBeNull()
+    expect(loadPatient(storage)).toBeNull()
   })
 })
