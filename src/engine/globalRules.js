@@ -12,6 +12,7 @@
 
 import { isUnknown } from '../data/patientModel.js'
 import { STATUS, SPECIMEN, TIMING_FLAG } from './status.js'
+import { resolveEsr1TestedThisProgression, resolveProgressingOnEndocrineTherapy } from './d5History.js'
 
 // ── G-1 — No inference on missing data ───────────────────────────────────────
 // Any rule needing an unknown field yields NEEDS_INFORMATION, naming the field.
@@ -135,8 +136,8 @@ export function timingFeasibility(turnaroundDays, patient, today = new Date()) {
 // current progression with the flag false means the decision is (re)open.
 export function esr1ReopensOnProgression(patient) {
   return (
-    patient.progressing_on_endocrine_therapy === true &&
-    patient.esr1_tested_this_progression === false
+    resolveProgressingOnEndocrineTherapy(patient) === true &&
+    resolveEsr1TestedThisProgression(patient) === false
   )
 }
 

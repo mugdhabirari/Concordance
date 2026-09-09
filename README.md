@@ -141,9 +141,9 @@ without mutating records or evaluating decisions.
 
 Legacy scalar fields remain available to the current D1–D7 modules. Normalization derives
 conservative, `legacy_derived` specimen or test records only where a legacy value explicitly
-supports them, and never invents dates, identifiers, progression events, or coverage. The
-new history model is an architecture foundation only: it does not deepen D5, promote D2–D7,
-or change clinical recommendations or completeness semantics.
+supports them, and never invents dates, identifiers, progression events, or coverage. D5
+trigger and G-8 signals now consume structured history when present; D5 remains Tier-2
+trigger-only. This does not promote D2–D7 or add assays, eligibility, fit, or timing.
 
 #### Structured authority and legacy fallback
 
@@ -157,13 +157,12 @@ The migration follows a fail-closed precedence contract:
    produce only an unlinked `legacy_derived` record when fallback is needed; it cannot
    fabricate an event, specimen, identifier, date, result, adequacy, or coverage.
 5. Comparable contradictions emit `LEGACY_STRUCTURED_CONFLICT`; unsafe one-to-many mappings
-   emit `LEGACY_STRUCTURED_AMBIGUITY`. A future decision that depends on either condition
-   must return `INDETERMINATE` until the records are reconciled rather than guessing.
+   emit `LEGACY_STRUCTURED_AMBIGUITY`. D5 returns `INDETERMINATE` for relevant conflicts,
+   ambiguities, and invalid D5 collections rather than guessing. Other decisions are
+   unchanged.
 
 `clinical_history_sources` records `STRUCTURED`, `LEGACY_DERIVED`, `ABSENT`, or `INVALID`
-for each collection so this precedence survives repeated normalization. Conflict validation
-is implemented now; decision-level enforcement is a prerequisite for, not an implementation
-of, future D5 work. Current D1–D7 outputs remain unchanged.
+for each collection so this precedence survives repeated normalization.
 
 ### Safety status model
 

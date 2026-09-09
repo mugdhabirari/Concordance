@@ -5,6 +5,30 @@ This log is the first thing the human reads. Written after every task.
 
 ---
 
+## CURRENT VERIFICATION (2026-09-09)
+
+- `npm test -- --reporter=dot` passes: **222 tests across 12 test files**.
+- `npm run build` passes with Vite 8.1.5 (50 modules transformed).
+- The 2026-08-05 count of **209 tests across 11 test files** remains the historical
+  pre-CON-017 result and is not rewritten.
+
+### D5 structured-history binding (CON-017)
+
+- D5 trigger and G-8 now resolve `progressing_on_endocrine_therapy` and
+  `esr1_tested_this_progression` from structured `progression_events` /
+  `molecular_tests` when those collections are present, including explicit `[]`.
+- Legacy booleans remain fallback-only when the corresponding collection is absent or
+  legacy-derived. Invalid D5 collections never fall back.
+- ESR1 is tested this progression only when a current-progression molecular test covers
+  ESR1 (`testCoversAnalyte` or `test_id` `esr1`) and `isTestResultAvailable`. ORDERED /
+  PROCESSING does not count; a prior-progression result does not count.
+- `evaluateDecision` maps D5-relevant `LEGACY_STRUCTURED_CONFLICT` /
+  `LEGACY_STRUCTURED_AMBIGUITY` warnings to `INDETERMINATE` with `invalid_field` set.
+  The gate is D5-only and does not change D1–D4/D6/D7.
+- D5 remains Tier-2 trigger-only. No assays, eligibility, fit, or timing were added.
+
+---
+
 ## CURRENT VERIFICATION (2026-08-05)
 
 - `npm test -- --reporter=dot` passes: **209 tests across 11 test files**.
