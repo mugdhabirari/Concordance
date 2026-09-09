@@ -509,7 +509,7 @@ _No tasks are currently blocked._
   remained unchanged.
 * **Source IDs:** Not applicable for this data-authority migration — no assays, eligibility,
   fit, timing, or new clinical-rule behavior were added; D5 remains Tier-2 trigger-only
-* **Git commit:** Not committed
+* **Git commit:** `134679a`
 * **Notes:** Implemented on `feature/con-017-d5-structured-history`. Structured
   `progression_events` / `molecular_tests` are authoritative when present, including
   explicit `[]`. Legacy booleans remain fallback-only when those collections are absent.
@@ -568,4 +568,4 @@ _No tasks are currently blocked._
 2026-08-05 11:03 — Codex — CON-014 — Added structured progression, specimen, and molecular-test histories with conservative legacy normalization, pure helpers, and validation without changing clinical behavior — 197 tests passed; production build, diff, scope, identity, remote, and sensitive-content checks passed — `6a41b51`
 2026-08-05 11:27 — Codex — CON-015 — Defined, documented, and tested structured-history authority, legacy fallback, no-fabrication, and conflict-warning behavior without implementing D5 — 209 tests passed; production build, diff, scope, and sensitive-content checks passed — `52eeab6`
 2026-08-05 20:34 — Codex — CON-016 — Reviewed and merged PR #1, documented the shared CON-014/CON-015 branch scope, deleted the fully merged feature branch, and prepared a separate D5 branch — 209 tests passed on merged master; identical runtime build previously passed; remote/local merge and branch checks passed — `3a5f0e1`
-2026-09-09 00:20 — Kushagra — CON-017 — Bound D5 trigger and G-8 to structured progression/test history with conflict-to-INDETERMINATE handling, without promoting D5 or changing D1 — 222 tests passed across 12 files; production build passed; `git diff --check` passed — not committed
+2026-09-09 00:20 — Kushagra — CON-017 — Bound D5 trigger and G-8 to structured progression/test history with conflict-to-INDETERMINATE handling, without promoting D5 or changing D1 — 222 tests passed across 12 files; production build passed; `git diff --check` passed — `134679a`
