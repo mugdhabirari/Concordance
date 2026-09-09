@@ -37,6 +37,36 @@
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
+.app-shell { min-height: 100%; display: flex; align-items: stretch; }
+.case-rail {
+  width: 240px; flex-shrink: 0; background: var(--surface-2);
+  border-right: 1px solid var(--line); padding: var(--s3);
+  display: flex; flex-direction: column; gap: var(--s3);
+}
+.case-rail-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.case-rail-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); }
+.btn-rail { padding: 4px 10px; font-size: 12px; }
+.case-rail-empty { font-size: 12px; color: var(--ink-3); margin: 0; }
+.case-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.case-list li { display: flex; align-items: stretch; gap: 2px; }
+.case-item {
+  flex: 1; text-align: left; font: inherit; font-size: 13px; padding: 8px 10px;
+  border: 1px solid transparent; background: none; cursor: pointer; border-radius: var(--radius); color: var(--ink);
+}
+.case-item:hover { background: var(--surface); }
+.case-item.is-active { background: var(--accent-bg); border-color: var(--line); }
+.case-item-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.case-item-del {
+  width: 28px; border: none; background: none; cursor: pointer; color: var(--ink-3); font-size: 16px;
+}
+.case-item-del:hover { color: var(--bad); }
+.app { flex: 1; min-width: 0; }
+.results-top-right { display: flex; align-items: center; gap: var(--s3); }
+@media print {
+  .case-rail, .global-banner, .results-top, .intake-actions { display: none !important; }
+  .app-shell { display: block; }
+  .app-main { max-width: none; padding: 0; }
+}
 body {
   margin: 0;
   background: var(--bg);
