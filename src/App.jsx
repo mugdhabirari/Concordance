@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { createPatient } from './data/patientModel.js'
+import { loadPatient, savePatient } from './data/sessionPersist.js'
 import { evaluateSession } from './engine/evaluate.js'
 import { KB_VERSION } from './data/kb.js'
 import PatientIntake from './components/PatientIntake.jsx'
@@ -9,15 +10,20 @@ import ResultsView from './components/ResultsView.jsx'
 // Intake (Layer 0) -> Evaluate -> Results. Nothing is recommended until the
 // user presses Evaluate; the results view is a distinct screen, not a live panel.
 function App() {
-  const [patient, setPatient] = useState(() => createPatient())
+  const [patient, setPatient] = useState(() => createPatient(loadPatient() || {}))
   const [view, setView] = useState('intake') // 'intake' | 'results'
   const [session, setSession] = useState(null)
 
   function handleChange(key, value) {
-    setPatient((prev) => ({ ...prev, [key]: value }))
+    setPatient((prev) => {
+      const next = { ...prev, [key]: value }
+      savePatient(next)
+      return next
+    })
   }
 
   function handleEvaluate() {
+    savePatient(patient)
     setSession(evaluateSession(patient, { today: new Date() }))
     setView('results')
     window.scrollTo(0, 0)
