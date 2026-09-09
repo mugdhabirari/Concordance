@@ -204,7 +204,7 @@ function DecisionCard({ decision }) {
   )
 }
 
-export default function ResultsView({ session, onEdit }) {
+export default function ResultsView({ session, onEdit, onPrint }) {
   if (!session) return null
   const { patient_summary: ps, completeness_verdict: cv, order_set, tissue_conflicts, timing_risks, decisions, kb_version, evaluated_at } = session
   const confirmedOmissions = decisions.filter((d) => d.decision_status === 'PENDING' && d.omission_flag)
@@ -216,7 +216,12 @@ export default function ResultsView({ session, onEdit }) {
     <main className="app-main results">
       <div className="results-top">
         <button type="button" className="btn-back" onClick={onEdit}>← Edit patient</button>
-        <span className="eval-stamp">Evaluated {evaluated_at.slice(0, 10)} · KB {kb_version.recurrence_assays}</span>
+        <div className="results-top-right">
+          {onPrint && (
+            <button type="button" className="btn-back" onClick={onPrint}>Print</button>
+          )}
+          <span className="eval-stamp">Evaluated {evaluated_at.slice(0, 10)} · KB {kb_version.recurrence_assays}</span>
+        </div>
       </div>
 
       {/* 1. Patient summary */}
