@@ -1,0 +1,120 @@
+{
+  "manifestVersion": "1.0.0",
+  "fixtureId": "d5-esr1-context",
+  "synthetic": true,
+  "fhirVersion": "4.0.1",
+  "mcodeVersion": "4.0.0",
+  "bundleFile": "d5-esr1-context.bundle.json",
+  "patientReference": "Patient/patient-d5-synthetic-001",
+  "retrievedAt": "2026-07-20T12:00:00Z",
+  "asOf": "2026-07-20",
+  "retrievals": [
+    {
+      "category": "patient-demographics",
+      "resourceTypes": [
+        "Patient"
+      ],
+      "queryScope": "Synthetic patient identity and demographics",
+      "status": "complete",
+      "matchedResourceReferences": [
+        "Patient/patient-d5-synthetic-001"
+      ],
+      "absenceMeaning": "not-applicable"
+    },
+    {
+      "category": "cancer-diagnoses",
+      "resourceTypes": [
+        "Condition"
+      ],
+      "queryScope": "Active primary breast cancer diagnoses through the asOf date",
+      "status": "complete",
+      "matchedResourceReferences": [
+        "Condition/condition-primary-breast-cancer"
+      ],
+      "absenceMeaning": "not-applicable"
+    },
+    {
+      "category": "disease-status-and-progression",
+      "resourceTypes": [
+        "Observation"
+      ],
+      "queryScope": "Metastatic history and cancer disease status observations through the asOf date",
+      "status": "complete",
+      "matchedResourceReferences": [
+        "Observation/observation-metastatic-history",
+        "Observation/observation-current-progression"
+      ],
+      "absenceMeaning": "not-applicable"
+    },
+    {
+      "category": "tumor-markers",
+      "resourceTypes": [
+        "Observation"
+      ],
+      "queryScope": "ER, PR, and HER2 tumor marker observations through the asOf date",
+      "status": "complete",
+      "matchedResourceReferences": [
+        "Observation/observation-er-positive",
+        "Observation/observation-pr-positive",
+        "Observation/observation-her2-negative"
+      ],
+      "absenceMeaning": "not-applicable"
+    },
+    {
+      "category": "cancer-medications",
+      "resourceTypes": [
+        "MedicationRequest",
+        "MedicationAdministration"
+      ],
+      "queryScope": "Cancer-related endocrine medication history through the asOf date",
+      "status": "complete",
+      "matchedResourceReferences": [
+        "MedicationRequest/medication-request-endocrine-therapy"
+      ],
+      "absenceMeaning": "not-applicable"
+    },
+    {
+      "category": "specimens",
+      "resourceTypes": [
+        "Specimen"
+      ],
+      "queryScope": "Available and historical patient specimens through the asOf date",
+      "status": "complete",
+      "matchedResourceReferences": [
+        "Specimen/specimen-historical-breast-tissue"
+      ],
+      "absenceMeaning": "not-applicable"
+    },
+    {
+      "category": "molecular-test-orders",
+      "resourceTypes": [
+        "ServiceRequest"
+      ],
+      "queryScope": "ESR1 molecular test orders associated with the current progression through the asOf date",
+      "status": "complete",
+      "matchedResourceReferences": [],
+      "absenceMeaning": "searched-completely-and-not-found"
+    },
+    {
+      "category": "molecular-test-results",
+      "resourceTypes": [
+        "DiagnosticReport",
+        "Observation"
+      ],
+      "queryScope": "ESR1 genomic reports, studied-region observations, and variant observations associated with the current progression through the asOf date",
+      "status": "complete",
+      "matchedResourceReferences": [],
+      "absenceMeaning": "searched-completely-and-not-found"
+    },
+    {
+      "category": "unstructured-clinical-notes",
+      "resourceTypes": [
+        "DocumentReference"
+      ],
+      "queryScope": "Clinical notes were intentionally outside this fixture's retrieval scope",
+      "status": "not-retrieved",
+      "matchedResourceReferences": [],
+      "absenceMeaning": "unknown-not-retrieved"
+    }
+  ]
+}

@@ -1,0 +1,406 @@
+{
+  "resourceType": "Bundle",
+  "id": "d5-esr1-context-bundle",
+  "meta": {
+    "tag": [
+      {
+        "system": "https://concordance.example/fhir/tags",
+        "code": "synthetic",
+        "display": "Synthetic test data"
+      }
+    ]
+  },
+  "type": "collection",
+  "timestamp": "2026-07-20T12:00:00Z",
+  "entry": [
+    {
+      "fullUrl": "https://example.org/fhir/Patient/patient-d5-synthetic-001",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "patient-d5-synthetic-001",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/us/mcode/StructureDefinition/mcode-cancer-patient"
+          ],
+          "tag": [
+            {
+              "system": "https://concordance.example/fhir/tags",
+              "code": "synthetic",
+              "display": "Synthetic test data"
+            }
+          ]
+        },
+        "name": [
+          {
+            "use": "usual",
+            "family": "Synthetic",
+            "given": [
+              "D5"
+            ]
+          }
+        ],
+        "gender": "female"
+      }
+    },
+    {
+      "fullUrl": "https://example.org/fhir/Condition/condition-primary-breast-cancer",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "condition-primary-breast-cancer",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/us/mcode/StructureDefinition/mcode-primary-cancer-condition"
+          ]
+        },
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed",
+              "display": "Confirmed"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item",
+                "display": "Problem List Item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "254837009",
+              "display": "Malignant neoplasm of breast"
+            }
+          ],
+          "text": "Breast cancer"
+        },
+        "subject": {
+          "reference": "Patient/patient-d5-synthetic-001"
+        },
+        "onsetDateTime": "2023-02-10"
+      }
+    },
+    {
+      "fullUrl": "https://example.org/fhir/Observation/observation-metastatic-history",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "observation-metastatic-history",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/us/mcode/StructureDefinition/mcode-history-of-metastatic-cancer"
+          ]
+        },
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "1287652008",
+              "display": "History of metastatic cancer"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/patient-d5-synthetic-001"
+        },
+        "focus": [
+          {
+            "reference": "Condition/condition-primary-breast-cancer"
+          }
+        ],
+        "effectiveDateTime": "2025-05-01",
+        "valueBoolean": true
+      }
+    },
+    {
+      "fullUrl": "https://example.org/fhir/Specimen/specimen-historical-breast-tissue",
+      "resource": {
+        "resourceType": "Specimen",
+        "id": "specimen-historical-breast-tissue",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/us/mcode/StructureDefinition/mcode-human-specimen"
+          ]
+        },
+        "status": "available",
+        "type": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "119376003",
+              "display": "Tissue specimen"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/patient-d5-synthetic-001"
+        },
+        "collection": {
+          "collectedDateTime": "2023-02-10",
+          "bodySite": {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "76752008",
+                "display": "Breast structure"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fullUrl": "https://example.org/fhir/Observation/observation-er-positive",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "observation-er-positive",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/us/mcode/StructureDefinition/mcode-tumor-marker-test"
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "85337-4",
+              "display": "Estrogen receptor Ag [Presence] in Breast cancer specimen by Immune stain"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/patient-d5-synthetic-001"
+        },
+        "focus": [
+          {
+            "reference": "Condition/condition-primary-breast-cancer"
+          }
+        ],
+        "effectiveDateTime": "2023-02-12",
+        "specimen": {
+          "reference": "Specimen/specimen-historical-breast-tissue"
+        },
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "LA6576-8",
+              "display": "Positive"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "https://example.org/fhir/Observation/observation-pr-positive",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "observation-pr-positive",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/us/mcode/StructureDefinition/mcode-tumor-marker-test"
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "85339-0",
+              "display": "Progesterone receptor Ag [Presence] in Breast cancer specimen by Immune stain"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/patient-d5-synthetic-001"
+        },
+        "focus": [
+          {
+            "reference": "Condition/condition-primary-breast-cancer"
+          }
+        ],
+        "effectiveDateTime": "2023-02-12",
+        "specimen": {
+          "reference": "Specimen/specimen-historical-breast-tissue"
+        },
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "LA6576-8",
+              "display": "Positive"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "https://example.org/fhir/Observation/observation-her2-negative",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "observation-her2-negative",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/us/mcode/StructureDefinition/mcode-tumor-marker-test"
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "48676-1",
+              "display": "HER2 [Interpretation] in Tissue"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/patient-d5-synthetic-001"
+        },
+        "focus": [
+          {
+            "reference": "Condition/condition-primary-breast-cancer"
+          }
+        ],
+        "effectiveDateTime": "2023-02-12",
+        "specimen": {
+          "reference": "Specimen/specimen-historical-breast-tissue"
+        },
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "LA6577-6",
+              "display": "Negative"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "https://example.org/fhir/MedicationRequest/medication-request-endocrine-therapy",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "medication-request-endocrine-therapy",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/us/mcode/StructureDefinition/mcode-cancer-related-medication-request"
+          ]
+        },
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "72965",
+              "display": "Letrozole"
+            }
+          ],
+          "text": "Synthetic endocrine therapy context"
+        },
+        "subject": {
+          "reference": "Patient/patient-d5-synthetic-001"
+        },
+        "authoredOn": "2025-06-01",
+        "reasonReference": [
+          {
+            "reference": "Condition/condition-primary-breast-cancer"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://example.org/fhir/Observation/observation-current-progression",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "observation-current-progression",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/us/mcode/StructureDefinition/mcode-cancer-disease-status"
+          ]
+        },
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "97509-4",
+              "display": "Cancer disease status"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/patient-d5-synthetic-001"
+        },
+        "focus": [
+          {
+            "reference": "Condition/condition-primary-breast-cancer"
+          }
+        ],
+        "effectiveDateTime": "2026-07-15",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "271299001",
+              "display": "Patient's condition worsened"
+            }
+          ],
+          "text": "Current progressive disease while receiving endocrine therapy"
+        }
+      }
+    }
+  ]
+}
