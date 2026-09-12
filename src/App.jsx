@@ -4,6 +4,9 @@ import { evaluateSession } from './engine/evaluate.js'
 import { KB_VERSION } from './data/kb.js'
 import PatientIntake from './components/PatientIntake.jsx'
 import ResultsView from './components/ResultsView.jsx'
+import d5Bundle from '../fixtures/fhir/d5/d5-esr1-context.bundle.json'
+import d5Manifest from '../fixtures/fhir/d5/d5-esr1-context.retrieval-manifest.json'
+import { adaptD5Bundle } from './data/fhir/d5Adapter.js'
 
 // Concordance — molecular test completeness checker.
 // Intake (Layer 0) -> Evaluate -> Results. Nothing is recommended until the
@@ -12,6 +15,7 @@ function App() {
   const [patient, setPatient] = useState(() => createPatient())
   const [view, setView] = useState('intake') // 'intake' | 'results'
   const [session, setSession] = useState(null)
+  const [source, setSource] = useState(null)
 
   function handleChange(key, value) {
     setPatient((prev) => ({ ...prev, [key]: value }))
@@ -20,6 +24,14 @@ function App() {
   function handleEvaluate() {
     setSession(evaluateSession(patient, { today: new Date() }))
     setView('results')
+    window.scrollTo(0, 0)
+  }
+
+  function handleLoadEhr() {
+    setPatient(createPatient(adaptD5Bundle(d5Bundle, d5Manifest)))
+    setSource({ label: 'Synthetic EHR record', kind: 'EHR source of truth' })
+    setSession(null)
+    setView('intake')
     window.scrollTo(0, 0)
   }
 
@@ -45,6 +57,19 @@ function App() {
               is there a pending decision with an unordered test behind it?
             </p>
           </div>
+          <section className="source-panel" aria-label="Patient information source">
+            <div>
+              <h2 className="source-title">Start with the patient record</h2>
+              <p className="source-copy">
+                Information from the EHR is used as the source of truth. Complete any missing
+                pathology details below, then run the molecular-readiness check.
+              </p>
+              {source && <p className="source-status"><strong>{source.label}</strong> loaded · {source.kind}</p>}
+            </div>
+            <button type="button" className="btn-source" onClick={handleLoadEhr}>
+              Load synthetic EHR patient
+            </button>
+          </section>
           <PatientIntake patient={patient} onChange={handleChange} onEvaluate={handleEvaluate} />
         </main>
       ) : (
