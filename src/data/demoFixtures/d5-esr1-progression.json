@@ -1,0 +1,297 @@
+{
+  "resourceType": "Bundle",
+  "id": "concordance-demo-d5-esr1",
+  "type": "collection",
+  "meta": {
+    "tag": [
+      {
+        "system": "https://concordance.local/fhir/demo",
+        "code": "synthetic",
+        "display": "Synthetic local demo data"
+      }
+    ]
+  },
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "demo-patient-001",
+        "identifier": [
+          {
+            "type": {
+              "coding": [
+                {
+                  "system": "https://concordance.local/fhir/demo",
+                  "code": "mrn"
+                }
+              ]
+            },
+            "value": "DEMO-001"
+          }
+        ],
+        "name": [
+          {
+            "text": "Synthetic Patient"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1970-05-17"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "demo-condition-breast-cancer",
+        "code": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "breast-cancer"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "confirmed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "demo-er-status",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "er-status"
+            }
+          ]
+        },
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "positive"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "demo-pr-status",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "pr-status"
+            }
+          ]
+        },
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "positive"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "demo-her2-status",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "her2-status"
+            }
+          ]
+        },
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "negative"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "demo-disease-setting",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "disease-setting"
+            }
+          ]
+        },
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "metastatic"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "demo-current-line",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "current-line-of-therapy"
+            }
+          ]
+        },
+        "valueInteger": 3
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "demo-endocrine-progression-flag",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "progressing-on-endocrine-therapy"
+            }
+          ]
+        },
+        "valueBoolean": true
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "demo-esr1-tested-flag",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "esr1-tested-this-progression"
+            }
+          ]
+        },
+        "valueBoolean": false
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "demo-prior-endocrine-agent",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "prior-endocrine-agent"
+            }
+          ]
+        },
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "AI"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "demo-progression-001",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "progression-event"
+            }
+          ]
+        },
+        "effectiveDateTime": "2026-09-01",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "radiographic"
+            }
+          ]
+        },
+        "extension": [
+          {
+            "url": "https://concordance.local/fhir/demo/therapy-line",
+            "valueInteger": 3
+          },
+          {
+            "url": "https://concordance.local/fhir/demo/endocrine-progression",
+            "valueBoolean": true
+          },
+          {
+            "url": "https://concordance.local/fhir/demo/status",
+            "valueCode": "CURRENT"
+          },
+          {
+            "url": "https://concordance.local/fhir/demo/site",
+            "valueCode": "liver"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Specimen",
+        "id": "demo-plasma-001",
+        "status": "available",
+        "type": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/demo",
+              "code": "plasma"
+            }
+          ]
+        },
+        "collection": {
+          "collectedDateTime": "2026-09-02"
+        },
+        "extension": [
+          {
+            "url": "https://concordance.local/fhir/demo/progression-event-id",
+            "valueString": "demo-progression-001"
+          },
+          {
+            "url": "https://concordance.local/fhir/demo/disease-setting",
+            "valueCode": "metastatic"
+          }
+        ]
+      }
+    }
+  ]
+}

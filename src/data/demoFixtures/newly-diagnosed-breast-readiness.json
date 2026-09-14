@@ -1,0 +1,277 @@
+{
+  "resourceType": "Bundle",
+  "id": "concordance-demo-diagnostic-readiness",
+  "type": "collection",
+  "meta": {
+    "tag": [
+      {
+        "system": "https://concordance.local/fhir/diagnostic-demo",
+        "code": "synthetic",
+        "display": "Fictional local demonstration data"
+      },
+      {
+        "system": "https://concordance.local/fhir/diagnostic-demo",
+        "code": "pathway-newly-diagnosed",
+        "display": "Newly diagnosed breast-cancer diagnostic readiness"
+      }
+    ]
+  },
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "patient-dx-demo-001",
+        "name": [
+          { "text": "Synthetic, Patient" }
+        ],
+        "identifier": [
+          {
+            "type": {
+              "coding": [
+                {
+                  "system": "https://concordance.local/fhir/diagnostic-demo",
+                  "code": "mrn"
+                }
+              ]
+            },
+            "value": "SYN-DX-001"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "condition-dx-demo-001",
+        "code": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/diagnostic-demo",
+              "code": "breast-cancer"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/diagnostic-demo",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "extension": [
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/primary_site",
+            "valueCode": "BREAST"
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/disease_type",
+            "valueCode": "INVASIVE_CARCINOMA"
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/histology",
+            "valueCode": "IDC"
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/invasive",
+            "valueBoolean": true
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/grade",
+            "valueCode": "2"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Specimen",
+        "id": "specimen-dx-demo-001",
+        "type": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/diagnostic-demo",
+              "code": "CORE_BIOPSY"
+            }
+          ]
+        },
+        "collection": {
+          "collectedDateTime": "2026-08-01"
+        },
+        "status": "available",
+        "extension": [
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/adequacy",
+            "valueCode": "ADEQUATE"
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/archival_block_available",
+            "valueBoolean": true
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/source_document",
+            "valueCode": "PATHOLOGY_REPORT"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "id": "report-dx-demo-001",
+        "status": "final",
+        "effectiveDateTime": "2026-08-03",
+        "code": {
+          "text": "Synthetic breast pathology report"
+        },
+        "specimen": [
+          { "reference": "Specimen/specimen-dx-demo-001" }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-er-profile-demo-001",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/diagnostic-demo",
+              "code": "er-profile"
+            }
+          ]
+        },
+        "valueCode": "POSITIVE",
+        "extension": [
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/percent",
+            "valueDecimal": 70
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/method",
+            "valueCode": "IHC"
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/control_status",
+            "valueCode": "PRESENT_ACCEPTABLE"
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/reported_at",
+            "valueDateTime": "2026-08-03"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-pr-profile-demo-001",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/diagnostic-demo",
+              "code": "pr-profile"
+            }
+          ]
+        },
+        "valueCode": "POSITIVE",
+        "extension": [
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/percent",
+            "valueDecimal": 40
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/method",
+            "valueCode": "IHC"
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/control_status",
+            "valueCode": "PRESENT_ACCEPTABLE"
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/reported_at",
+            "valueDateTime": "2026-08-03"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-her2-profile-demo-001",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/diagnostic-demo",
+              "code": "her2-profile"
+            }
+          ]
+        },
+        "valueCode": "NEGATIVE",
+        "extension": [
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/method",
+            "valueCode": "IHC_AND_ISH"
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/ihc_score",
+            "valueCode": "1+"
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/ish_result",
+            "valueCode": "NOT_AMPLIFIED"
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/reported_at",
+            "valueDateTime": "2026-08-03"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-stage-profile-demo-001",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "https://concordance.local/fhir/diagnostic-demo",
+              "code": "stage-profile"
+            }
+          ]
+        },
+        "valueCode": "DOCUMENTED",
+        "extension": [
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/stage_group",
+            "valueCode": "II"
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/t_category",
+            "valueString": "cT2"
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/n_category",
+            "valueString": "cN0"
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/m_category",
+            "valueString": "cM0"
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/basis",
+            "valueCode": "CLINICAL"
+          },
+          {
+            "url": "https://concordance.local/fhir/diagnostic-demo/extension/assessed_at",
+            "valueDateTime": "2026-08-04"
+          }
+        ]
+      }
+    }
+  ]
+}

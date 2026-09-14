@@ -1,4 +1,5 @@
 import { optionLabel, STATUS_LABEL, ELIGIBILITY_LABEL, FIT_LABEL } from './labels.js'
+import { classifyWorkupDecision, WORKUP_STATUS } from '../engine/classifyWorkup.js'
 
 // Results view (brief T8). A distinct screen, not a side panel. Layout:
 //   1. Patient summary header
@@ -150,6 +151,159 @@ function Tier2Body({ tier2 }) {
   )
 }
 
+const WORKUP_GROUPS = [
+  { key: 'consider', label: 'Consider ordering', tone: 'consider' },
+  { key: 'verify', label: 'Potential gap — verify', tone: 'verify' },
+  { key: 'complete', label: 'Already complete', tone: 'complete' },
+  { key: 'pending', label: 'Pending', tone: 'pending' },
+  { key: 'needs-information', label: 'Needs more information', tone: 'information' },
+  { key: 'not-applicable', label: 'Not currently applicable', tone: 'neutral' },
+  { key: 'reassessment', label: 'May need reassessment', tone: 'reassessment' },
+]
+
+const WORKUP_GROUP_BY_STATUS = {
+  [WORKUP_STATUS.CONSIDER_ORDERING]: 'consider',
+  [WORKUP_STATUS.POTENTIAL_GAP_VERIFY]: 'verify',
+  [WORKUP_STATUS.ALREADY_COMPLETE]: 'complete',
+  [WORKUP_STATUS.PENDING]: 'pending',
+  [WORKUP_STATUS.NEEDS_MORE_INFORMATION]: 'needs-information',
+  [WORKUP_STATUS.NOT_APPLICABLE]: 'not-applicable',
+  [WORKUP_STATUS.MAY_NEED_REASSESSMENT]: 'reassessment',
+}
+
+function traceLabel(trace) {
+  const field = trace.field || 'record'
+  return `${field}: ${val(trace.patient_value)}`
+}
+
+function rationaleFor(decision) {
+  return decision.tier2?.per_progression_reset?.reason
+    || decision.tier2?.note
+    || decision.utility?.reason
+    || decision.outside_scope_reason
+    || decision.decision_question
+}
+
+function WorkupExplanation({ decision, actionable }) {
+  const trace = decision.trigger_trace || []
+  const satisfied = trace.filter((item) => item.met === true)
+  const unsatisfied = trace.filter((item) => item.met === false)
+  const unresolved = trace.filter((item) => item.met !== true && item.met !== false)
+  const evidence = decision.kb_source_ids?.length
+    ? decision.kb_source_ids.join(', ')
+    : 'No linked evidence source in this prototype pathway'
+  const rule = decision.provenance?.rule_id || decision.provenance?.id || `${decision.decision_id} pathway`
+
+  return (
+    <details className="workup-why">
+      <summary>{actionable ? 'Why is this test being suggested?' : 'Why this result?'}</summary>
+      <div className="workup-why-grid">
+        <section>
+          <h4>Patient facts</h4>
+          {trace.length > 0 ? <ul>{trace.map((item, index) => <li key={`${item.field}-${index}`}>{traceLabel(item)}</li>)}</ul> : <p>No decision-specific facts were consumed after the global gate.</p>}
+        </section>
+        <section>
+          <h4>Satisfied prerequisites</h4>
+          {satisfied.length > 0 ? <ul>{satisfied.map((item, index) => <li key={`${item.condition}-${index}`}>{item.condition}</li>)}</ul> : <p>None recorded for the active pathway.</p>}
+        </section>
+        <section>
+          <h4>Unsatisfied prerequisites</h4>
+          {decision.missing_field && <p><span className="mono">{decision.missing_field}</span> is unknown.</p>}
+          {unsatisfied.length > 0 && <ul>{unsatisfied.map((item, index) => <li key={`${item.condition}-${index}`}>{item.condition}</li>)}</ul>}
+          {unresolved.length > 0 && <p>{unresolved.length} prerequisite{unresolved.length === 1 ? '' : 's'} unresolved.</p>}
+          {!decision.missing_field && unsatisfied.length === 0 && unresolved.length === 0 && <p>None in the implemented portion of this pathway.</p>}
+        </section>
+        <section>
+          <h4>Rule used</h4>
+          <p className="mono">{rule}</p>
+        </section>
+        <section>
+          <h4>Scientific rationale</h4>
+          <p>{rationaleFor(decision)}</p>
+        </section>
+        <section>
+          <h4>Evidence source</h4>
+          <p className="mono">{evidence}</p>
+        </section>
+      </div>
+    </details>
+  )
+}
+
+function WorkupDecision({ decision, group, patient }) {
+  const actionable = group.key === 'consider' || group.key === 'verify' || group.key === 'reassessment'
+  const triggerOnly = decision.tier === 'TIER_2'
+  const workupStatus = classifyWorkupDecision(decision, patient)
+  return (
+    <article
+      className={`workup-decision tone-${group.tone}`}
+      data-workup-decision={decision.decision_id}
+      data-workup-status={workupStatus}
+    >
+      <div className="workup-decision-main">
+        <span className="decision-id mono">{decision.decision_id}</span>
+        <div>
+          <h3>{decision.decision_title}</h3>
+          <p>{decision.decision_question}</p>
+        </div>
+        <div className="workup-decision-meta">
+          <span className={`workup-status tone-${group.tone}`}>{group.label}</span>
+          <span>{triggerOnly ? 'Tier 2 · Trigger only' : 'Tier 1 · Implemented pathway'}</span>
+        </div>
+      </div>
+      <WorkupExplanation decision={decision} actionable={actionable} />
+    </article>
+  )
+}
+
+function MolecularWorkup({ decisions, patient }) {
+  const grouped = Object.fromEntries(WORKUP_GROUPS.map((group) => [group.key, []]))
+  decisions.forEach((decision) => {
+    const workupStatus = classifyWorkupDecision(decision, patient)
+    grouped[WORKUP_GROUP_BY_STATUS[workupStatus]].push(decision)
+  })
+
+  return (
+    <section className="molecular-workup" aria-labelledby="molecular-workup-title">
+      <header className="molecular-workup-head">
+        <div>
+          <span className="diagnostic-kicker">Patient-specific result</span>
+          <h2 id="molecular-workup-title">Patient-specific molecular workup</h2>
+          <p>Each D1–D7 pathway appears once. Statuses reflect the current record and the pathway's implementation boundary—not an automatic order.</p>
+        </div>
+        <span className="physician-authority">Physician review and final ordering authority required</span>
+      </header>
+
+      <div className="workup-metrics" aria-label="Molecular workup status counts">
+        {WORKUP_GROUPS.map((group) => (
+          <div className={`workup-metric tone-${group.tone}`} key={group.key}>
+            <strong>{grouped[group.key].length}</strong>
+            <span>{group.label}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="workup-groups">
+        {WORKUP_GROUPS.filter((group) => grouped[group.key].length > 0).map((group) => (
+          <section className="workup-group" key={group.key}>
+            <header>
+              <h3>{group.label}</h3>
+              <span>{grouped[group.key].length}</span>
+            </header>
+            {grouped[group.key].map((decision) => (
+              <WorkupDecision key={decision.decision_id} decision={decision} group={group} patient={patient} />
+            ))}
+          </section>
+        ))}
+      </div>
+
+      {decisions.some((decision) => decision.tier === 'TIER_2') && (
+        <p className="workup-safety-note"><strong>Trigger-only boundary:</strong> D2–D7 can identify provisional pathway matches or missing facts, but their full clinical criteria are not implemented. No assay recommendation is made from a Tier‑2 trigger.</p>
+      )}
+    </section>
+  )
+}
+
 function DecisionCard({ decision }) {
   const decisionStatus = decision.decision_status || decision.status
   const statusClass = `status-${decisionStatus.toLowerCase()}`
@@ -204,7 +358,7 @@ function DecisionCard({ decision }) {
   )
 }
 
-export default function ResultsView({ session, onEdit }) {
+export default function ResultsView({ session, patient, onEdit }) {
   if (!session) return null
   const { patient_summary: ps, completeness_verdict: cv, order_set, tissue_conflicts, timing_risks, decisions, kb_version, evaluated_at } = session
   const confirmedOmissions = decisions.filter((d) => d.decision_status === 'PENDING' && d.omission_flag)
@@ -213,7 +367,7 @@ export default function ResultsView({ session, onEdit }) {
   const outsideScope = decisions.filter((d) => d.decision_status === 'OUTSIDE_SCOPE')
 
   return (
-    <main className="app-main results">
+    <section className="results molecular-results" aria-label="Molecular workup results">
       <div className="results-top">
         <button type="button" className="btn-back" onClick={onEdit}>← Edit patient</button>
         <span className="eval-stamp">Evaluated {evaluated_at.slice(0, 10)} · KB {kb_version.recurrence_assays}</span>
@@ -232,6 +386,8 @@ export default function ResultsView({ session, onEdit }) {
           <span>ER {val(ps.receptors.er)} / PR {val(ps.receptors.pr)} / HER2 {val(ps.receptors.her2)}</span>
         </div>
       </section>
+
+      <MolecularWorkup decisions={decisions} patient={patient} />
 
       {/* 2. Confirmed, potential, missing-information, and outside-scope findings remain
           separate. Provisional Tier-2 triggers never inflate confirmed omissions. */}
@@ -307,8 +463,9 @@ export default function ResultsView({ session, onEdit }) {
       )}
 
       {/* 4. Per-decision cards */}
-      <section className="decisions">
-        <h2 className="section-title">Decisions</h2>
+      <section className="decisions technical-decisions">
+        <h2 className="section-title">Detailed decision trace</h2>
+        <p className="section-sub">Technical evaluator output, implementation status, test-level gates, and source references.</p>
         {decisions.map((d) => <DecisionCard key={d.decision_id} decision={d} />)}
       </section>
 
@@ -316,6 +473,6 @@ export default function ResultsView({ session, onEdit }) {
         Concordance matches the spec as written. Clinical validity requires human review.
         Educational concept — not for patient care.
       </footer>
-    </main>
+    </section>
   )
 }

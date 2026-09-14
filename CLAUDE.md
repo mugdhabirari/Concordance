@@ -4,10 +4,11 @@ This file provides repository guidance for coding assistants working on Concorda
 
 ## What this is
 
-Concordance is a breast-cancer molecular-test completeness checker for oncologists. It
-asks whether a treatment decision is currently pending and whether a relevant molecular
-test is absent from the record. It is an educational concept, not a clinical tool and not
-for use in patient care.
+Concordance is an evidence-grounded, patient-specific molecular-testing decision-support
+prototype for breast cancer. It uses documented disease context, treatment/progression history,
+existing results, and specimen context to determine which D1–D7 testing decisions apply, what is
+already covered, and what needs more information before the next treatment decision. Record
+readiness is the supporting validation layer, not the end product. It is not for patient care.
 
 The current application replaces the older Assay Navigator implementation. Do not expect
 the removed Assay Navigator components or its live recommendation-list architecture to be
@@ -28,6 +29,10 @@ present under `src/`. Historical and unrelated reference artifacts remain under 
 - Preserve `NEEDS_INFORMATION`, `INDETERMINATE`, `NOT_IMPLEMENTED`, and `OUTSIDE_SCOPE` outcomes when the
   provided sources do not support a stronger result.
 - Recommend tests, never treatments. Keep guideline positions and company claims distinct.
+- The physician retains final review and ordering authority. Never imply that Concordance places
+  orders or that a holistic molecular workup means ordering every possible test.
+- Keep the three product layers explicit: record readiness → D1–D7 decision engine →
+  patient-specific molecular workup.
 
 ## Running and verification
 
@@ -49,14 +54,16 @@ changes.
 ## Current application flow
 
 1. `src/main.jsx` mounts `App`.
-2. `src/App.jsx` owns the patient profile, current view, and evaluated session in React
-   state.
-3. `src/components/PatientIntake.jsx` renders a single progressive-disclosure form from
-   `src/data/patientModel.js` and `src/data/intakeVisibility.js`.
-4. Nothing is evaluated live. The user presses **Evaluate**.
-5. `src/engine/evaluate.js` evaluates D1-D7 and assembles the session output.
-6. `src/components/ResultsView.jsx` renders the patient summary, completeness verdict,
-   consolidated order set, conflicts, timing risks, and per-decision cards.
+2. `src/App.jsx` opens on Molecular workup and owns the molecular patient, supporting diagnostic
+   case, current layer, and evaluated results in browser memory.
+3. `src/components/PatientIntake.jsx` groups progressive-disclosure inputs into patient/disease,
+   treatment/progression, and testing/specimen context.
+4. Nothing is evaluated live. The user presses **Evaluate molecular workup**.
+5. `src/engine/evaluate.js` evaluates D1–D7 and assembles the deterministic session output.
+6. `src/components/ResultsView.jsx` classifies all seven decisions exactly once into patient-facing
+   workup groups, exposes the **Why** trace, and retains the detailed technical evaluator output.
+7. `src/diagnostics/` and the diagnostic components provide the separate Layer-1 Record readiness
+   workflow; `DOCUMENTATION_COMPLETE` never means the molecular workup is complete.
 
 Patient state is browser-memory-only. There is no backend, persistence layer, API call,
 EHR integration, authentication system, or LLM in the decision path.
@@ -69,8 +76,10 @@ src/
   main.jsx                    browser entry point
   components/
     Field.jsx                 generic field controls
-    PatientIntake.jsx         progressive intake form
-    ResultsView.jsx           results presentation
+    PatientIntake.jsx         guided molecular patient-context intake
+    ResultsView.jsx           grouped molecular workup + technical trace
+    DiagnosticIntake.jsx      supporting record-readiness intake
+    DiagnosticResultsView.jsx supporting record-readiness results
     labels.js                 display labels for engine/data tokens
   data/
     patientModel.js           58-field patient model and derived subtype
@@ -88,6 +97,7 @@ src/
     crossDecision.js          batching, conflicts, timing, and verdict
     evaluate.js               session-level entry point
     decisions/                D1-D7 modules and registry
+  diagnostics/                Layer-1 record-readiness model and evaluator
   styles/index.css            global clinical UI styling
 
 files/

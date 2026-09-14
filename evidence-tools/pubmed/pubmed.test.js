@@ -7,7 +7,7 @@ const sampleEfetch = `<?xml version="1.0"?>
 <PubmedArticleSet>
   <PubmedArticle>
     <MedlineCitation>
-      <PMID>12345</PMID>
+      <PMID Version="1">12345</PMID>
       <Article>
         <ArticleTitle>Sample Title</ArticleTitle>
         <Abstract>
@@ -31,6 +31,7 @@ const sampleEfetch = `<?xml version="1.0"?>
     </MedlineCitation>
     <PubmedData>
       <ArticleIdList>
+        <ArticleId IdType="pubmed">12345</ArticleId>
         <ArticleId IdType="doi">10.1000/testdoi</ArticleId>
       </ArticleIdList>
     </PubmedData>

@@ -6,6 +6,12 @@ function getApiKey() {
   return process.env.NCBI_API_KEY || null;
 }
 
+function textContent(value) {
+  if (value == null) return null;
+  if (typeof value === 'object') return value['#text'] ?? null;
+  return String(value);
+}
+
 export async function searchPubmed(query, limit = 10) {
   if (!query || !query.trim()) return [];
   const apiKey = getApiKey();
@@ -32,9 +38,9 @@ export async function searchPubmed(query, limit = 10) {
 
   const results = list.map((a) => {
     try {
-      const pmid = a?.MedlineCitation?.PMID || null;
+      const pmid = textContent(a?.MedlineCitation?.PMID);
       const article = a?.MedlineCitation?.Article || {};
-      const title = article?.ArticleTitle || null;
+      const title = textContent(article?.ArticleTitle);
       const journal = article?.Journal?.Title || article?.Journal?.ISOAbbreviation || null;
 
       // authors
@@ -76,9 +82,10 @@ export async function searchPubmed(query, limit = 10) {
       const ail = Array.isArray(articleIdList) ? articleIdList : [articleIdList];
       ail.forEach((id) => {
         if (!id) return;
-        const idStr = (typeof id === 'object' && id['#text']) ? id['#text'] : (typeof id === 'string' ? id : null);
+        const idStr = (typeof id === 'object' && id['#text'] != null) ? id['#text'] : (typeof id === 'string' ? id : null);
         const idType = (id && id?.['IdType']) || id?.IdType || id?.idtype || null;
-        if ((idType && idType.toLowerCase() === 'doi') || (idStr && idStr.startsWith('10.'))) doi = idStr;
+        const normalizedId = idStr == null ? null : String(idStr);
+        if ((typeof idType === 'string' && idType.toLowerCase() === 'doi') || (normalizedId && normalizedId.startsWith('10.'))) doi = normalizedId;
       });
 
       return {

@@ -3,16 +3,17 @@
 This file is the single source of truth for Concordance tasks and development history.
 Mugdha, Claude, and Codex share this board. Human edits by Mugdha are authoritative.
 
-_Last updated: 2026-08-05_
+_Last updated: 2026-09-14_
 
 ## Project Snapshot
 
-- **Product:** Concordance — molecular-test completeness at the point of order
-- **Runtime:** React 19, Vite 8, deterministic JavaScript decision engine
-- **Clinical scope:** D1 is Tier 1 and fully implemented to the current specification;
-  D2–D7 are Tier-2 trigger-only decisions
-- **Latest validation:** 209 tests across 11 files passed on 2026-08-05; the production
-  build passed on 2026-08-05
+- **Product:** Concordance — patient-specific molecular-testing decision support, with record
+  readiness as the supporting validation layer
+- **Runtime:** React 19, Vite 8, deterministic JavaScript decision engines
+- **Clinical scope:** D1–D7 are the core molecular-testing pathways; D1 is Tier 1, D2–D7 remain
+  Tier-2 trigger-only, and diagnostic readiness v0.1 evaluates five supporting record checks
+- **Latest validation:** 248 tests across 19 files passed on 2026-09-14; the production
+  build, HTTP smoke test, desktop/mobile browser flow, and diff check passed on 2026-09-14
 - **Repository:** Personal `origin` is confirmed and `master` is synchronized through
   PR #1 merge commit `3a5f0e1`
 - **Working convention:** Every meaningful change requires a permanent `CON-###` task,
@@ -123,11 +124,11 @@ _No tasks are currently in progress._
 
 #### CON-015 — Add read-only PubMed evidence connector
 
-* **Status:** READY
+* **Status:** IN PROGRESS
 * **Priority:** Low
-* **Owner:** Unassigned
+* **Owner:** Hermes Agent
 * **Created:** 2026-08-18
-* **Updated:** 2026-08-18
+* **Updated:** 2026-09-12
 * **Category:** Infrastructure
 * **Objective:** Add a read-only PubMed evidence connector under `evidence-tools/pubmed/` that
   queries NCBI E-utilities and returns structured candidate evidence records for human review.
@@ -135,17 +136,120 @@ _No tasks are currently in progress._
   added to approved evidence, claims, or clinical rules. D1–D7 behavior must not change.
 * **Expected files:** `evidence-tools/pubmed/index.js`, `evidence-tools/pubmed/pubmedClient.js`,
   test file, and README entry. Add an npm script `evidence:pubmed` and update documentation.
+* **Files changed:** `evidence-tools/pubmed/index.js`, `evidence-tools/pubmed/pubmedClient.js`,
+  `evidence-tools/pubmed/pubmed.test.js`, `evidence-tools/pubmed/README.md`, `package.json`,
+  and `package-lock.json`
 * **Validation required:** Unit tests for parsing, no changes to clinical behavior, no secrets
   committed. Manual review before approving any evidence for claims.
-* **Git commit:** Not committed
-* **Notes:** Tool reads `NCBI_API_KEY` from `.env.local` if present. The API key must never be
-  printed or committed.
+* **Validation completed:** Parser regression was reproduced with numeric PubMed article IDs
+  and attribute-bearing PMIDs, then fixed; the full suite passed 210 tests across 12 files;
+  the production build passed with 48 modules transformed; `git diff --check` passed; a live
+  ESR1 query returned one structured `researchCandidate` record. No evidence registries or
+  clinical rules were modified.
+* **Git commit:** Base connector `73cb725`; parser hardening not committed
+* **Notes:** The base implementation is on local `feature/pubmed-connector`, which is not
+  present on `origin`; the working tree also contains an uncommitted `package-lock.json`
+  change that predates the parser fix. The API key is read from `.env.local` if present and
+  must never be printed or committed.
 
 ## Blocked
 
 _No tasks are currently blocked._
 
 ## Completed Tasks
+
+#### CON-020 — Reorient product around patient-specific molecular workup
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Hermes Agent
+* **Created:** 2026-09-14
+* **Updated:** 2026-09-14
+* **Category:** Product / Frontend architecture
+* **Objective:** Restore molecular-testing decision support as Concordance's primary product,
+  retain record readiness as Layer 1, and present all D1–D7 outcomes as a patient-specific
+  physician-reviewed workup without deepening unsourced Tier-2 clinical rules.
+* **Dependencies:** CON-018, CON-019
+* **Expected files:** application shell, molecular intake/results components, frontend tests,
+  responsive styles, README, repository guidance, build log, and board
+* **Files changed:** `src/App.jsx`, `src/components/PatientIntake.jsx`,
+  `src/components/ResultsView.jsx`, `src/components/MolecularWorkup.smoke.test.jsx`,
+  `src/components/PatientIntake.demo.test.jsx`,
+  `src/components/DiagnosticReadiness.smoke.test.jsx`, `src/styles/index.css`, `README.md`,
+  `src/engine/classifyWorkup.js`, `src/engine/classifyWorkup.test.js`, `CLAUDE.md`,
+  `BUILD_LOG.md`, and `BOARD.md`
+* **Validation required:** Molecular-first default; explicit three-layer path; every D1–D7
+  decision classified exactly once; explanation fields; preserved trigger-only boundaries;
+  local D5 load/evaluate flow; record-readiness navigation; desktop/mobile overflow review;
+  full suite, production build, HTTP smoke, and diff check
+* **Validation completed:** 17 focused frontend tests pass; full validation passes **248 tests
+  across 19 files**; production build passes with **58 modules transformed**; HTTP returns 200;
+  `git diff --check` passes. Local Edge/CDP verified molecular-first intake, D5 evaluation,
+  seven classified decisions, the expanded six-part Why trace, readiness navigation, and no
+  horizontal overflow at a 375 px content viewport. Desktop and 390×844 captures were reviewed.
+* **Source IDs:** No clinical-rule sources added or changed; existing evidence and
+  `NOT_CLINICALLY_REVIEWED` statuses remain authoritative
+* **Git commit:** Not committed
+* **Notes:** D5 remains `POTENTIALLY_PENDING` and displays **Potential gap — verify**. An active
+  structured molecular order is shown as **Pending**, and an available result as **Already complete**,
+  only when the record explicitly links it to the D1–D7 decision. D2–D7 remain trigger-only; this
+  product/frontend reorientation does not clinically mature them.
+
+#### CON-019 — Diagnostic readiness vertical slice
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Hermes Agent
+* **Created:** 2026-09-13
+* **Updated:** 2026-09-13
+* **Category:** Product / Clinical architecture
+* **Objective:** Re-center Concordance on a deterministic, auditable breast-cancer diagnostic-readiness workflow for newly diagnosed cases, without presenting it as a diagnosis, stage calculator, or treatment recommender.
+* **Dependencies:** None
+* **Expected files:** diagnostic case model, readiness evaluator, local FHIR adapter and fixture, intake/results components, tests, styles, README, BUILD_LOG, and `BOARD.md`
+* **Files changed:** `src/diagnostics/diagnosticCase.js`, `src/diagnostics/diagnosticEvidence.js`, `src/diagnostics/evaluateDiagnosticReadiness.js`, `src/diagnostics/evaluateReadiness.test.js`, `src/adapters/fhirToDiagnosticCase.js`, `src/adapters/fhirToDiagnosticCase.test.js`, `src/data/demoFixtures/newly-diagnosed-breast-readiness.json`, `src/components/DiagnosticIntake.jsx`, `src/components/DiagnosticResultsView.jsx`, `src/components/DiagnosticReadiness.smoke.test.jsx`, `src/App.jsx`, `src/styles/index.css`, `files/diagnostic_readiness_spec.md`, and documentation
+* **Validation required:** Complete/incomplete/conflicting/unknown/boundary cases; HER2 2+ resolution; ER low-positive review flag; no stage inference; local FHIR fixture-to-engine path; preserved D1–D7 path; full suite, production build, HTTP smoke check, and whitespace review
+* **Validation completed:** 19 focused diagnostic tests pass; the local fixture evaluates to `DOCUMENTATION_COMPLETE` with five satisfied checks; browser smoke loaded and evaluated the synthetic case; full validation passes **238 tests across 17 files**; production build passes with **57 modules transformed**; HTTP smoke returns 200; `git diff --check` passes.
+* **Source IDs:** `DX-SRC-NCI-DIAGNOSIS`, `DX-SRC-NCI-BIOMARKERS`, `DX-SRC-CAP-PROTOCOLS`, `DX-SRC-ASCO-CAP-ERPR`, `DX-SRC-ASCO-CAP-HER2`; all remain `UNVERIFIED` and rules remain `NOT_CLINICALLY_REVIEWED`
+* **Git commit:** Not committed
+* **Notes:** At this task's completion, diagnostic readiness was the default workspace. CON-020
+  superseded that product hierarchy: readiness is now the supporting validation layer and D1–D7
+  molecular workup is primary. This task still establishes software architecture and a review
+  queue, not clinical validation.
+
+#### CON-018 — Local synthetic FHIR D5/ESR1 demo path
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Hermes Agent
+* **Created:** 2026-09-12
+* **Updated:** 2026-09-12
+* **Category:** Infrastructure
+* **Objective:** Add a local, synthetic FHIR Bundle → Layer 0 patient adapter and an intake
+  loader for the first D5/ESR1 vertical demo slice without adding network, EHR, SMART, or
+  clinical-rule behavior.
+* **Dependencies:** CON-014, CON-015
+* **Expected files:** `src/adapters/fhirToPatient.js`, adapter tests, a local D5/ESR1
+  fixture, `src/App.jsx`, `src/components/PatientIntake.jsx`, styles, `README.md`,
+  `BUILD_LOG.md`, and `BOARD.md`
+* **Files changed:** `src/adapters/fhirToPatient.js`,
+  `src/adapters/fhirToPatient.test.js`, `src/data/demoFixtures/d5-esr1-progression.json`,
+  `src/components/PatientIntake.demo.test.jsx`, `src/App.jsx`,
+  `src/components/PatientIntake.jsx`, `src/styles/index.css`, `README.md`,
+  `BUILD_LOG.md`, and `BOARD.md`
+* **Validation required:** Adapter contract tests; explicit unknown/malformed-resource
+  behavior; fixture-to-engine D5 trigger test; intake render test; full test suite;
+  production build; whitespace and scope review
+* **Validation completed:** Focused adapter suite passed 5 tests; intake entry-point suite
+  passed 1 test; full `npm test -- --reporter=dot` passed 216 tests across 14 files;
+  `npm run build` passed with Vite 8.1.5 and 50 modules transformed; `git diff --check`
+  passed; no clinical or evidence-registry behavior changed
+* **Source IDs:** Not applicable — the adapter and fixture contain no clinical rule changes;
+  existing D5 source-gated semantics remain authoritative
+* **Git commit:** Not committed
+* **Notes:** The adapter recognizes only the local synthetic namespace
+  `https://concordance.local/fhir/demo`. The fixture intentionally drives D5 to
+  `POTENTIALLY_PENDING`; it does not produce an assay recommendation. Work remains local
+  on `feature/pubmed-connector`.
 
 #### CON-001 — Adopt shared BOARD.md task-tracking structure
 
@@ -558,6 +662,10 @@ _No tasks are currently blocked._
 - **2026-08-05 — CON-016 branch scope:** PR #1 intentionally used the CON-014 branch for
   both CON-014 and CON-015 because the precedence contract extended the same architecture.
   Future D5 work starts from a separate CON-017 branch and remains source-gated.
+- **2026-09-12 — CON-018 demo boundary:** The first product vertical slice uses a local
+  synthetic FHIR Bundle and a pure adapter into the existing Layer 0 model. D5 remains
+  trigger-only, no network/EHR/SMART connection is added, and unsupported values remain
+  unknown rather than inferred.
 
 ## Change Log
 
@@ -570,3 +678,6 @@ _No tasks are currently blocked._
 2026-08-05 11:03 — Codex — CON-014 — Added structured progression, specimen, and molecular-test histories with conservative legacy normalization, pure helpers, and validation without changing clinical behavior — 197 tests passed; production build, diff, scope, identity, remote, and sensitive-content checks passed — `6a41b51`
 2026-08-05 11:27 — Codex — CON-015 — Defined, documented, and tested structured-history authority, legacy fallback, no-fabrication, and conflict-warning behavior without implementing D5 — 209 tests passed; production build, diff, scope, and sensitive-content checks passed — `52eeab6`
 2026-08-05 20:34 — Codex — CON-016 — Reviewed and merged PR #1, documented the shared CON-014/CON-015 branch scope, deleted the fully merged feature branch, and prepared a separate D5 branch — 209 tests passed on merged master; identical runtime build previously passed; remote/local merge and branch checks passed — `3a5f0e1`
+2026-09-12 16:31 — Hermes Agent — CON-015 — Hardened PubMed XML parsing for numeric article IDs and attribute-bearing PMIDs, with regression coverage — 210 tests passed across 12 files; production build and live ESR1 query passed; no clinical or evidence-registry changes — parser fix not committed
+2026-09-12 20:39 — Hermes Agent — CON-018 — Added a pure local synthetic FHIR adapter, D5/ESR1 fixture, and intake demo loader without changing the deterministic engine — 216 tests passed across 14 files; production build and diff check passed; no network, EHR, SMART, or clinical-rule changes — not committed
+2026-09-14 10:07 — Hermes Agent — CON-020 — Made patient-specific molecular workup the default product, retained record readiness as Layer 1, grouped every D1–D7 result with six-part explanations, and added non-inferred structured pending/completion mapping — 248 tests across 19 files, production build, HTTP, Edge/CDP desktop/mobile, and diff checks passed — not committed

@@ -5,6 +5,74 @@ This log is the first thing the human reads. Written after every task.
 
 ---
 
+## INCREMENTAL VERIFICATION (2026-09-14)
+
+### CON-020 Patient-specific molecular-workup product reorientation
+
+- Restored the core product hierarchy: **Record readiness → D1–D7 decision engine → Patient-specific molecular workup**. The application now opens on Molecular workup; Record readiness remains an explicit validation layer rather than the end product.
+- Reworked molecular intake around patient/disease context, treatment/progression, and prior testing/specimens while preserving the existing progressive-disclosure rules, explicit unknowns, local-only FHIR adapter, and manual Evaluate boundary.
+- Added a persistent molecular case-context strip showing disease setting, derived subtype, progression state, and prior testing state from supplied facts.
+- Added the patient-facing molecular workup. Every D1–D7 result appears exactly once under Consider ordering, Potential gap — verify, Already complete, Pending, Needs more information, Not currently applicable, or May need reassessment.
+- Added expandable explanations with patient facts, satisfied prerequisites, unsatisfied prerequisites, rule used, scientific rationale, and evidence source. The full technical evaluator trace remains available below the workup.
+- Preserved clinical restraint: D1 can surface a supported Consider ordering result; D2–D7 remain Tier-2 trigger-only. The D5 synthetic case remains **Potential gap — verify**, states that no assay recommendation is made, and preserves physician final ordering authority.
+- Fixed nested landmark semantics in molecular results and a mobile overflow defect in technical decision badges/tables.
+- Added the pure Layer-3 `classifyWorkupDecision()` mapper. It reports an active molecular order as **Pending** or an available result as **Already complete** only when the structured record explicitly links that test to a D1–D7 decision; test name alone never establishes coverage.
+- Focused frontend validation passes **17 tests across 3 files**. Full validation passes **248 tests across 19 files**; the production build passes with **58 modules transformed**; the local server returns HTTP 200; `git diff --check` passes.
+- Local Edge/CDP verification confirmed the molecular-first default, D5 fixture load, no evaluation before the explicit action, seven decision classifications, expanded six-part D5 explanation, Record readiness navigation, and zero horizontal overflow at a 375 px content viewport. Desktop and 390×844 workup captures were reviewed.
+- No clinical rule, evidence record, runtime network dependency, commit, push, or repository operation was added. Work remains local and uncommitted on `feature/pubmed-connector`.
+
+## INCREMENTAL VERIFICATION (2026-09-13)
+
+### CON-019 Diagnostic readiness vertical slice
+
+- Re-centered the default product workspace on a newly diagnosed breast-cancer diagnostic-readiness pathway rather than treating the older D1–D7 molecular-completeness engine as the whole product.
+- Added a nested `DiagnosticCase` model with explicit `UNKNOWN`, `PENDING`, `NOT_PERFORMED`, and `INDETERMINATE` states. It keeps diagnosis, pathology, specimen provenance, ER/PR/HER2 detail, and documented staging separate.
+- Added `evaluateDiagnosticReadiness()`, a pure five-check evaluator: confirmed breast primary, pathology characterization, ER/PR/HER2 profile, specimen traceability/adequacy, and stage documentation. It returns documentation status, missing fields, conflicts, review flags, next actions, field facts, and `rule_id → claim_ids → source_ids` trace.
+- Added safe boundary behavior: HER2 IHC 2+ without explicit resolving ISH remains incomplete; ER low-positive remains a review flag; unsupported HER2 low-positive input conflicts; stage is never calculated from T/N/M.
+- Added a pure local `diagnosticCaseFromFhirBundle()` adapter and the synthetic fixture `src/data/demoFixtures/newly-diagnosed-breast-readiness.json`. The fixture evaluates to `DOCUMENTATION_COMPLETE` with **5 / 5** checks satisfied.
+- Added separate diagnostic intake/results UI with a visible action queue, missing/conflict queues, five check cards, source links, audit trace, and explicit `NOT CLINICALLY REVIEWED` status. The D1–D7 molecular workspace remains reachable as a separate tab.
+- Removed the Google Fonts import so the demo has no font-network dependency; the FHIR and diagnostic paths remain local-only.
+- Added 19 focused tests across the diagnostic model/evaluator, adapter, UI, and app workspace. Full validation passes: **238 tests across 17 files**, production build passes with **57 modules transformed**, and `git diff --check` passes.
+- Browser smoke verification loaded the local synthetic FHIR case and rendered the diagnostic report with `DOCUMENTATION COMPLETE`, `5 / 5`, and the rule trace. The local server returned HTTP 200.
+- Redesigned the frontend as a guided configure workflow: accessible product shell, five-section progress rail, persistent evaluation action, 44–48 px controls, simplified result hierarchy, and expandable input/provenance detail. Verified the load → progress → evaluate → expand-details flow in Chrome, preserved the legacy workspace, and reviewed 1440 px desktop plus 500 px responsive Edge renders with no clipping.
+- Reviewed public Tempus Next, Trapelo Health, Flatiron Assist, and Elsevier ClinicalPath product evidence. Added a persistent current-case context strip and a five-item point-of-review worklist with explicit attention counts, compact statuses, rule anchors, and 44 px mobile detail targets. The patterns and public-source limits are recorded in `files/frontend_competitor_patterns.md`; no competitor-only clinical or integration capability was added.
+- Diagnostic sources are recorded as `UNVERIFIED`, and diagnostic rules are `NOT_CLINICALLY_REVIEWED`; this is a software/product milestone, not clinical validation. Work remains uncommitted and local on `feature/pubmed-connector`.
+
+### CON-015 PubMed parser hardening
+
+- Reproduced the live connector failure: NCBI's XML parser represents the PubMed article
+  identifier as a number, which caused every fetched article to be discarded by the DOI
+  detection path. Attribute-bearing PMIDs were also serialized as `[object Object]`.
+- Added scalar/XML-text normalization and numeric-safe DOI detection. No evidence registry,
+  clinical rule, decision output, or approved claim was changed.
+- Added regression coverage for a numeric PubMed article ID and an attribute-bearing PMID.
+- `npm test -- --reporter=dot` passes: **210 tests across 12 test files**.
+- `npm run build` passes with Vite 8.1.5 (48 modules transformed).
+- A live `ESR1 endocrine resistance breast cancer` query returned one structured result with
+  `researchCandidate: true`.
+- The parser fix is uncommitted on local `feature/pubmed-connector`; an unrelated,
+  pre-existing `package-lock.json` modification remains in the working tree.
+
+### CON-018 Local synthetic FHIR D5/ESR1 demo path
+
+- Added a pure `patientFromFhirBundle()` adapter for the deliberately small local FHIR demo
+  profile. It maps only explicit synthetic codes into the active Layer 0 patient model and
+  preserves unknown or unsupported values rather than inferring them.
+- Added `src/data/demoFixtures/d5-esr1-progression.json`, containing a synthetic metastatic
+  progression, HR+/HER2− receptor profile, explicit endocrine progression, and an explicit
+  `esr1_tested_this_progression: false` value. It has no network, EHR, or clinical-rule
+  dependency.
+- Added a **Load synthetic D5 / ESR1 demo** intake action. It loads the fixture into the
+  existing form; the existing Evaluate action still controls all evaluation and D5 remains
+  Tier-2 trigger-only.
+- Added adapter, fixture-to-engine, and intake-entry-point regression tests. The full suite
+  passes **216 tests across 14 files**; the production build passes with **50 modules**;
+  `git diff --check` passes.
+- No clinical rules, evidence registries, or recommendation semantics were changed. The
+  work is uncommitted and remains local on `feature/pubmed-connector`.
+
+---
+
 ## CURRENT VERIFICATION (2026-08-05)
 
 - `npm test -- --reporter=dot` passes: **209 tests across 11 test files**.
