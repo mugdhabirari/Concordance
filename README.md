@@ -1,184 +1,111 @@
 # Concordance
 
-**Molecular test completeness at the point of order.** A deterministic clinical
-decision-support concept for breast-cancer molecular test ordering, aimed at oncologists.
+**Molecular test completeness at the point of order.** A clinical decision-support
+concept for breast-cancer molecular test ordering.
 
-Concordance answers one question:
+> **The question it answers:** for this patient, at this moment — is there a
+> pending treatment decision with an unordered test behind it?
 
-> **For this patient, at this moment — is there a pending treatment decision with an
-> unordered test behind it?**
+> ⚠️ **Educational concept — not a clinical tool, not for use in patient care.**
+> Guideline- and label-level summary, point-in-time snapshot. Verify against
+> current NCCN / ASCO / ESMO / NICE guidance. Defer to a qualified clinician.
 
-It is a **completeness and timing check**, not a teaching tool and not a treatment
-recommender. It is superhuman at recall and consistency (never forgetting a decision,
-checking every case as carefully as the first, noticing a stale result), and deliberately
-subordinate on judgment (it never infers chemotherapy tolerance, performance status, or
-patient preference — it asks).
+---
 
-> ⚠️ **Educational concept — not a clinical tool and not for use in patient care.**
-> Guideline- and label-level summary, point-in-time snapshot. Verify against current
-> NCCN / ASCO / CAP / NICE guidance. Defer to a qualified clinician.
+## The problem
+
+When a breast cancer patient walks into clinic, the oncologist isn't facing one
+test decision — they're facing up to seven: recurrence assays, germline testing,
+HER2 reassessment, resistance mechanisms, immunotherapy markers, tumor-agnostic
+options. Each has its own eligibility rules, its own guidelines, its own timing.
+And the guidelines don't always agree: ASCO and NICE reach different conclusions
+from similar evidence, especially in node-positive disease. The test makers'
+claims and the neutral evidence don't always match either.
+
+A missed test isn't a paperwork problem. It's a treatment option nobody gets to
+consider.
+
+## How it thinks
+
+Concordance is a completeness check, not a recommender. It doesn't tell the
+oncologist what to do — it makes sure nothing gets forgotten, and it shows its
+work. Five ideas shape every design decision:
+
+1. **Usefulness before eligibility.** The first question is always "would this
+   test change management?" — before checking whether the patient qualifies.
+   Concordance never recommends a test that can't change the plan.
+2. **Never guesses.** Every field can be `Unknown`, and unknown is a first-class
+   value. If a rule needs a field that isn't known, it says so and names the
+   field. No defaults, no inference from age or comorbidity, no silent
+   assumptions.
+3. **Shows disagreement instead of resolving it.** ASCO and NICE positions are
+   displayed side by side; company claims are visually distinct from guideline
+   positions. When the evidence is genuinely contested, the honest answer is to
+   surface the disagreement.
+4. **Every statement traces to a source.** Source → claim → rule → test: each
+   displayed statement resolves through a claim ID to a registered source with
+   an exact locator in the repository. Nothing in the app is unsourced.
+5. **Additive only.** It surfaces pending decisions and unordered tests. It
+   never argues against a test already ordered and never issues a treatment
+   directive.
+
+The engine is **deterministic, with no LLM in the decision path**: the same
+patient and the same evaluation date always produce the same result. It performs
+no I/O, no network request, no model call — pure rules, fully testable.
 
 ---
 
 ## What it does
 
-Given a patient/tumor profile (Layer 0 intake), Concordance evaluates seven molecular
-test-ordering **decisions** and reports whether each decision is *pending* and whether the
-underlying test is *unordered* (an omission). D1 additionally reports assay eligibility,
-separate ASCO and NICE positions, and modeled timing. D2–D7 are trigger-only and do not
-provide complete eligibility, assay-selection, guideline-fit, or turnaround evaluation.
-Concurrently pending decisions are consolidated into a **single order set** grouped by
-specimen, so nothing gets ordered serially across visits.
+Given a patient and tumor profile, Concordance evaluates seven molecular
+test-ordering decisions and reports whether each is pending and whether the
+test behind it is unordered. Concurrently pending decisions are consolidated
+into a **single order set grouped by specimen**, so nothing gets ordered
+serially across visits.
 
-The seven decisions:
+| ID | Decision | Status |
+|----|----------|--------|
+| **D1** | Adjuvant chemotherapy in early HR+/HER2− (recurrence assay) | **Fully built** — eligibility, ASCO/NICE fit, timing |
+| D2 | Hereditary predisposition (germline) | Trigger only |
+| D3 | HER2-low / ultralow reassessment | Trigger only |
+| D4 | Targetable alteration in metastatic HR+/HER2− (PIK3CA/AKT) | Trigger only |
+| D5 | Endocrine resistance mechanism (ESR1) | Trigger only |
+| D6 | Immunotherapy in metastatic TNBC (PD-L1) | Trigger only |
+| D7 | Tumor-agnostic options (MSI/TMB/NTRK) | Trigger only |
 
-| ID | Decision | Tier |
-|----|----------|------|
-| **D1** | Adjuvant chemotherapy in early HR+/HER2− (recurrence assay) | **Tier 1 — fully built** |
-| D2 | Hereditary predisposition (germline) | Tier 2 — trigger only |
-| D3 | HER2-low / ultralow reassessment | Tier 2 — trigger only |
-| D4 | Targetable alteration in metastatic HR+/HER2− (PIK3CA/AKT) | Tier 2 — trigger only |
-| D5 | Endocrine resistance mechanism (ESR1) | Tier 2 — trigger only |
-| D6 | Immunotherapy in metastatic TNBC (PD-L1) | Tier 2 — trigger only |
-| D7 | Tumor-agnostic options (MSI/TMB/NTRK) | Tier 2 — trigger only |
+**The tiering is deliberate.** The knowledge base supports D1 in depth; D2–D7
+implement a trigger ("this decision may be pending and no test is on record")
+plus explicitly supported helper information. A matched Tier-2 trigger is
+`POTENTIALLY_PENDING`, not a confirmed omission — and no Tier-2 decision emits
+an assay recommendation from unsourced content. Promoting a decision to Tier 1
+is a knowledge-base sourcing task, not only an engineering task.
 
-**Tier scoping is intentional.** The knowledge base currently supports D1 in depth.
-D2–D7 implement `trigger()` (which is enough to flag "this decision may be pending and no
-test is on record") plus explicitly supported helper information. A matched Tier-2 trigger
-is `POTENTIALLY_PENDING`, not a confirmed omission. They are not fully
-implemented decisions: eligibility, assay selection, guideline fit, per-test output, and
-turnaround modeling are explicitly unavailable. No Tier-2 decision emits an assay
-recommendation from unsourced content. Promoting a decision to Tier 1 is a knowledge-base
-sourcing task, not only an engineering task.
+The patient model (58 fields) tracks clinical events, specimens, and molecular
+tests as three separate structured histories — because an order is not a result,
+a resulted test doesn't prove every analyte was covered, and an adequate
+specimen doesn't prove the test produced a usable result. The app also ships a
+case library with example patients, session persistence, and print.
 
 ---
 
-## Architecture
+## Evidence you can check
 
-**Deterministic rule engine. No LLM in the decision path.** Given the same patient and the
-same evaluation date, the clinical rules return the same result. `evaluateSession()` uses
-the current date unless `today` is injected, so `evaluated_at` and date-dependent timing
-results can vary across runs. D1 test statements carry the applicable numbered rules and
-claim-level provenance that resolves through claim IDs to knowledge-base source IDs
-(`S1`–`S6`) and exact repository locators. Tier-2 output is explicitly labeled
-trigger-only. Nothing is generated by a model at runtime.
+The evidence registry (`files/evidence/`) holds **13 sources, all verified
+November 2026**: the NCCN, ASCO, ESMO, and NICE guidelines, the FDA clearance
+for MammaPrint, and the landmark trials (TAILORx, RxPONDER, MINDACT). Each
+source carries its URL or DOI, verification date, and next review date.
 
-The rule engine performs no I/O, network request, or model call. Its date dependency is
-injectable, making it fully testable with zero UI and reproducible under a fixed `today`.
+New evidence is handled the same way the rest of the app thinks — out in the
+open, not silently. When the OPTIMA trial (ASCO 2026, N=4,429) produced the
+first prospective phase III evidence that Prosigna can guide chemotherapy
+decisions, it challenged two existing positions in the knowledge base. Rather
+than quietly rewriting them, the trial was recorded as a new source and both
+claims were flagged for review with a due date. The reasoning is recorded in
+[`files/evidence/review_log.md`](./files/evidence/review_log.md), along with
+the open items found during verification.
 
-Fixed evaluation order (never varies): **G-2 → trigger → R-0 utility → eligibility → fit →
-timing.** R-0 (does this decision genuinely change management?) runs *before* eligibility —
-the single most important ordering rule, so Concordance never recommends a test that cannot
-change management.
-
-```
-src/
-  engine/                 pure rule engine (no React)
-    status.js             STATUS / ELIGIBILITY / URGENCY / SPECIMEN enums
-    globalRules.js        G-1..G-9 (missing-data, diagnosis, tissue, batching,
-                          guideline-disagreement, provenance, timing, re-test, additive)
-    triLogic.js           3-valued (Kleene) comparators + trigger resolver
-    decisions/            one module per decision (D1 full; D2–D7 trigger-only)
-    evaluateDecision.js   runs the fixed pipeline for one decision
-    crossDecision.js      order-set consolidation, tissue conflict, timing, verdict
-    evaluate.js           evaluateSession() — the session-level entry point
-  data/
-    patientModel.js       58-field patient model, derived subtype, `unknown` first-class
-    clinicalHistory.js    event/specimen/test records, normalization, and pure lookups
-    clinicalHistoryValidation.js pure structural and referential validation
-    kb.js                 compatibility-preserving KB and evidence loader facade
-    evidence.js           independent evidence records and rule-provenance lookup
-    evidenceValidation.js pure registry validation (no I/O or outcome changes)
-    intakeVisibility.js   progressive-disclosure logic for the intake form
-  components/             intake + results UI (no clinical logic)
-  styles/index.css        clinical, dense styling; semantic colour only
-
-files/                    source of truth (read-only reference)
-    concordance_decision_logic_v2.md   authoritative spec (data model, 7 decisions, rules)
-    recurrence_assays_kb.json          D1 assay facts, eligibility, ASCO/NICE rules (S1–S6)
-    breast_cancer_kb.json              biomarker records
-    evidence/                          structured provenance foundation
-      sources.json                     publication/document records (S1–S6 migrated)
-      claims.json                      atomic, independently reviewable statements
-      rules.json                       executable rule-to-claim metadata
-      tests.json                       assays kept distinct from claims and sources
-      kb_snapshot.json                 version/cutoff/review-status metadata
-    BUILD_BRIEF.md                     the build instructions this repo was built against
-```
-
-### Design invariants
-
-- **No inference on missing data (G-1).** Every field can be `unknown`, a first-class
-  value. A rule needing an unknown field returns `NEEDS_INFORMATION` and names the field —
-  never a default, never a guess. `INDETERMINATE` is reserved for malformed or
-  contradictory input.
-- **Additive, never restrictive (G-9).** Surfaces pending decisions and unordered tests;
-  never instructs against a test already ordered, never issues a treatment directive.
-- **Test-recommendation, never treatment-recommendation.** Drug names appear only inside a
-  rationale ("why order this"), never as a directive.
-- **Guideline disagreement is displayed, never resolved (G-5).** ASCO and NICE positions
-  are separate fields; company claims are visually distinct from guideline positions (G-6).
-- **`subtype` is derived, never asked** — computed from receptor fields (§2.8).
-- **Clinical judgment is explicit.** `chemotherapy_feasibility` is asserted by the treating
-  clinician as `feasible`, `not_feasible`, `uncertain`, or `unknown`; it is never inferred
-  from age, grade, size, ECOG alone, comorbidity alone, or combined characteristics.
-
-### Clinical-history foundation
-
-The patient model supports three independent structured histories:
-
-- A **clinical event** records when a progression occurred and which event is current.
-- A **specimen** records collected material, its source, availability, and explicitly
-  recorded adequacy. Multiple specimens can coexist.
-- A **molecular test** records an order and its lifecycle, links to an event and specimen,
-  and separately records result availability, result adequacy, and panel/analyte coverage.
-
-These concepts are deliberately not interchangeable. An order is not a result; a resulted
-test does not prove that every analyte was covered; an adequate specimen does not prove that
-the test produced a usable result; and none of those states alone resolves a clinical
-decision. `src/data/clinicalHistoryValidation.js` reports structured errors and warnings
-without mutating records or evaluating decisions.
-
-Legacy scalar fields remain available to the current D1–D7 modules. Normalization derives
-conservative, `legacy_derived` specimen or test records only where a legacy value explicitly
-supports them, and never invents dates, identifiers, progression events, or coverage. D5
-trigger and G-8 signals now consume structured history when present; D5 remains Tier-2
-trigger-only. This does not promote D2–D7 or add assays, eligibility, fit, or timing.
-
-#### Structured authority and legacy fallback
-
-The migration follows a fail-closed precedence contract:
-
-1. A supplied structured collection is authoritative after validation. Presence matters:
-   an explicit `[]` means an authoritative empty history.
-2. Legacy fields are fallback-only when the corresponding structured collection is absent.
-3. Invalid structured input produces validation errors and never activates legacy fallback.
-4. Legacy booleans cannot override contradictory structured records. A legacy `true` can
-   produce only an unlinked `legacy_derived` record when fallback is needed; it cannot
-   fabricate an event, specimen, identifier, date, result, adequacy, or coverage.
-5. Comparable contradictions emit `LEGACY_STRUCTURED_CONFLICT`; unsafe one-to-many mappings
-   emit `LEGACY_STRUCTURED_AMBIGUITY`. D5 returns `INDETERMINATE` for relevant conflicts,
-   ambiguities, and invalid D5 collections rather than guessing. Other decisions are
-   unchanged.
-
-`clinical_history_sources` records `STRUCTURED`, `LEGACY_DERIVED`, `ABSENT`, or `INVALID`
-for each collection so this precedence survives repeated normalization.
-
-### Safety status model
-
-Decision status and implementation status are separate:
-
-- `PENDING` means a fully implemented rule confirms an open, unaddressed testing decision.
-- `POTENTIALLY_PENDING` means a provisional Tier-2 trigger matched and requires verification.
-- `NEEDS_INFORMATION` means required information is missing or unknown.
-- `INDETERMINATE` is reserved for malformed, contradictory, or uninterpretable input.
-- `OUTSIDE_SCOPE` means the specification explicitly excludes that pathway; it is not a
-  synonym for `NOT_APPLICABLE`.
-- D1 is `IMPLEMENTED`; D2–D7 are `PARTIALLY_IMPLEMENTED`. Their unavailable detailed
-  sections report `NOT_IMPLEMENTED` without changing the patient-specific decision status.
-
-Completeness output separates confirmed and potential findings. Tier-2 potential omissions
-do not increase `confirmed_omissions` and never enter the confirmed proposed order set.
+Source verification is not clinical validation: the snapshot review status
+remains `PROTOTYPE_NOT_CLINICALLY_VALIDATED`.
 
 ---
 
@@ -191,11 +118,11 @@ npm install       # first time only
 npm run dev       # Vite dev server with HMR → http://localhost:5173/
 ```
 
-The app opens on the Layer 0 intake form. Every field starts as **Unknown** (no
-pre-selected clinical defaults). Set *Diagnosis confirmed* and a *Disease setting* to reveal
-the relevant decision fields via progressive disclosure, then press **Evaluate** to see the
-completeness verdict, the consolidated order set, and per-decision cards with gate
-checklists. Nothing is evaluated until Evaluate is pressed.
+The app opens on the intake form. Every field starts as **Unknown** (no
+pre-selected clinical defaults). Set *Diagnosis confirmed* and a *Disease
+setting* to reveal the relevant decision fields, then press **Evaluate** to see
+the completeness verdict, the consolidated order set, and per-decision cards
+with gate checklists. Nothing is evaluated until Evaluate is pressed.
 
 ```bash
 npm run build     # production build
@@ -208,61 +135,70 @@ npm run coverage  # tests with coverage report
 
 ## Tests
 
-`npm test -- --reporter=dot` → **209 passing** across 11 files, verified 2026-08-05. The engine carries deep
-coverage (**~97% lines, 100% functions**); the React tree has a full-render smoke test.
-Every rule in the spec has a test, including each `unknown`-field path.
+15 test files (Vitest). Every rule in the spec has a test, including each
+`unknown`-field path, and the React tree has a full-render smoke test. Run
+`npm test` for the current count.
 
 ---
 
-## Scope, stubs, and what a human must verify
-
-This build **matches the spec as written. It does not establish clinical validity — that
-requires human review.**
-
-Items the spec (§8) flagged as unresolved are **disabled, not fabricated**:
-
-- The unsourced R-0 grade-3 / >5 cm automatic hard stop was removed; grade and size remain
-  only in existing sourced assay-eligibility rules.
-- The undefined `chemo_not_feasible` concept was replaced by the explicit clinician-provided
-  `chemotherapy_feasibility` field. Significant comorbidity does not imply infeasibility.
-- D2 simplified NCCN risk criteria — disabled; D2 fires on the sourced core
-  (`diagnosis_confirmed AND germline_testing_done == none`).
-- D3 IHC-score → low/ultralow category mapping — flags "not reassessed", never assigns a category.
-- D6 PD-L1 assay/agent mapping — warns assays are not interchangeable; never says which applies.
-- G-8 NGS panel-staleness verdict — no sourced reference date; advisory only.
-
-The explicitly unsupported locally advanced/neoadjuvant D1 pathway renders as
-**`OUTSIDE_SCOPE`**. Metastatic-only decisions that do not apply to a locally advanced
-patient remain **`NOT_APPLICABLE`**; the two meanings are not conflated.
-
-See [`BUILD_LOG.md`](./BUILD_LOG.md) for the full task-by-task log, every judgment call, and
-the complete list of what to verify.
-
----
-
-## Provenance
-
-Concordance keeps four concepts separate:
+## Project layout
 
 ```text
-Source (publication/document)
-  → Claim (one reviewable statement)
-    → Rule (executable behavior)
-      → Test (assay/modality involved in a decision)
+src/
+  engine/                 pure rule engine (no React, no I/O)
+    decisions/            one module per decision (D1 full; D2–D7 trigger-only)
+    globalRules.js        G-1..G-9 (missing-data, diagnosis, tissue, batching,
+                          guideline-disagreement, provenance, timing, re-test, additive)
+    evaluateDecision.js   runs the fixed pipeline for one decision:
+                          G-2 → trigger → R-0 utility → eligibility → fit → timing
+    crossDecision.js      order-set consolidation, tissue conflict, timing, verdict
+    evaluate.js           evaluateSession() — the session-level entry point
+  data/
+    patientModel.js       58-field patient model, derived subtype, `unknown` first-class
+    clinicalHistory.js    event/specimen/test records, normalization, pure lookups
+    kb.js                 knowledge-base and evidence loader facade
+    evidence.js           evidence records and rule-provenance lookup
+  components/             intake + results UI (no clinical logic)
+  styles/index.css        clinical, dense styling; semantic colour only
+
+files/                    source of truth (read-only reference)
+  concordance_decision_logic_v2.md   authoritative spec (data model, 7 decisions, rules)
+  recurrence_assays_kb.json          D1 assay facts, eligibility, ASCO/NICE rules
+  breast_cancer_kb.json              biomarker records
+  evidence/                          structured provenance foundation
+    sources.json                     publication/document records (S1–S13, verified)
+    claims.json                      atomic, independently reviewable statements
+    rules.json                       executable rule-to-claim metadata
+    tests.json                       assays kept distinct from claims and sources
+    kb_snapshot.json                 version/cutoff/review-status metadata
+    review_log.md                    verification passes, decisions, open items
+  BUILD_BRIEF.md                     the build instructions this repo was built against
 ```
 
-Structured D1 output can now trace a displayed statement as `rule_id → claim_ids →
-source_ids`; each claim also stores an exact locator into the existing repository evidence.
-The legacy KB files and `kb_source_ids` remain compatible. The validator reports missing
-references, duplicate IDs, invalid statuses, supersession cycles, missing reviewers, and
-Tier-2 implementation violations without changing patient outcomes.
+---
 
-This is an architectural foundation, not new evidence or clinical validation. All six
-migrated sources are currently `UNVERIFIED`; claims are only `AUTHOR_REVIEWED`; rules are
-`NOT_CLINICALLY_REVIEWED`; and the snapshot is
-`PROTOTYPE_NOT_CLINICALLY_VALIDATED`. D2–D7 remain partially implemented. Future evidence
-must be added as versioned source and atomic claim records, receive documented review, and
-then be linked to rule metadata before it can support executable behavior.
+## What's deliberately not done
 
-Built with [Claude Code](https://claude.com/claude-code). Vite + React 19, no UI framework,
-Vitest for tests. Knowledge bases are dated, point-in-time snapshots, not living data.
+This build matches the spec as written. It does not establish clinical
+validity — that requires human review. Items the spec (§8) flagged as
+unresolved are **disabled, not fabricated**:
+
+- The unsourced grade-3 / >5 cm automatic hard stop was removed; grade and size
+  remain only in existing sourced assay-eligibility rules.
+- Chemotherapy feasibility is an explicit clinician-provided field — never
+  inferred from age, comorbidity, or performance status.
+- D2's simplified NCCN risk criteria are disabled; D2 fires on the sourced core
+  only. D3 never assigns an IHC category; D6 warns PD-L1 assays are not
+  interchangeable without saying which applies.
+- The explicitly unsupported locally advanced / neoadjuvant D1 pathway renders
+  as `OUTSIDE_SCOPE` — distinct from `NOT_APPLICABLE`, and the two are never
+  conflated.
+
+See [`BUILD_LOG.md`](./BUILD_LOG.md) for the full task-by-task log, every
+judgment call, and the complete list of what to verify.
+
+---
+
+Built with [Claude Code](https://claude.com/claude-code). Vite + React 19, no UI
+framework, Vitest for tests. Knowledge bases are dated, point-in-time
+snapshots, not living data.
