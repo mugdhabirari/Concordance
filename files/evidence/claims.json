@@ -38,17 +38,21 @@
     "review_status": "AUTHOR_REVIEWED",
     "reviewed_by": null,
     "effective_date": null,
-    "review_due_date": null,
+    "review_due_date": "2026-12-31",
     "superseded_by": null
   },
   {
     "claim_id": "CLM-D1-PRE-N1-NOT-RECOMMENDED",
     "statement": "The repository's ASCO matrix marks recurrence assays not recommended for premenopausal patients with one to three positive nodes because chemotherapy benefit appears present regardless of genomic score.",
-    "source_ids": ["S4"],
+    "source_ids": ["S4", "S6"],
     "source_locators": [
       {
         "source_id": "S4",
         "locator": "files/recurrence_assays_kb.json#/guideline_rules/asco_2022_S4/premenopausal_or_50_or_under/nodes_1_to_3"
+      },
+      {
+        "source_id": "S6",
+        "locator": "files/recurrence_assays_kb.json#/guideline_rules/nice_dg58_S5/nodes_1_to_3"
       }
     ],
     "claim_type": "GUIDELINE_RECOMMENDATION",
@@ -86,11 +90,15 @@
   {
     "claim_id": "CLM-D1-NICE-FIT-MATRIX",
     "statement": "The repository contains assay-specific NICE positions stratified by nodal status.",
-    "source_ids": ["S5"],
+    "source_ids": ["S5", "S6"],
     "source_locators": [
       {
         "source_id": "S5",
         "locator": "files/recurrence_assays_kb.json#/guideline_rules/nice_dg58_S5"
+      },
+      {
+        "source_id": "S6",
+        "locator": "files/recurrence_assays_kb.json#/cross_cutting_concepts/risk_categories_differ"
       }
     ],
     "claim_type": "GUIDELINE_RECOMMENDATION",
@@ -220,11 +228,15 @@
   {
     "claim_id": "CLM-ONCOTYPE-NEUTRAL-PREDICTIVE",
     "statement": "The Oncotype DX neutral view in the repository records predictive evidence as uncertain while accepting prognostic ability.",
-    "source_ids": ["S5"],
+    "source_ids": ["S5", "S6"],
     "source_locators": [
       {
         "source_id": "S5",
         "locator": "files/recurrence_assays_kb.json#/tests/0/prognostic_predictive/neutral_view"
+      },
+      {
+        "source_id": "S6",
+        "locator": "files/recurrence_assays_kb.json#/cross_cutting_concepts/prognostic_vs_predictive/neutral_verdict"
       }
     ],
     "claim_type": "CLINICAL_CONTEXT",
@@ -256,7 +268,7 @@
     "review_status": "AUTHOR_REVIEWED",
     "reviewed_by": null,
     "effective_date": null,
-    "review_due_date": null,
+    "review_due_date": "2026-12-31",
     "superseded_by": null
   },
   {

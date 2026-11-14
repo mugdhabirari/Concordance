@@ -4,15 +4,23 @@
     "purpose": "Durable, sourced reference on early-stage HR+/HER2- recurrence assays. Feeds the Layer 2 product comparison now; reusable for future features (test-detail pages, evidence library, FAQ).",
     "snapshot_date": "2026-07",
     "review_cadence": "quarterly",
+    "last_verified": "2026-11-13",
     "scope_note": "Covers the genomic recurrence-risk category only (early-stage, adjuvant-chemo decision). Primary detail on Oncotype DX, Prosigna, MammaPrint; lighter entries for EndoPredict and Breast Cancer Index, which appear in the same guidelines.",
     "disclaimer": "Educational/reference use, not a clinical tool. Guideline- and label-level summary; verify against current source versions. Company claims are tagged as such and are not neutral fact. Numeric cutoffs from package inserts are marked where not independently confirmed.",
     "sources": {
-      "S1": "Prosigna official site (prosigna.com/why-prosigna), fetched 2026-07",
-      "S2": "Exact Sciences / Oncotype DX provider pages: clinical-evidence, how-it-compares (exactsciences.com), fetched 2026-07",
-      "S3": "Agendia / MammaPrint official site + Landmark Trials page (agendia.com), fetched 2026-07",
-      "S4": "ASCO 2022 Guideline Update — Biomarkers for Adjuvant Endocrine and Chemotherapy in Early-Stage Breast Cancer (J Clin Oncol 2022;40:1816-1837)",
-      "S5": "NICE DG58 (migrated to HTG719, May 2024) — Tumour profiling tests to guide adjuvant chemotherapy decisions in early breast cancer",
-      "S6": "Systematic review: GEP tests in LN+ early breast cancer (Breast Cancer Res Treat 2024, PMC11930876)"
+      "S1": "Prosigna Breast ROR Test — Providers | Veracyte (veracyte.com/tests/prosigna-breast/providers/), verified 2026-11-13 (former prosigna.com/why-prosigna no longer resolves)",
+      "S2": "Exact Sciences / Oncotype DX provider pages: clinical-evidence, how-it-compares (oncotypeiq.com), verified 2026-11-13",
+      "S3": "Agendia / MammaPrint official site + Landmark Trials page (agendia.com/mammaprint/), verified 2026-11-13",
+      "S4": "ASCO 2022 Guideline Update — Biomarkers for Adjuvant Endocrine and Chemotherapy in Early-Stage Breast Cancer (J Clin Oncol 2022;40:1816-1837, DOI 10.1200/JCO.22.00069), verified 2026-11-13",
+      "S5": "NICE HTG719 (replaces DG34 and DG58, May 2024) — Tumour profiling tests to guide adjuvant chemotherapy decisions in early breast cancer, verified 2026-11-13",
+      "S6": "Systematic review: GEP tests in LN+ early breast cancer (Breast Cancer Res Treat 2025;210(2):229-247, PMC11930876), verified 2026-11-13",
+      "S7": "NCCN Clinical Practice Guidelines in Oncology: Breast Cancer, v4.2025 (registration-gated; categories verified against secondary summaries)",
+      "S8": "ESMO Early breast cancer CPG 2024 (Loibl et al., Ann Oncol 2024;35(2):159-182, DOI 10.1016/j.annonc.2023.11.016)",
+      "S9": "FDA 510(k) K201902 — MammaPrint FFPE (decision 2020-11-05)",
+      "S10": "OPTIMA phase III trial (Stein et al., ASCO 2026 Abstract 500; preprint SSRN 7551826) — new evidence, flagged for review",
+      "S11": "TAILORx (Sparano et al., NEJM 2018;379(2):111-121, DOI 10.1056/NEJMoa1804710)",
+      "S12": "RxPONDER (Kalinsky et al., NEJM 2021;385(25):2336-2347, DOI 10.1056/NEJMoa2108873)",
+      "S13": "MINDACT (Cardoso et al., NEJM 2016;375(8):717-729, DOI 10.1056/NEJMoa1602253)"
     }
   },
 
@@ -80,15 +88,15 @@
       "validated_population": {"disease": "early-stage HR+/HER2-", "nodes": "node-negative and node-positive (1-3)", "source": "S2, S4"},
       "prognostic_predictive": {"claim": "company claims BOTH prognostic AND predictive of chemo benefit ('only test with level 1 evidence...regardless of nodal status')", "neutral_view": "NICE rates predictive evidence as UNCERTAIN; prognostic ability accepted", "source": "S2 (claim), S5 (neutral)"},
       "key_trials": [
-        {"name": "TAILORx", "detail": ">10,000 node-negative patients, 7 countries; prospective phase 3; most N0 can safely forgo chemo", "ref": "Sparano NEJM 2018"},
-        {"name": "RxPONDER", "detail": ">5,000 node-positive (1-3); most POSTmenopausal N1 can safely omit chemo (premenopausal benefit from chemo)", "ref": "Kalinsky NEJM 2021"},
+        {"name": "TAILORx", "detail": ">10,000 node-negative patients, 7 countries; prospective phase 3; most N0 can safely forgo chemo", "ref": "Sparano NEJM 2018", "source": "S11"},
+        {"name": "RxPONDER", "detail": ">5,000 node-positive (1-3); most POSTmenopausal N1 can safely omit chemo (premenopausal benefit from chemo)", "ref": "Kalinsky NEJM 2021", "source": "S12"},
         {"name": "SEER registry", "detail": ">6,000; prognostic for breast-cancer-specific mortality", "ref": "Hortobagyi SABCS 2018"},
         {"name": "TransATAC", "detail": "prognostic validation, node-neg and node-pos postmenopausal", "ref": "Dowsett JCO 2010"},
         {"name": "Paik", "detail": "foundational node-negative validation", "ref": "Paik NEJM 2004"}
       ],
       "companion_tools": {"rsclin": "RSClin combines Recurrence Score with clinicopathologic features for individualized distant-recurrence and absolute chemo-benefit estimates"},
       "turnaround": {"value": "~2 weeks", "source": "S2"},
-      "guideline_standing": {"summary": "highest recommendation across NCCN, ASCO, ESMO, St. Gallen, AGO; also NICE, AJCC", "source": "S2, S4, S5"},
+      "guideline_standing": {"summary": "highest recommendation across NCCN, ASCO, ESMO, St. Gallen, AGO; also NICE, AJCC", "source": "S2, S4, S5, S7, S8"},
       "related_products": {"dcis_score": "separate Oncotype DX Breast DCIS Score for non-invasive (DCIS) disease"},
       "caveats": [{"text": "SABCS 2024 data: African American women tend to have higher Recurrence Scores with similar survival — a population-level interpretation nuance, not an input the tool should act on", "source": "company press data"}]
     },
@@ -110,11 +118,12 @@
       "key_trials": [
         {"name": "TransATAC (ATAC)", "detail": "prognostic validation in postmenopausal endocrine-treated patients", "ref": "Dowsett/Sestak"},
         {"name": "ABCSG-8", "detail": "prognostic validation cohort", "ref": "Gnant/Filipits"},
-        {"name": "Danish cohort (PAM50 ROR)", "detail": "predicts 10-yr distant recurrence in postmenopausal endocrine-treated women", "ref": "Laenkholm JCO 2018"}
+        {"name": "Danish cohort (PAM50 ROR)", "detail": "predicts 10-yr distant recurrence in postmenopausal endocrine-treated women", "ref": "Laenkholm JCO 2018"},
+        {"name": "OPTIMA", "detail": "phase 3 non-inferiority RCT (N=4,429); Prosigna-directed treatment non-inferior to chemotherapy in ROR ≤60 patients, including up to 9 positive nodes; 68% avoided chemo; first prospective evidence for Prosigna-guided chemo decisions — guideline positions not yet updated", "ref": "Stein ASCO 2026 Abstract 500", "source": "S10"}
       ],
       "turnaround": {"value": "not specified on fetched page", "source": null},
-      "guideline_standing": {"summary": "recommended by NCCN, ASCO, ESMO (level I), St. Gallen, NICE — BUT ASCO rates node-positive use 'inconclusive' and NICE recommends against node-positive use", "source": "S1 (company), S4, S5"},
-      "caveats": [{"text": "Company cites TransATAC discordance (Prosigna vs Oncotype disagreed ~59%) with outcomes matching Prosigna's call better — this is company spin; record discordance as neutral fact, not the 'more accurate' claim", "source": "S1"}]
+      "guideline_standing": {"summary": "recommended by NCCN, ASCO, ESMO (level I), St. Gallen, NICE — BUT ASCO rates node-positive use 'inconclusive' and NICE recommends against node-positive use", "source": "S1 (company), S4, S5, S7, S8"},
+      "caveats": [{"text": "Company cites TransATAC discordance (Prosigna vs Oncotype disagreed ~59%) with outcomes matching Prosigna's call better — this is company spin; record discordance as neutral fact, not the 'more accurate' claim", "source": "S1"}, {"text": "OPTIMA (ASCO 2026): first prospective phase III evidence that Prosigna can guide chemo decisions, including up to 9 positive nodes — this postdates the KB's 'prognostic only' framing and the ≥4-node hard stop. Recorded as new evidence; the claim and the hard stop are flagged for review (see files/evidence/review_log.md), not silently changed", "source": "S10"}]
     },
     {
       "id": "mammaprint",
@@ -128,18 +137,18 @@
       ],
       "method": {"genes": "70-gene; genome-wide, unbiased/data-driven gene selection (no preselection)", "platform": "microarray (also available via NGS on Illumina MiSeq, CE-marked)", "specimen": "tumor tissue (core biopsy or surgical resection, incl. FFPE)", "companion": "BluePrint molecular-subtyping test (adds ~80 genes; ~150 total with MammaPrint)", "source": "S3"},
       "reports": {"score": "MammaPrint Index, scale -1 to +1", "risk_bands": "4 (High Risk 2, High Risk 1, Low Risk, UltraLow Risk); core binary High/Low", "cutoff": "index <=0 = high risk of distant metastasis in 10 yrs; >0 = low risk (<=10%)", "ultralow_note": "UltraLow is a subset within Low Risk", "source": "S3, S5"},
-      "regulatory": {"status": "FDA-cleared (510(k) K201902) AND CE-marked", "fda_label": "Stage I/II, node-NEGATIVE, tumor <=5cm; indicated as a PROGNOSTIC marker only", "ce_label": "broader: Stage I/II node-negative OR 1-3 positive nodes, and stage III; usable irrespective of ER/HER2 status", "source": "S3, S5"},
+      "regulatory": {"status": "FDA-cleared (510(k) K201902) AND CE-marked", "fda_label": "Stage I/II, node-NEGATIVE, tumor <=5cm; indicated as a PROGNOSTIC marker only", "ce_label": "broader: Stage I/II node-negative OR 1-3 positive nodes, and stage III; usable irrespective of ER/HER2 status", "source": "S3, S5, S9"},
       "validated_population": {"disease": "early-stage; per CE mark usable regardless of ER/HER2 status", "nodes": "node-negative (FDA) up to 1-3 nodes (CE / guidelines after MINDACT)", "design_note": "developed and validated on UNTREATED patients — result reflects tumor as-is, not post-endocrine-therapy", "source": "S3"},
       "prognostic_predictive": {"claim": "FDA intended use = PROGNOSTIC only; newer real-world evidence (FLEX registry, 2025) argues predictive of chemo benefit", "neutral_view": "guidelines treat it as prognostic", "source": "S3 (label + company), S4/S5 (neutral)"},
       "key_trials": [
-        {"name": "MINDACT", "detail": "independent phase 3 RCT (EORTC-10041/BIG3-04); clinically-high/MammaPrint-low patients safely avoided chemo; ~46% of would-be-chemo patients spared; 95% of clinical-high, up-to-3-node, MammaPrint-low patients distant-metastasis-free at 5 yrs without chemo", "ref": "Cardoso NEJM 2016; Piccart Lancet Oncol 2021"},
+        {"name": "MINDACT", "detail": "independent phase 3 RCT (EORTC-10041/BIG3-04); clinically-high/MammaPrint-low patients safely avoided chemo; ~46% of would-be-chemo patients spared; 95% of clinical-high, up-to-3-node, MammaPrint-low patients distant-metastasis-free at 5 yrs without chemo", "ref": "Cardoso NEJM 2016; Piccart Lancet Oncol 2021", "source": "S13"},
         {"name": "STO-3", "detail": "20-year follow-up; identifies UltraLow-risk tumors with ~97% (2-5yr tamoxifen) vs ~94% (no tamoxifen) 20-yr breast-cancer-specific survival — very indolent disease", "ref": "Esserman JAMA Oncol 2017"},
         {"name": "NBRST", "detail": "neoadjuvant registry; MammaPrint+BluePrint predict response to neoadjuvant therapy", "ref": "Whitworth 2022"},
         {"name": "NSABP B-42", "detail": "extended endocrine; only MammaPrint Low-Risk derive significant benefit from extended endocrine therapy (~9.5% 10-yr DFS improvement)", "ref": "Rastogi JCO 2024"},
         {"name": "IMPACt", "detail": "decision-impact; ~60% reduction in chemo use for clinical-high/MammaPrint-low; increased physician confidence in 72% of cases", "ref": "Soliman BMC Cancer 2020"}
       ],
       "turnaround": {"value": "~6 business days", "source": "S3"},
-      "guideline_standing": {"summary": "FDA-cleared; ASCO recommends (postmenopausal node-neg and 1-3 nodes); NICE recommends AGAINST use in node-negative AND in 1-3 node-positive (stricter than ASCO)", "source": "S3, S4, S5"},
+      "guideline_standing": {"summary": "FDA-cleared; ASCO recommends (postmenopausal node-neg and 1-3 nodes); NICE recommends AGAINST use in node-negative AND in 1-3 node-positive (stricter than ASCO)", "source": "S3, S4, S5, S9"},
       "caveats": [
         {"text": "'developed on untreated patients / not requiring 5 years of endocrine therapy' is a pointed positioning claim aimed at competitors — keep as company positioning, not neutral fact", "source": "S3"},
         {"text": "2026 publication on racial disparities across MammaPrint/BluePrint subtypes — population-level nuance", "source": "S3"}
