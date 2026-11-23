@@ -15,6 +15,7 @@ import { KB_VERSION } from './data/kb.js'
 import PatientIntake from './components/PatientIntake.jsx'
 import ResultsView from './components/ResultsView.jsx'
 import CaseRail from './components/CaseRail.jsx'
+import Landing from './components/Landing.jsx'
 
 function boot() {
   const stored = loadPatient()
@@ -52,7 +53,7 @@ function App() {
   const [patient, setPatient] = useState(initial.patient)
   const [cases, setCases] = useState(initial.cases)
   const [activeId, setActiveId] = useState(initial.activeId)
-  const [view, setView] = useState('intake')
+  const [view, setView] = useState('landing')
   const [session, setSession] = useState(null)
 
   function commit(nextPatient, id = activeId) {
@@ -122,6 +123,24 @@ function App() {
     window.scrollTo(0, 0)
   }
 
+  function handleOpenApp() {
+    setView('intake')
+    window.scrollTo(0, 0)
+  }
+
+  function handleLandingExample() {
+    const next = createD1ExamplePatient()
+    setPatient(next)
+    commit(next)
+    setSession(evaluateSession(next, { today: new Date() }))
+    setView('results')
+    window.scrollTo(0, 0)
+  }
+
+  if (view === 'landing') {
+    return <Landing onOpenApp={handleOpenApp} onSeeExample={handleLandingExample} />
+  }
+
   return (
     <div className="app-shell">
       <CaseRail
@@ -164,3 +183,4 @@ function App() {
 }
 
 export default App
+
