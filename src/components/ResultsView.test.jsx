@@ -14,7 +14,7 @@ const words = (html) => html.replace(/<[^>]+>/g, ' ')
 describe('results screen', () => {
   it('puts the patient first, then the one-line answer, then the open tests', () => {
     const html = render(createExamplePatient('after-surgery', today))
-    const order = ['Example A', '2 tests missing.', 'Recurrence score', 'Done'].map((text) => html.indexOf(text))
+    const order = ['Breast cancer', 'Example A', '2 tests missing.', 'Recurrence score', 'Done'].map((text) => html.indexOf(text))
     expect(order.every((position) => position >= 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
   })

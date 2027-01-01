@@ -2,7 +2,7 @@
 // null when the date is missing, malformed or in the future, so a caller can only answer
 // "can't tell" and never guesses.
 
-import { isUnknown } from '../data/patientModel.js'
+import { isUnknown } from '../data/unknown.js'
 
 export function parseDay(value) {
   if (isUnknown(value)) return null

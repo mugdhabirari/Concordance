@@ -1,4 +1,7 @@
+import { getCancer } from '../cancers/index.js'
 import { caseLabel } from '../data/caseLibrary.js'
+
+const cancerLabel = (id) => getCancer(id)?.label || (id === 'another' ? 'Another cancer' : 'Cancer not chosen')
 
 export default function CaseRail({ cases, activeId, onSelect, onNew, onDelete }) {
   return (
@@ -21,6 +24,7 @@ export default function CaseRail({ cases, activeId, onSelect, onNew, onDelete })
                 onClick={() => onSelect(row.id)}
               >
                 <span className="case-item-name">{caseLabel(row.patient)}</span>
+                <span className="case-item-cancer">{cancerLabel(row.patient.cancer)}</span>
               </button>
               <button
                 type="button"

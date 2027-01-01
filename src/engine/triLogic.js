@@ -3,7 +3,7 @@
 // A comparison against a blank field is neither true nor false. Keeping that explicit is
 // what stops a gap in the record from looking like a "no".
 
-import { UNKNOWN, isUnknown } from '../data/patientModel.js'
+import { UNKNOWN, isUnknown } from '../data/unknown.js'
 
 export const TRI_UNKNOWN = UNKNOWN // 'unknown'
 

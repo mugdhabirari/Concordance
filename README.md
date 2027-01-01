@@ -79,11 +79,16 @@ once.
 | Metastatic, progressed | ESR1 in blood · PIK3CA, AKT1 and PTEN · HER2-low · inherited BRCA1/2 · broad DNA panel |
 
 **The medicine is data, not code.** All of it sits in
-[`src/engine/testTable.js`](./src/engine/testTable.js). When a guideline
+[`src/cancers/breast/testTable.js`](./src/cancers/breast/testTable.js). When a guideline
 changes, a row changes and the engine doesn't. Example: in September 2026 the
 FDA approved camizestrant for ESR1 mutations found during first treatment. One
 added row turns "nothing missing" into "repeat ESR1" for a patient already in
 the system, and a test in this repo proves it.
+
+**Cancers are kept apart.** The form asks which cancer first. Each cancer has its
+own questions, tree and test table, and every patient and result carries its name,
+because the same test can mean different things in different cancers. Breast is the
+only one covered so far. Choosing another gives "not covered", never an all-clear.
 
 The app ships with five invented patients, saves patients in the browser, and
 prints.
@@ -151,12 +156,11 @@ Run `npm test` for the current count.
 
 ```text
 src/
-  engine/                 pure engine (no React, no I/O)
-    testTable.js          the test table: the only file that knows medicine
-    situation.js          the tree: where the patient is, which cancer type
+  cancers/                one folder per cancer, nothing medical shared
+    breast/               its questions, tree, test table and examples
+  engine/                 shared engine (no React, no I/O), names no cancer or test
     checker.js            the same four checks on every row
     history.js            reads a test's state from the patient record
-    recurrenceAssays.js   ASCO and NICE positions side by side
     evaluate.js           evaluateSession(), the entry point
   data/                   patient model, form flow, examples, evidence loaders
   components/             form and results screen (no clinical logic)

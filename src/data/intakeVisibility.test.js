@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { createPatient, FIELD_CATALOG, isUnknown } from './patientModel.js'
 import { visibleFieldKeys, visibleGroups } from './intakeVisibility.js'
 
-const confirmed = { diagnosis_confirmed: true, er_status: 'positive', pr_status: 'positive', her2_status: 'negative' }
+const confirmed = { cancer: 'breast', diagnosis_confirmed: true, er_status: 'positive', pr_status: 'positive', her2_status: 'negative' }
 const shown = (fields) => visibleFieldKeys(createPatient(fields))
 
 describe('intake form', () => {
@@ -13,8 +13,10 @@ describe('intake form', () => {
     }
   })
 
-  it('opens short: five questions until the diagnosis is confirmed', () => {
-    expect([...shown({})]).toEqual(['patient_name', 'mrn', 'age', 'diagnosis_confirmed', 'setting'])
+  it('asks which cancer first, and nothing else medical until that is answered', () => {
+    expect([...shown({})]).toEqual(['cancer', 'patient_name', 'mrn'])
+    expect([...shown({ cancer: 'another' })]).toEqual(['cancer', 'patient_name', 'mrn'])
+    expect([...shown({ cancer: 'breast' })]).toEqual(['cancer', 'patient_name', 'mrn', 'age', 'diagnosis_confirmed'])
   })
 
   it('asks about a test only when the patient’s situation calls for it', () => {

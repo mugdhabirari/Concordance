@@ -2,9 +2,9 @@
 // score is on the list. Positions are read from recurrence_assays_kb.json, kept apart and
 // never merged or ranked.
 
-import { recurrenceAssaysKb } from '../data/kb.js'
-import { isUnknown } from '../data/patientModel.js'
-import { cmpEq, cmpGt, triOr, TRI_UNKNOWN } from './triLogic.js'
+import { recurrenceAssaysKb } from '../../data/kb.js'
+import { isUnknown } from '../../data/unknown.js'
+import { cmpEq, cmpGt, triOr, TRI_UNKNOWN } from '../../engine/triLogic.js'
 
 const ASCO = recurrenceAssaysKb.guideline_rules.asco_2022_S4
 const NICE = recurrenceAssaysKb.guideline_rules.nice_htg719_S5

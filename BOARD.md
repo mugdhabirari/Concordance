@@ -9,9 +9,9 @@ _Last updated: 2026-12-31_
 
 - **Product:** Concordance — molecular-test completeness at the point of order
 - **Runtime:** React 19, Vite 8, deterministic JavaScript decision engine
-- **Clinical scope:** One test table (nine tests, twelve rows), one tree and one four-step
-  checker. D1–D7 were retired in CON-021. No oncologist has reviewed the table.
-- **Latest validation:** 178 tests across 9 files passed on 2026-12-31; the production build
+- **Clinical scope:** Breast cancer: one test table (nine tests, twelve rows) and one tree. A
+  shared four-step checker that names no cancer. D1–D7 were retired in CON-021. No oncologist has reviewed the table.
+- **Latest validation:** 194 tests across 11 files passed on 2026-12-31; the production build
   passed on 2026-12-31. Earlier recorded results: 222 tests (2026-09-09), 209 tests
   (2026-08-05).
 - **Repository:** Personal `origin` is confirmed and `master` is synchronized through
@@ -32,6 +32,20 @@ _No tasks are currently in progress._
 _No tasks are currently ready._
 
 ## Backlog
+
+#### CON-026 — Add lung cancer
+
+* **Status:** BACKLOG
+* **Priority:** High
+* **Owner:** Claude
+* **Created:** 2026-12-31
+* **Updated:** 2026-12-31
+* **Category:** Clinical
+* **Objective:** Add lung cancer as its own folder, with its own questions, tree, test table and sources.
+* **Dependencies:** CON-025, and Mugdha's approval of the lung logic document
+* **Git commit:** Not committed
+* **Notes:** No lung rule goes into the repository before that approval. Needs a tick-list question
+  for the genes a report covers.
 
 #### CON-022 — Check the test table against full guideline text, then with a breast oncologist
 
@@ -586,6 +600,27 @@ _No tasks are currently blocked._
 * **Notes:** Left out of this version: the combined order list by sample, tissue shortage
   warnings and turnaround warnings. The 41 old rules stay in `rules.json` with a `retired` note.
 
+#### CON-025 — Keep each cancer in its own folder
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Claude
+* **Created:** 2026-12-31
+* **Updated:** 2026-12-31
+* **Category:** Engineering
+* **Objective:** Separate everything that is only true of breast cancer from the shared engine, so
+  lung and later cancers can be added without mixing.
+* **Dependencies:** CON-021
+* **Files changed:** New `src/cancers/` (breast files moved there), `src/data/unknown.js`,
+  `src/engine/conditions.js`, `rowFields.js`; updated `evaluate.js`, `checker.js`, `history.js`, patient
+  model, form, results screen, saved-patient list and upgrade, `rules.json` (each rule in use names its cancer)
+* **Validation completed:** 194 tests across 11 files passed; production build passed; 20,000 random
+  breast records gave the same answers as before the change; the built app was clicked through in a browser.
+* **Source IDs:** None. No clinical rule changed.
+* **Git commit:** See the change log
+* **Notes:** One engine fix: a report that falls short is no longer flagged for repeat when the
+  decision it serves is already closed. No breast row is affected.
+
 ## Decision Log
 
 - **2026-08-04 — Shared board governance:** `BOARD.md` is the single source of truth for
@@ -631,6 +666,9 @@ _No tasks are currently blocked._
   checker names no test. Supersedes the 2026-08-04 tier-scope decision.
 - **2026-12-31 — CON-021 plain results:** The results screen shows no internal codes. Sources
   are one click away.
+- **2026-12-31 — CON-025 cancers kept apart:** Each cancer has its own questions, tree, test table
+  and row ids. The form asks which cancer first and never guesses it. Every patient and result shows
+  its cancer.
 
 ## Change Log
 
@@ -645,3 +683,4 @@ _No tasks are currently blocked._
 2026-08-05 20:34 — Codex — CON-016 — Reviewed and merged PR #1, documented the shared CON-014/CON-015 branch scope, deleted the fully merged feature branch, and prepared a separate D5 branch — 209 tests passed on merged master; identical runtime build previously passed; remote/local merge and branch checks passed — `3a5f0e1`
 2026-09-09 00:20 — Kushagra — CON-017 — Bound D5 trigger and G-8 to structured progression/test history with conflict-to-INDETERMINATE handling, without promoting D5 or changing D1 — 222 tests passed across 12 files; production build passed; `git diff --check` passed — `134679a`
 2026-12-31 22:40 — Claude — CON-021 — Replaced D1–D7 with the test table, tree and four checks; corrected the NICE, Breast Cancer Index, ESR1 and BRCA entries; rebuilt the form and results screen in plain words — 178 tests passed; production build and browser check passed — branch `feature/con-021-test-table`
+2026-12-31 23:20 — Claude — CON-025 — Moved everything breast-only into `src/cancers/breast/`, added the first question “Which cancer?” and a cancer label on every patient and result — 194 tests passed; 20,000 random breast records unchanged; production build and browser check passed — branch `feature/con-025-separate-cancers`

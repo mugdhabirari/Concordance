@@ -6,9 +6,8 @@
 //   4. Can that result still be relied on?
 //
 // The first check that fails gives the answer. This file names no test and holds no
-// medicine: that is all in testTable.js.
+// medicine: that is all in src/cancers/<cancer>/.
 
-import { NOT_YET_RECOMMENDED, TEST_TABLE } from './testTable.js'
 import { TRI_UNKNOWN } from './triLogic.js'
 import { resultFor } from './history.js'
 
@@ -28,6 +27,13 @@ const DONE_TEXT = { mutation_found: 'Result on file: mutation found.', no_mutati
 
 const needed = (need) => `Needed: ${need}.`
 
+// An answer to check 2 that ends the matter, or null when the decision is still open.
+function closed(open) {
+  if (open?.ok === false) return [V.NOT_NEEDED, open.why]
+  if (open?.ok === TRI_UNKNOWN) return [V.CANT_TELL, needed(open.need)]
+  return null
+}
+
 function judge(row, patient, context) {
   const { type } = context
 
@@ -45,11 +51,8 @@ function judge(row, patient, context) {
   const result = resultFor(row, patient)
 
   // 2. Could it still change a decision? Nothing to ask once it is ordered or on file.
-  if (!['ordered', 'on_file'].includes(result.status)) {
-    const open = row.open?.(patient, context)
-    if (open?.ok === false) return [V.NOT_NEEDED, open.why]
-    if (open?.ok === TRI_UNKNOWN) return [V.CANT_TELL, needed(open.need)]
-  }
+  const settled = closed(row.open?.(patient, context))
+  if (settled && !['ordered', 'on_file'].includes(result.status)) return settled
 
   // 3. Is there a result?
   if (result.status === TRI_UNKNOWN) return [V.CANT_TELL, needed(result.need)]
@@ -62,12 +65,14 @@ function judge(row, patient, context) {
 
   // 4. Can it still be relied on?
   const counts = row.stillCounts?.(result, patient, context)
+  // A result that falls short is only worth redoing if it could still change a decision.
+  if (counts && counts.ok !== true && settled) return settled
   if (counts?.ok === false) return [V.REPEAT, counts.why]
   if (counts?.ok === TRI_UNKNOWN) return [V.CANT_TELL, needed(counts.need)]
   return [V.DONE, DONE_TEXT[result.value] || 'Result on file.']
 }
 
-export function checkTests(patient, context, { table = TEST_TABLE, notYet = NOT_YET_RECOMMENDED } = {}) {
+export function checkTests(patient, context, { table, notYet }) {
   const findings = []
   for (const row of table) {
     if (!row.when.includes(context.situation)) continue

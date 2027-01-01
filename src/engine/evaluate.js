@@ -1,19 +1,19 @@
 // The single entry point the UI calls.
 //
 //   evaluateSession(patient, { today }) -> {
-//     patient_summary, situation, cancer_type, blocked_by, not_covered,
+//     cancer, patient_summary, situation, cancer_type, blocked_by, not_covered,
 //     findings[], counts, headline, fully_evaluated, kb_version, evaluated_at
 //   }
 //
 // Pure: the same patient, table and evaluation date always give the same answer. No I/O,
 // no network, no model call.
 
-import { deriveSubtype, normalizePatient } from '../data/patientModel.js'
+import { CANCERS, getCancer } from '../cancers/index.js'
 import { EVIDENCE_SOURCES } from '../data/evidence.js'
 import { KB_VERSION, provenanceForRule } from '../data/kb.js'
+import { normalizePatient } from '../data/patientModel.js'
+import { isUnknown } from '../data/unknown.js'
 import { checkTests, VERDICT } from './checker.js'
-import { compareRecurrenceAssays } from './recurrenceAssays.js'
-import { cancerType, findSituation, SITUATION_LABEL, TYPE_LABEL } from './situation.js'
 
 const V = VERDICT
 const SOURCE_BY_ID = new Map(EVIDENCE_SOURCES.map((source) => [source.source_id, source]))
@@ -23,7 +23,7 @@ export const VERDICT_ORDER = [
   V.MISSING, V.REPEAT, V.CANT_TELL, V.WAITING, V.DONE, V.NOT_NEEDED, V.NOT_COVERED, V.NOT_YET_RECOMMENDED,
 ]
 
-function withSources(finding, patient) {
+function withSources(finding, patient, cancer) {
   const provenance = provenanceForRule(finding.row_id)
   return {
     ...finding,
@@ -34,8 +34,8 @@ function withSources(finding, patient) {
       title: source.title,
       url: source.url,
     })),
-    comparison: finding.detail === 'RECURRENCE_ASSAYS' && [V.MISSING, V.REPEAT].includes(finding.verdict)
-      ? compareRecurrenceAssays(patient)
+    comparison: finding.detail && [V.MISSING, V.REPEAT].includes(finding.verdict)
+      ? cancer.details[finding.detail](patient)
       : null,
   }
 }
@@ -57,15 +57,36 @@ export function headlineFor(situation, counts) {
   return 'Nothing missing among the tests Concordance checks.'
 }
 
-export function evaluateSession(rawPatient, { today = new Date(), table, notYet } = {}) {
+// Questions that come before any one cancer's tree.
+function beforeTheTree(patient, cancer, cancers) {
+  if (isUnknown(patient.cancer)) return { id: null, need: 'which cancer this is', notCovered: null }
+  if (!cancer) {
+    const covered = cancers.map((item) => item.label.toLowerCase()).join(' and ')
+    return { id: null, need: null, notCovered: `This cancer is not covered. Concordance checks ${covered} so far.` }
+  }
+  if (isUnknown(patient.diagnosis_confirmed)) return { id: null, need: 'whether the diagnosis is confirmed', notCovered: null }
+  if (patient.diagnosis_confirmed !== true) {
+    return { id: null, need: null, notCovered: 'Tests are judged only once the diagnosis is confirmed.' }
+  }
+  return null
+}
+
+const NO_TYPE = { id: null, label: null, need: null }
+
+export function evaluateSession(rawPatient, { today = new Date(), cancers = CANCERS, table, notYet } = {}) {
   const patient = normalizePatient(rawPatient)
   const date = today instanceof Date ? today : new Date(today)
-  const type = cancerType(patient)
-  const situation = findSituation(patient, type)
+  const cancer = getCancer(patient.cancer, cancers)
+  const type = cancer ? cancer.cancerType(patient) : NO_TYPE
+  const situation = beforeTheTree(patient, cancer, cancers) || cancer.findSituation(patient, type)
 
   const findings = situation.id
-    ? checkTests(patient, { situation: situation.id, type, today: date }, { table, notYet })
-      .map((finding) => withSources(finding, patient))
+    ? checkTests(
+      patient,
+      { situation: situation.id, type, today: date },
+      { table: table || cancer.table, notYet: notYet || cancer.notYet },
+    )
+      .map((finding) => withSources(finding, patient, cancer))
       .sort((a, b) => VERDICT_ORDER.indexOf(a.verdict) - VERDICT_ORDER.indexOf(b.verdict))
     : []
   const counts = Object.fromEntries(VERDICT_ORDER.map((verdict) => [
@@ -73,17 +94,15 @@ export function evaluateSession(rawPatient, { today = new Date(), table, notYet 
   ]))
 
   return {
+    cancer: cancer ? { id: cancer.id, label: cancer.label } : { id: null, label: null },
     patient_summary: {
       patient_name: patient.patient_name || null,
       mrn: patient.mrn || null,
       age: patient.age,
-      menopausal_status: patient.menopausal_status,
-      node_status: patient.node_status,
-      receptors: { er: patient.er_status, pr: patient.pr_status, her2: type.her2 },
-      subtype: deriveSubtype(patient),
+      facts: (cancer?.headerFacts || []).map(({ key, prefix }) => ({ key, prefix: prefix || null, value: patient[key] })),
     },
-    situation: { id: situation.id, label: SITUATION_LABEL[situation.id] || null },
-    cancer_type: { id: type.id, label: TYPE_LABEL[type.id] || null, need: type.need },
+    situation: { id: situation.id, label: cancer?.situationLabel[situation.id] || null },
+    cancer_type: { id: type.id, label: type.label, need: type.need },
     blocked_by: situation.need,
     not_covered: situation.notCovered,
     findings,

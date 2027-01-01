@@ -10,7 +10,7 @@ import {
   validateLoadedEvidenceRegistry,
 } from './kb.js'
 import { validateEvidenceRegistry } from './evidenceValidation.js'
-import { NOT_YET_RECOMMENDED, TEST_TABLE } from '../engine/testTable.js'
+import { CANCERS } from '../cancers/index.js'
 import recurrenceAssaysKb from '../../files/recurrence_assays_kb.json'
 
 // 'files/recurrence_assays_kb.json#/a/b/0' -> the value at that place, or undefined.
@@ -19,6 +19,9 @@ function resolveLocator(locator) {
   expect(file).toBe('files/recurrence_assays_kb.json')
   return path.split('/').reduce((node, key) => node?.[key], recurrenceAssaysKb)
 }
+
+// Every row of every cancer, each with the cancer it belongs to.
+const ROWS = CANCERS.flatMap((cancer) => [...cancer.table, ...cancer.notYet].map((row) => ({ ...row, cancer: cancer.id })))
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value))
@@ -154,7 +157,8 @@ describe('every row of the test table traces to a source', () => {
   const claimById = new Map(EVIDENCE_CLAIMS.map((claim) => [claim.claim_id, claim]))
   const sourceById = new Map(EVIDENCE_SOURCES.map((source) => [source.source_id, source]))
 
-  it.each([...TEST_TABLE, ...NOT_YET_RECOMMENDED].map((row) => [row.id]))('%s', (rowId) => {
+  it.each(ROWS.map((row) => [row.id, row.cancer]))('%s (%s)', (rowId, cancerId) => {
+    expect(EVIDENCE_RULES.find((rule) => rule.rule_id === rowId).cancer).toBe(cancerId)
     const { claim_ids: claimIds, source_ids: sourceIds } = provenanceForRule(rowId)
     expect(claimIds.length).toBeGreaterThan(0)
     expect(sourceIds.length).toBeGreaterThan(0)
@@ -166,7 +170,7 @@ describe('every row of the test table traces to a source', () => {
   })
 
   it('no row rests on a manufacturer claim alone', () => {
-    for (const row of TEST_TABLE) {
+    for (const row of CANCERS.flatMap((cancer) => cancer.table)) {
       const types = provenanceForRule(row.id).source_ids.map((id) => sourceById.get(id).source_type)
       expect(types.some((type) => type !== 'MANUFACTURER'), row.id).toBe(true)
     }
@@ -177,7 +181,7 @@ describe('every row of the test table traces to a source', () => {
     expect(retired.length).toBe(41)
     expect(retired.every((rule) => rule.implementation_status === 'NOT_IMPLEMENTED')).toBe(true)
     const active = EVIDENCE_RULES.filter((rule) => !rule.retired).map((rule) => rule.rule_id)
-    expect(active.sort()).toEqual([...TEST_TABLE, ...NOT_YET_RECOMMENDED].map((row) => row.id).sort())
+    expect(active.sort()).toEqual(ROWS.map((row) => row.id).sort())
   })
 
   it('nothing claims clinical review', () => {

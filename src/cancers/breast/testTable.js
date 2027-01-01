@@ -1,4 +1,4 @@
-// The test table: the only file in the engine that knows medicine.
+// The breast cancer test table. All the breast medicine is here and in tree.js and type.js.
 //
 // One row per test and moment. A row is allowed in only if the FDA lists the test as a
 // companion diagnostic, or a guideline body (ASCO, NCCN, ESMO, NICE) recommends it for a
@@ -7,13 +7,12 @@
 //
 // To add a test or follow a new guideline, add or edit a row here and its evidence
 // records. checker.js never changes and never names a test.
-//
-// Row conditions return yes, no(reason) or unsure(what is needed). A blank field is always
-// unsure, never no.
 
-import { isUnknown } from '../data/patientModel.js'
-import { cmpEq, cmpIn, cmpGt, triOr, TRI_UNKNOWN } from './triLogic.js'
-import { monthsSince } from './dates.js'
+import { isUnknown } from '../../data/unknown.js'
+import { no, unsure, when, yes } from '../../engine/conditions.js'
+import { monthsSince } from '../../engine/dates.js'
+import { onOrAfter } from '../../engine/history.js'
+import { cmpEq, cmpIn, cmpGt, triOr, TRI_UNKNOWN } from '../../engine/triLogic.js'
 
 export const SITUATION = Object.freeze({
   NEW_DIAGNOSIS: 'NEW_DIAGNOSIS',
@@ -28,13 +27,6 @@ const S = SITUATION
 const HR = 'HR_POS_HER2_NEG'
 const TNBC = 'TNBC'
 const METASTATIC = [S.STARTING_TREATMENT, S.ON_FIRST_TREATMENT, S.PROGRESSED]
-
-export const yes = Object.freeze({ ok: true })
-export const no = (why) => ({ ok: false, why })
-export const unsure = (need) => ({ ok: TRI_UNKNOWN, need })
-
-// Turn a three-valued answer into a condition.
-const when = (value, { why, need }) => (value === true ? yes : value === false ? no(why) : unsure(need))
 
 // The camizestrant trial tested every 2 to 3 months. No guideline states an interval, so
 // 3 months is a placeholder that still needs clinical review.
@@ -121,6 +113,7 @@ function pi3kConfirmedOnTissue(result) {
 // asks:   extra questions the form shows when this row is in play
 // who / open / stillCounts: the row's own conditions for checks 1, 2 and 4
 // olderResult / alreadyOnFile: for tests whose answer also sits in the pathology fields
+// resultDetails: extra facts about a result, such as its date or sample
 // structured: how to find the same test in the structured molecular_tests history
 export const TEST_TABLE = [
   {
@@ -230,6 +223,7 @@ export const TEST_TABLE = [
     sample: 'Blood',
     decides: 'whether camizestrant is an option before scans show progression',
     who: esr1DuringFirstTreatment,
+    resultDetails: (p) => ({ date: p.esr1_test_date, afterProgression: onOrAfter(p.esr1_test_date, p.latest_progression_date) }),
     stillCounts: esr1StillCurrent,
     structured: { testIds: ['esr1'], analytes: ['ESR1'], legacyField: 'esr1_tested_this_progression' },
   },
@@ -246,6 +240,7 @@ export const TEST_TABLE = [
       why: 'Applies only after hormone therapy.',
       need: 'past hormone therapy',
     }),
+    resultDetails: (p) => ({ date: p.esr1_test_date, afterProgression: onOrAfter(p.esr1_test_date, p.latest_progression_date) }),
     stillCounts: esr1AfterProgression,
     structured: { testIds: ['esr1'], analytes: ['ESR1'], legacyField: 'esr1_tested_this_progression' },
   },
@@ -264,6 +259,7 @@ export const TEST_TABLE = [
         why: 'At the start of treatment this matters only if the cancer came back during or after hormone therapy.',
         need: 'whether the cancer came back during or after hormone therapy',
       })),
+    resultDetails: (p) => ({ sample: p.pi3k_sample }),
     stillCounts: pi3kConfirmedOnTissue,
     structured: { testIds: [], analytes: ['PIK3CA', 'AKT1', 'PTEN'], legacyField: 'somatic_ngs_done' },
   },

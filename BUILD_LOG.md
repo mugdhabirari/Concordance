@@ -413,3 +413,15 @@ checker runs the same four checks on each row and names no test.
   ESR1 repeats after 3 months (placeholder); "limited" family history over 65 counts as enough
   to check inherited BRCA1/2; the old ECOG 3 or above cut-off was dropped because it had no source.
 - Not clinically reviewed. See `files/evidence/review_log.md` for what was read and what is open.
+
+## 2026-12-31 — CON-025: each cancer in its own folder
+
+Everything that is only true of breast cancer moved to `src/cancers/breast/`. The engine in
+`src/engine/` is shared and names no cancer, gene or test; a test checks that.
+
+- `npm test`: **194 passing across 11 files**. `npm run build`: clean.
+- 20,000 random breast records gave the same tests, reasons and headline before and after.
+- The form asks which cancer first. Until that is answered nothing else medical is asked.
+- Patients saved earlier are treated as breast cancer patients, which is all the app covered then.
+- Judgment call: age and diagnosis are now asked before the cancer's own questions, so "Has the
+  cancer spread?" appears only once the diagnosis is confirmed.

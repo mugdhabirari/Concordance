@@ -4,7 +4,8 @@ This file provides repository guidance for coding assistants working on Concorda
 
 ## What this is
 
-Concordance is a breast-cancer molecular-test completeness checker for oncologists. For each
+Concordance is a molecular-test completeness checker for oncologists. It covers breast cancer
+so far, and is built so each cancer is a separate folder. For each
 test that matters it asks: should this patient have this result by now, and do they? It is
 an educational concept, not a clinical tool and not for use in patient care.
 
@@ -14,13 +15,18 @@ unrelated reference artifacts remain under `files/`.
 
 ## Scope and safety
 
-- Never invent clinical content. Everything medical lives in `src/engine/testTable.js`. A
-  row is allowed in only if the FDA lists the test as a companion diagnostic, or a guideline
-  body (ASCO, NCCN, ESMO, NICE) recommends it for a breast cancer decision.
+- Never invent clinical content. Everything medical lives in `src/cancers/<cancer>/`. A row is
+  allowed in only if the FDA lists the test as a companion diagnostic, or a guideline body
+  (ASCO, NCCN, ESMO, NICE) recommends it for a decision in that cancer.
+- Cancers never share medicine. Each has its own questions, tree, test table, row ids and
+  sources. Two cancers may not use the same question name, even for a test with the same
+  name. `src/cancers/separation.test.js` checks this for every cancer listed.
+- The first question is always which cancer it is. Never guess it from the other answers. A
+  cancer without a table gets "not covered", never an empty all-clear.
 - Every row needs a rule with the same id in `files/evidence/rules.json`, linked to claims
   and sources. A test fails if it is missing.
-- `src/engine/checker.js` names no test and holds no medicine. Adding a test or following a
-  new guideline must never need a change there.
+- Nothing in `src/engine/` names a cancer, a gene or a test. Adding a test, a guideline or a
+  cancer must never need a change there.
 - A blank field is never treated as "no". It gives "can't tell" and names what is needed.
 - The results screen uses plain words and shows no internal codes.
 - Recommend tests, never treatments. Show ASCO and NICE side by side, never merged or ranked.
@@ -40,7 +46,7 @@ npm test          # Vitest suite
 npm run coverage  # Vitest with V8 coverage
 ```
 
-The latest documented verification on 2026-12-31 is 178 passing tests across 9 test files.
+The latest documented verification on 2026-12-31 is 194 passing tests across 11 test files.
 Treat this as a dated result rather than a permanent invariant; rerun the suite after code
 changes.
 
@@ -48,8 +54,9 @@ changes.
 
 1. `src/main.jsx` mounts `App`.
 2. `src/App.jsx` owns the patient, current view and evaluated session in React state.
-3. `src/components/PatientIntake.jsx` renders one form. `src/data/intakeVisibility.js` shows
-   only what the tree needs, then what the table rows in play need.
+3. `src/components/PatientIntake.jsx` renders one form. `src/data/intakeVisibility.js` asks
+   which cancer first. That cancer's `form.js` then shows only what its tree needs, and what
+   the table rows in play need.
 4. Nothing is evaluated live. The user presses **Check tests**.
 5. `src/engine/evaluate.js` runs the tree and the checker and builds the session.
 6. `src/components/ResultsView.jsx` shows the patient, a one-line answer, then each test.
@@ -67,20 +74,31 @@ src/
     ResultsView.jsx             results in plain words, sources one click away
     labels.js                   display text for stored values and answers
   data/
-    patientModel.js             patient fields, HER2 result and derived cancer type
+    patientModel.js             shared fields, plus the fields of every cancer
     intakeVisibility.js         which questions the form shows
-    examplePatients.js          five invented patients
+    unknown.js                  the one "not answered" value
+    examplePatients.js          the invented patients of every cancer
     upgradeSavedPatient.js      one-time upgrade for patients saved before CON-021
     caseLibrary.js, sessionPersist.js   local storage
     clinicalHistory.js          structured history records and pure helpers
     clinicalHistoryValidation.js
     kb.js, evidence.js, evidenceValidation.js   evidence loaders and checks
-  engine/
-    testTable.js                THE TEST TABLE: the only file that knows medicine
-    situation.js                the tree: where the patient is, and which cancer type
+  cancers/
+    index.js                    the list of cancers; add a new one here
+    separation.test.js          proves cancers do not mix
+    breast/
+      index.js                  everything the engine needs to know about breast cancer
+      fields.js                 its questions
+      form.js                   which of them to show
+      type.js, tree.js          cancer type, and where the patient is
+      testTable.js              ITS TEST TABLE
+      recurrenceAssays.js       ASCO and NICE positions side by side
+      examples.js               five invented patients
+  engine/                       shared by every cancer, names none of them
     checker.js                  the same four checks on every row
+    conditions.js               yes, no(reason), unsure(what is needed)
+    rowFields.js                the questions the rows in play bring along
     history.js                  reads a test's state from structured history or the form
-    recurrenceAssays.js         ASCO and NICE positions side by side
     evaluate.js                 entry point, headline and sources
     triLogic.js, dates.js       unknown-safe comparisons and dates
 
@@ -97,9 +115,12 @@ Tests are colocated with the relevant `src/` modules. `dist/`, `coverage/`, and
 
 ## Data model and intake
 
-`src/data/patientModel.js` is the active runtime patient model: the field list,
-`createPatient()`, the first-class `unknown` value, `deriveHer2()` and `deriveSubtype()`.
-Cancer type is computed from ER, PR and HER2 and is never asked. HER2 2+ without an ISH
+`src/data/patientModel.js` is the active runtime patient model: the shared fields, the fields of
+every cancer, and `createPatient()`. `cancer` is asked first. Patients saved before that
+question existed are breast cancer patients.
+
+In breast cancer the type is computed from ER, PR and HER2 (`src/cancers/breast/type.js`) and is
+never asked. HER2 2+ without an ISH
 result, or a status that contradicts the IHC or ISH result, leaves the type unsettled.
 
 Every test on file is stored the same way: `not_done`, `ordered`, `on_file` (or a result) and
@@ -179,8 +200,15 @@ breast or nearby nodes, recurrence scores in locally advanced cancer).
 To add a test or follow a new guideline:
 
 1. Add sources and claims in `files/evidence/`, and a rule whose id matches the row.
-2. Add or edit the row in `testTable.js`. List any new questions in `asks`.
-3. Add the fields to `patientModel.js`, and tests for the row's boundaries.
+2. Add or edit the row in that cancer's `testTable.js`. List any new questions in `asks`.
+3. Add the fields to that cancer's `fields.js`, and tests for the row's boundaries.
+
+To add a cancer:
+
+1. Write its tree and test table in a document and have Mugdha approve them first.
+2. Add its folder with the same parts as `breast/`, and its sources, claims and rules. Each rule
+   carries the cancer it belongs to.
+3. List it in `src/cancers/index.js`. Add tests for its own boundaries.
 
 The ESR1 repeat interval (3 months) is a placeholder taken from trial practice. No guideline
 states one.
@@ -217,7 +245,7 @@ fixed date.
 ## Documentation hierarchy
 
 - `README.md` is the current project overview.
-- `src/engine/testTable.js` with `files/evidence/` is the authoritative clinical logic.
+- `src/cancers/<cancer>/testTable.js` with `files/evidence/` is the authoritative clinical logic.
 - `files/concordance_decision_logic_v2.md` and `files/BUILD_BRIEF.md` are superseded history.
 - `files/evidence/` is the structured provenance registry; legacy KB JSON remains supported.
 - `BUILD_LOG.md` is the historical engineering record; preserve dated test counts and add

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { createPatient, FIELD_BY_KEY, isUnknown, UNKNOWN } from '../data/patientModel.js'
-import { visibleFieldKeys } from '../data/intakeVisibility.js'
-import { evaluateSession } from './evaluate.js'
+import { createPatient, FIELD_BY_KEY, isUnknown, UNKNOWN } from '../../data/patientModel.js'
+import { visibleFieldKeys } from '../../data/intakeVisibility.js'
+import { evaluateSession } from '../../engine/evaluate.js'
 
 // Thousands of made-up records, then each answer blanked in turn. A gap in the record must
 // never look like good news.
@@ -33,7 +33,7 @@ function randomRecord() {
   if (her2.her2_ihc_score === '3+') her2.her2_ish_result = 'not_done'
   // Hormone therapy is not given for hormone-negative cancer, so no record can claim 5 years of it.
   if (record.er_status === 'negative' && record.pr_status === 'negative') record.completed_5yr_endocrine = false
-  return { diagnosis_confirmed: true, age: pick([34, 50, 51, 65, 66, 80]), ...record, ...her2 }
+  return { cancer: 'breast', diagnosis_confirmed: true, age: pick([34, 50, 51, 65, 66, 80]), ...record, ...her2 }
 }
 const check = (record) => evaluateSession(createPatient(record), { today })
 const RECORDS = Array.from({ length: 1500 }, randomRecord)

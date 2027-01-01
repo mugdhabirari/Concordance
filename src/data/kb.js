@@ -30,7 +30,7 @@ export const KB_SOURCES = recurrenceAssaysKb.meta.sources
 export const KB_VERSION = {
   recurrence_assays: recurrenceAssaysKb.meta.snapshot_date,
   breast_cancer: breastCancerKb.meta.snapshot,
-  spec: 'test table (src/engine/testTable.js, December 2026)',
+  spec: 'test tables (src/cancers/, December 2026)',
   evidence: EVIDENCE_KB_SNAPSHOT.kb_version,
   evidence_review_status: EVIDENCE_KB_SNAPSHOT.review_status,
 }

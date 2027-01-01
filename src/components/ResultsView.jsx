@@ -1,3 +1,4 @@
+import { FIELD_BY_KEY } from '../data/patientModel.js'
 import { optionLabel, POSITION_LABEL, VERDICT_LABEL } from './labels.js'
 
 // Results, in the order a busy oncologist needs them: who the patient is, the one-line
@@ -10,16 +11,19 @@ const QUIET_GROUPS = ['NOT_NEEDED', 'NOT_YET_RECOMMENDED']
 const known = (value) => value !== null && value !== undefined && value !== '' && value !== 'unknown'
 
 function PatientHeader({ session }) {
-  const { patient_summary: p, situation, cancer_type: type } = session
+  const { cancer, patient_summary: p, situation, cancer_type: type } = session
   const facts = [
     known(p.age) && `Age ${p.age}`,
-    type.label || (type.need && `Cancer type not settled: needs ${type.need}`),
+    type.label || (type.need && `Type not settled: needs ${type.need}`),
     situation.label,
-    known(p.menopausal_status) && optionLabel(p.menopausal_status),
-    known(p.node_status) && `Lymph nodes: ${optionLabel(p.node_status).toLowerCase()}`,
+    ...p.facts.filter((fact) => known(fact.value)).map(({ key, prefix, value }) => {
+      const text = optionLabel(value, FIELD_BY_KEY[key])
+      return prefix ? `${prefix}: ${text.toLowerCase()}` : text
+    }),
   ].filter(Boolean)
   return (
     <section className="patient-summary">
+      {cancer.label && <p className={`cancer-tag is-${cancer.id}`}>{cancer.label}</p>}
       <h1 className="ps-name">
         {p.patient_name || 'Unnamed patient'}
         {p.mrn && <span className="rv-mrn">MRN {p.mrn}</span>}
@@ -122,7 +126,7 @@ export default function ResultsView({ session, onEdit, onPrint }) {
       )}
 
       <footer className="results-foot">
-        Checked on {new Date(evaluatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} against the {version.evidence} test table. No oncologist has reviewed
+        Checked on {new Date(evaluatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} against the {version.evidence} {session.cancer.label ? `${session.cancer.label.toLowerCase()} ` : ''}test table. No oncologist has reviewed
         this table yet. Educational concept, not for patient care. The oncologist decides what to order.
       </footer>
     </main>

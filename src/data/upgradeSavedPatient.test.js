@@ -38,6 +38,13 @@ describe('patients saved before the test table', () => {
     expect(upgradeSavedPatient(once)).toEqual(once)
   })
 
+  it('a patient saved before there was a choice of cancer is a breast cancer patient', () => {
+    expect(upgradeSavedPatient({ er_status: 'positive' }).cancer).toBe('breast')
+    expect(upgradeSavedPatient({ cancer: 'unknown', er_status: 'positive' }).cancer).toBe('unknown')
+    expect(upgradeSavedPatient({ cancer: 'another' }).cancer).toBe('another')
+    expect(upgradeSavedPatient({}).cancer).toBeUndefined()
+  })
+
   it('runs when a saved patient is loaded', () => {
     const storage = { getItem: (key) => (key === PATIENT_STORAGE_KEY ? JSON.stringify({ germline_testing_done: 'panel' }) : null) }
     expect(loadPatient(storage)).toMatchObject({ test_brca: 'on_file', germline_testing_done: UNKNOWN })

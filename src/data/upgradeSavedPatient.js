@@ -3,7 +3,7 @@
 // same, then clears the older answer so it cannot refill a field the user later changes.
 // Anything that does not map cleanly stays unknown.
 
-import { UNKNOWN, isUnknown } from './patientModel.js'
+import { UNKNOWN, isUnknown } from './unknown.js'
 
 const yesNo = (ifTrue, ifFalse) => (value) => (value === true ? ifTrue : value === false ? ifFalse : UNKNOWN)
 const doneUnless = (none) => (value) => (value === none ? 'not_done' : 'on_file')
@@ -31,6 +31,8 @@ function chemotherapyDecision(saved) {
 export function upgradeSavedPatient(saved) {
   if (!saved || typeof saved !== 'object') return saved
   const next = { ...saved }
+  // Everyone saved before there was a choice of cancer was a breast cancer patient.
+  if (next.cancer === undefined && Object.keys(saved).length > 0) next.cancer = 'breast'
   const fill = (key, value) => {
     if (isUnknown(next[key]) && !isUnknown(value)) next[key] = value
   }

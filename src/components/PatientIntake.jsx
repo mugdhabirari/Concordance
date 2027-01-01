@@ -1,20 +1,22 @@
 import { visibleGroups } from '../data/intakeVisibility.js'
-import { EXAMPLE_PATIENTS } from '../data/examplePatients.js'
+import { CANCERS } from '../cancers/index.js'
 import Field from './Field.jsx'
 
-// One continuous form that only asks what this patient's tests need. Nothing is checked
+// One continuous form. It asks which cancer first, then only what this patient's tests need. Nothing is checked
 // until the button is pressed. The cancer type is never asked: it is worked out.
 export default function PatientIntake({ patient, onChange, onEvaluate, onLoadExample, onNewPatient }) {
   return (
     <form className="intake" onSubmit={(e) => { e.preventDefault(); onEvaluate() }}>
-      <div className="intake-examples">
-        <span className="intake-examples-label">Try an invented patient:</span>
-        {EXAMPLE_PATIENTS.map((example) => (
-          <button key={example.id} type="button" className="btn-example" onClick={() => onLoadExample(example.id)}>
-            {example.label}
-          </button>
-        ))}
-      </div>
+      {CANCERS.map((cancer) => (
+        <div className="intake-examples" key={cancer.id}>
+          <span className="intake-examples-label">{cancer.label}, invented patients:</span>
+          {cancer.examples.map((example) => (
+            <button key={example.id} type="button" className="btn-example" onClick={() => onLoadExample(example.id)}>
+              {example.label}
+            </button>
+          ))}
+        </div>
+      ))}
 
       {visibleGroups(patient).map((group) => (
         <section className="intake-group" key={group.id}>

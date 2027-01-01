@@ -1,4 +1,4 @@
-// Reads the state of a test, and of progression, from the patient record.
+// Reads the state of a test from the patient record. Works for every cancer.
 //
 // The structured collections (molecular_tests, progression_events) win whenever they were
 // supplied, including an explicit []. Otherwise the flat intake answers are used. A record
@@ -15,40 +15,22 @@ import {
   testCoversAnalyte,
 } from '../data/clinicalHistory.js'
 import { validateClinicalHistory } from '../data/clinicalHistoryValidation.js'
-import { isUnknown } from '../data/patientModel.js'
+import { isUnknown } from '../data/unknown.js'
 import { parseDay } from './dates.js'
 import { TRI_UNKNOWN } from './triLogic.js'
 
-const sourceOf = (patient, key) => patient?.clinical_history_sources?.[key] || HISTORY_SOURCE.ABSENT
+export const historySource = (patient, key) => patient?.clinical_history_sources?.[key] || HISTORY_SOURCE.ABSENT
 
 // True when an older flat answer contradicts, or cannot be matched to, the structured record.
-function disagrees(patient, legacyField) {
+export function disagrees(patient, legacyField) {
   if (!legacyField) return false
   return validateClinicalHistory(patient).warnings.some((warning) =>
     (warning.code === 'LEGACY_STRUCTURED_CONFLICT' && warning.legacy_field === legacyField) ||
     (warning.code === 'LEGACY_STRUCTURED_AMBIGUITY' && warning.legacy_fields?.includes(legacyField)))
 }
 
-// { value: 'not_started' | 'on_first_treatment' | 'progressed' | null, need }
-export function progressionState(patient) {
-  const source = sourceOf(patient, 'progression_events')
-  const answered = patient.metastatic_treatment_status
-
-  if (source === HISTORY_SOURCE.INVALID) return { value: null, need: 'a readable progression history' }
-  if (source === HISTORY_SOURCE.STRUCTURED) {
-    if (disagrees(patient, 'progressing_on_endocrine_therapy')) {
-      return { value: null, need: 'progression answers that agree with each other' }
-    }
-    if (getCurrentProgression(patient)) return { value: 'progressed', need: null }
-    if (patient.progression_events.length > 0) return { value: null, need: 'which progression is the current one' }
-    if (answered === 'progressed') return { value: null, need: 'progression answers that agree with each other' }
-  }
-  return isUnknown(answered)
-    ? { value: null, need: 'whether treatment has started and whether the cancer has progressed' }
-    : { value: answered, need: null }
-}
-
-function compareWithProgression(testDay, progressionDay) {
+// true, false or unknown: was the test done on or after the day of progression?
+export function onOrAfter(testDay, progressionDay) {
   const test = parseDay(testDay)
   const progression = parseDay(progressionDay)
   return test && progression ? test >= progression : TRI_UNKNOWN
@@ -74,7 +56,7 @@ function structuredResult(patient, { testIds = [], analytes = [] }) {
       sample: { TISSUE: 'tissue', CTDNA: 'blood' }[latest.modality] || null,
       afterProgression: latest.progression_event_id && current
         ? latest.progression_event_id === current.progression_event_id
-        : compareWithProgression(latest.collection_date || latest.result_date, current?.event_date),
+        : onOrAfter(latest.collection_date || latest.result_date, current?.event_date),
     }
   }
   if (matches.some(isTestActive)) return { status: 'ordered' }
@@ -90,7 +72,7 @@ export function resultFor(row, patient) {
   const fromPathology = row.alreadyOnFile?.(patient)
   if (fromPathology) return { status: 'on_file', value: fromPathology }
   if (row.structured) {
-    const source = sourceOf(patient, 'molecular_tests')
+    const source = historySource(patient, 'molecular_tests')
     if (source === HISTORY_SOURCE.INVALID) return { status: TRI_UNKNOWN, need: 'a readable test history' }
     if (source === HISTORY_SOURCE.STRUCTURED) {
       if (disagrees(patient, row.structured.legacyField)) {
@@ -107,10 +89,6 @@ export function resultFor(row, patient) {
   return {
     status: 'on_file',
     value: answer === 'on_file' ? null : answer,
-    ...(row.field === 'test_esr1' && {
-      date: patient.esr1_test_date,
-      afterProgression: compareWithProgression(patient.esr1_test_date, patient.latest_progression_date),
-    }),
-    ...(row.field === 'test_pi3k' && { sample: patient.pi3k_sample }),
+    ...row.resultDetails?.(patient),
   }
 }

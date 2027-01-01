@@ -26,7 +26,6 @@ export const OPTION_LABELS = {
   // setting
   early_operable: 'Early / operable',
   locally_advanced: 'Locally advanced',
-  local_recurrence: 'Came back in the breast or nearby nodes',
   metastatic: 'Metastatic',
   // specimen
   core_biopsy: 'Core biopsy',
@@ -82,8 +81,9 @@ export const OPTION_LABELS = {
   'n/a': 'N/A',
 }
 
-export function optionLabel(value) {
-  return OPTION_LABELS[value] || String(value)
+// A field's own labels win, because the same stored value can read differently by cancer.
+export function optionLabel(value, field) {
+  return field?.labels?.[value] || OPTION_LABELS[value] || String(value)
 }
 
 export const VERDICT_LABEL = {
