@@ -52,7 +52,7 @@
       },
       {
         "source_id": "S6",
-        "locator": "files/recurrence_assays_kb.json#/guideline_rules/nice_dg58_S5/nodes_1_to_3"
+        "locator": "files/recurrence_assays_kb.json#/guideline_rules/nice_htg719_S5/nodes_1_to_3"
       }
     ],
     "claim_type": "GUIDELINE_RECOMMENDATION",
@@ -94,7 +94,7 @@
     "source_locators": [
       {
         "source_id": "S5",
-        "locator": "files/recurrence_assays_kb.json#/guideline_rules/nice_dg58_S5"
+        "locator": "files/recurrence_assays_kb.json#/guideline_rules/nice_htg719_S5"
       },
       {
         "source_id": "S6",
@@ -460,6 +460,429 @@
     "claim_type": "TURNAROUND_ESTIMATE",
     "jurisdiction": null,
     "population": null,
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-RECEPTORS-NEW-TUMOURS",
+    "statement": "Hormone receptors and HER2 are tested on every new breast tumour.",
+    "source_ids": [
+      "S21"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S21",
+        "locator": "Pages 20–21, hormone receptor and HER2 testing"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-RECEPTORS-RETEST",
+    "statement": "When breast cancer returns or spreads, the new tumour is biopsied and ER, PR and HER2 are tested again, because the cancer can change.",
+    "source_ids": [
+      "S20",
+      "S21"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S20",
+        "locator": "Page 68, Guide 8, recurrence workup"
+      },
+      {
+        "source_id": "S21",
+        "locator": "Page 16, repeat biopsy"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Recurrent or metastatic breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-HER2-LOW-TDXD",
+    "statement": "HER2-low (IHC 1+, or 2+ without amplification) and HER2-ultralow (IHC 0 with membrane staining) readings are companion diagnostics for trastuzumab deruxtecan.",
+    "source_ids": [
+      "S14"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S14",
+        "locator": "Breast rows, PATHWAY anti-HER2/neu (4B5): 2022-09-30 (low) and 2025-01-27 (ultralow)"
+      }
+    ],
+    "claim_type": "REGULATORY_INDICATION",
+    "jurisdiction": "United States",
+    "population": "Metastatic HER2-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-HER2-LOW-TIMING",
+    "statement": "HER2-low or ultralow status matters after at least one line of treatment in the metastatic setting.",
+    "source_ids": [
+      "S22"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S22",
+        "locator": "HR-positive, HER2-negative section, HER2-low and ultralow"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Metastatic HER2-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-BRCA-DIAGNOSIS",
+    "statement": "BRCA1/2 testing is offered to all patients newly diagnosed at 65 or younger, and to selected older patients by personal history, family history, ancestry or PARP inhibitor eligibility.",
+    "source_ids": [
+      "S17"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S17",
+        "locator": "Abstract, Recommendations"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Newly diagnosed breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-BRCA-METASTATIC",
+    "statement": "Patients with recurrent or metastatic HER2-negative breast cancer who are candidates for a PARP inhibitor are offered germline BRCA1/2 testing.",
+    "source_ids": [
+      "S16",
+      "S17",
+      "S14"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S16",
+        "locator": "Abstract, Recommendations"
+      },
+      {
+        "source_id": "S17",
+        "locator": "Abstract, Recommendations"
+      },
+      {
+        "source_id": "S14",
+        "locator": "Breast rows, BRACAnalysis CDx: olaparib 2018-01-12, talazoparib 2018-10-16"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Recurrent or metastatic HER2-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-RECURRENCE-POST-OR-OVER-50",
+    "statement": "After menopause or over age 50, recurrence assays may guide chemotherapy decisions with 0 to 3 positive nodes.",
+    "source_ids": [
+      "S4"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S4",
+        "locator": "files/recurrence_assays_kb.json#/guideline_rules/asco_2022_S4/postmenopausal_or_over50"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Early hormone-receptor-positive, HER2-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-NICE-N1-MENOPAUSE",
+    "statement": "With 1 to 3 positive nodes, NICE lists EndoPredict, Oncotype DX and Prosigna as options after menopause, not before it, and does not recommend MammaPrint.",
+    "source_ids": [
+      "S5"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S5",
+        "locator": "files/recurrence_assays_kb.json#/guideline_rules/nice_htg719_S5/nodes_1_to_3"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": "England and Wales",
+    "population": "Early hormone-receptor-positive, HER2-negative breast cancer with 1 to 3 positive nodes",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-PDL1-TNBC",
+    "statement": "PD-L1 testing guides pembrolizumab with chemotherapy in metastatic triple-negative breast cancer.",
+    "source_ids": [
+      "S16",
+      "S14"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S16",
+        "locator": "Abstract, Recommendations"
+      },
+      {
+        "source_id": "S14",
+        "locator": "Breast rows, PD-L1 IHC 22C3 pharmDx, CPS 10 or more: 2020-11-13"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Metastatic triple-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-ESR1-FIRST-LINE",
+    "statement": "An ESR1 mutation detected in blood during first-line aromatase inhibitor plus CDK4/6 inhibitor treatment is the indication for camizestrant with a CDK4/6 inhibitor. Trial patients had at least 6 months of treatment and no progression.",
+    "source_ids": [
+      "S15",
+      "S23"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S15",
+        "locator": "Indication, companion diagnostic and trial design"
+      },
+      {
+        "source_id": "S23",
+        "locator": "Abstract, Methods"
+      }
+    ],
+    "claim_type": "REGULATORY_INDICATION",
+    "jurisdiction": "United States",
+    "population": "Metastatic hormone-receptor-positive, HER2-negative breast cancer on first-line treatment",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-ESR1-INTERVAL",
+    "statement": "The camizestrant trial tested blood for ESR1 every 2 to 3 months. No guideline states an interval.",
+    "source_ids": [
+      "S23"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S23",
+        "locator": "Abstract, Methods"
+      }
+    ],
+    "claim_type": "TIMING_REQUIREMENT",
+    "jurisdiction": null,
+    "population": "Metastatic hormone-receptor-positive, HER2-negative breast cancer on first-line treatment",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-ESR1-PROGRESSION",
+    "statement": "ESR1 is assessed when the cancer progresses after hormone therapy, with blood preferred.",
+    "source_ids": [
+      "S22",
+      "S14"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S22",
+        "locator": "HR-positive, HER2-negative section, ESR1"
+      },
+      {
+        "source_id": "S14",
+        "locator": "Breast rows, ESR1 in plasma: elacestrant, imlunestrant, vepdegestrant"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Metastatic hormone-receptor-positive, HER2-negative breast cancer that has progressed",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-PI3K-PATHWAY",
+    "statement": "PIK3CA, AKT1 and PTEN alterations guide inavolisib, capivasertib and alpelisib combinations.",
+    "source_ids": [
+      "S16",
+      "S14",
+      "S22"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S16",
+        "locator": "Abstract, Recommendations (PIK3CA)"
+      },
+      {
+        "source_id": "S14",
+        "locator": "Breast rows, PIK3CA and PIK3CA/AKT1/PTEN (2023-11-16)"
+      },
+      {
+        "source_id": "S22",
+        "locator": "HR-positive, HER2-negative section, PIK3CA, AKT1 and PTEN"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Metastatic hormone-receptor-positive, HER2-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-BLOOD-NEGATIVE-TISSUE",
+    "statement": "A negative or inconclusive tumour DNA result in blood is confirmed on tissue.",
+    "source_ids": [
+      "S18",
+      "S16"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S18",
+        "locator": "Abstract, Recommendations"
+      },
+      {
+        "source_id": "S16",
+        "locator": "Abstract, Recommendations"
+      }
+    ],
+    "claim_type": "MODALITY_REQUIREMENT",
+    "jurisdiction": null,
+    "population": "Solid tumours",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-BROAD-PANEL",
+    "statement": "Tumour sequencing is recommended in advanced breast cancer, and MSI, TMB, NTRK and RET findings are companion markers for drugs approved in any solid tumour.",
+    "source_ids": [
+      "S19",
+      "S14"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S19",
+        "locator": "Abstract, Recommendations"
+      },
+      {
+        "source_id": "S14",
+        "locator": "Solid-tumour rows, MSI-H, TMB, NTRK and RET"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Metastatic breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-MRD-NOT-ENDORSED",
+    "statement": "ASCO does not endorse tumour DNA blood tests for finding residual disease or monitoring for recurrence.",
+    "source_ids": [
+      "S24",
+      "S18"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S24",
+        "locator": "Key takeaways"
+      },
+      {
+        "source_id": "S18",
+        "locator": "Abstract, Recommendations"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Solid tumours after treatment",
     "evidence_rating": null,
     "recommendation_strength": null,
     "review_status": "AUTHOR_REVIEWED",

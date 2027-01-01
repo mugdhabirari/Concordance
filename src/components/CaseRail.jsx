@@ -10,7 +10,7 @@ export default function CaseRail({ cases, activeId, onSelect, onNew, onDelete })
         </button>
       </div>
       {cases.length === 0 ? (
-        <p className="case-rail-empty">No saved patients yet. Load the D1 example or start typing.</p>
+        <p className="case-rail-empty">No saved patients yet. Try an example or start typing.</p>
       ) : (
         <ul className="case-list">
           {cases.map((row) => (

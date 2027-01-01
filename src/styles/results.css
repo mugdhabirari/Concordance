@@ -1,0 +1,53 @@
+/* Results screen. Kept apart from index.css so the visual refresh can land on its own. */
+
+.results .patient-summary { margin-bottom: var(--s3); }
+.results .ps-name { font-size: 18px; margin-bottom: var(--s2); }
+.rv-mrn { margin-left: var(--s3); font-weight: 400; font-size: 13px; color: var(--ink-2); }
+.rv-facts { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin: 0; padding: 0; font-size: 14px; color: var(--ink-2); }
+
+.rv-headline {
+  margin: 0 0 var(--s5); padding: var(--s4); border-radius: var(--radius);
+  background: #1f2430; color: #fff; font-size: 19px; font-weight: 600; line-height: 1.35;
+}
+.rv-headline.is-incomplete { background: #4a3a12; }
+
+.rv-group { --tone: var(--ink-3); margin-bottom: var(--s5); }
+.rv-missing { --tone: var(--bad); }
+.rv-repeat { --tone: var(--company); }
+.rv-cant_tell, .rv-not_covered { --tone: var(--indeterminate); }
+.rv-waiting { --tone: var(--accent); }
+.rv-done { --tone: var(--ok); }
+.rv-group-title { font-size: 15px; color: var(--tone); margin-bottom: var(--s2); }
+.rv-count { font-weight: 500; color: var(--ink-2); margin-left: var(--s1); }
+
+.rv-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.rv-item { padding: var(--s3) var(--s4); }
+.rv-item + .rv-item { border-top: 1px solid var(--line-2); }
+.rv-test { font-size: 16px; }
+.rv-note { font-weight: 400; color: var(--ink-2); }
+.rv-reason { margin: var(--s1) 0 0; font-size: 15px; max-width: 75ch; }
+.rv-sample { margin: var(--s1) 0 0; font-size: 13px; color: var(--ink-2); }
+
+.rv-more { margin-top: var(--s2); font-size: 13px; }
+.rv-more > summary, .rv-quiet > summary { cursor: pointer; color: var(--accent); width: fit-content; padding: var(--s1) 0; }
+.rv-sources { margin: var(--s2) 0 0; padding-left: var(--s4); display: grid; gap: var(--s1); }
+.rv-sources a { color: var(--accent); overflow-wrap: anywhere; }
+.rv-quiet { margin-bottom: var(--s5); }
+.rv-quiet .rv-group { margin: var(--s3) 0 0; }
+
+.rv-compare { overflow-x: auto; margin-top: var(--s2); }
+.rv-compare table { border-collapse: collapse; min-width: 560px; width: 100%; }
+.rv-compare caption { text-align: left; color: var(--ink-2); padding-bottom: var(--s2); }
+.rv-compare th, .rv-compare td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line-2); font-weight: 400; }
+.rv-compare thead th { color: var(--ink-2); font-weight: 600; }
+.rv-compare tbody th { font-weight: 600; }
+
+.intake-examples { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-bottom: var(--s5); }
+.intake-examples-label { font-size: 13px; color: var(--ink-2); }
+.intake-examples .btn-example { font-size: 13px; padding: 6px 12px; background: var(--surface); }
+
+@media (max-width: 760px) {
+  .app-shell { flex-direction: column; }
+  .case-rail { width: 100%; border-right: none; border-bottom: 1px solid var(--line); }
+  .field-grid { grid-template-columns: 1fr; }
+}

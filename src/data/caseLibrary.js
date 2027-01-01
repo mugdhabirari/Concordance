@@ -1,6 +1,7 @@
 // Local case file — multiple patients in this browser. Catalog scalars only.
 
 import { serializePatient } from './sessionPersist.js'
+import { upgradeSavedPatient } from './upgradeSavedPatient.js'
 
 export const CASES_KEY = 'concordance.cases'
 export const ACTIVE_CASE_KEY = 'concordance.activeCase'
@@ -48,7 +49,7 @@ export function listCases(storage = defaultStorage()) {
       .map((row) => ({
         id: row.id,
         updatedAt: typeof row.updatedAt === 'number' ? row.updatedAt : 0,
-        patient: serializePatient(row.patient || {}),
+        patient: serializePatient(upgradeSavedPatient(row.patient || {})),
       }))
       .sort((a, b) => b.updatedAt - a.updatedAt)
   } catch {

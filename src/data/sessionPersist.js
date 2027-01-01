@@ -2,6 +2,7 @@
 // unknown stays unknown — never coerced to false.
 
 import { FIELD_CATALOG } from './patientModel.js'
+import { upgradeSavedPatient } from './upgradeSavedPatient.js'
 
 export const PATIENT_STORAGE_KEY = 'concordance.patient'
 
@@ -39,7 +40,7 @@ export function loadPatient(storage = defaultStorage()) {
     if (!raw) return null
     const parsed = JSON.parse(raw)
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
-    return serializePatient(parsed)
+    return serializePatient(upgradeSavedPatient(parsed))
   } catch {
     return null
   }

@@ -23,15 +23,14 @@ export {
 
 export { recurrenceAssaysKb, breastCancerKb }
 
-// The recurrence-assay KB is the authoritative source for D1 (Tier 1).
-// Its sources map (S1..S6) is the provenance catalog every D1 statement cites.
+// Source descriptions used by the recurrence-assay records.
 export const KB_SOURCES = recurrenceAssaysKb.meta.sources
 
-// Snapshot / version stamp, surfaced on every session output (spec §9.7).
+// Snapshot / version stamp, surfaced on every session output.
 export const KB_VERSION = {
   recurrence_assays: recurrenceAssaysKb.meta.snapshot_date,
   breast_cancer: breastCancerKb.meta.snapshot,
-  spec: 'concordance_decision_logic_v2 (v2.1, July 2026)',
+  spec: 'test table (src/engine/testTable.js, December 2026)',
   evidence: EVIDENCE_KB_SNAPSHOT.kb_version,
   evidence_review_status: EVIDENCE_KB_SNAPSHOT.review_status,
 }

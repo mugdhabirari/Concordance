@@ -1,7 +1,7 @@
 {
   "meta": {
     "tumor_type": "Breast cancer",
-    "snapshot": "mid-2026",
+    "snapshot": "mid-2026; ESR1 entry updated 2026-12-31",
     "sources": [
       "NCCN Breast Cancer Guidelines (living)",
       "ASCO - Biomarkers for Systemic Therapy in Metastatic Breast Cancer (and updates)",
@@ -72,13 +72,13 @@
       "id": "esr1",
       "gene": "ESR1",
       "alteration": "acquired mutation",
-      "setting": "metastatic HR+/HER2- (at progression)",
+      "setting": "metastatic HR+/HER2- (during first-line treatment and at progression)",
       "prevalence": "up to ~40% post-AI",
       "detects": "acquired ESR1 mutations emerging under endocrine-therapy pressure",
-      "decision": "Directs to ESR1-targeted endocrine therapy after progression.",
-      "agents": ["elacestrant"],
+      "decision": "Directs to ESR1-targeted endocrine therapy, before or after progression.",
+      "agents": ["camizestrant + CDK4/6 inhibitor (mutation found during first-line AI + CDK4/6 inhibitor)", "elacestrant", "imlunestrant", "vepdegestrant"],
       "modality": ["ctDNA preferred"],
-      "timing": "at progression",
+      "timing": "from month 6 of first-line AI + CDK4/6 inhibitor (FDA, Sept 2026), and at progression",
       "status": "recommended",
       "caveat": "Emergent/subclonal - timing and ctDNA specimen matter."
     },
@@ -161,7 +161,7 @@
     {
       "id": "D",
       "when": {"stage": "metastatic", "subtype": "HR+/HER2-"},
-      "recommend": ["NGS (tissue or ctDNA): PIK3CA + AKT pathway", "germline BRCA", "ESR1 (ctDNA) at progression"],
+      "recommend": ["NGS (tissue or ctDNA): PIK3CA + AKT pathway", "germline BRCA", "ESR1 (ctDNA) during first-line AI + CDK4/6 inhibitor and at progression"],
       "flag": "if ctDNA negative for PIK3CA, reflex to tissue"
     },
     {

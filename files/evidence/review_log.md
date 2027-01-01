@@ -93,3 +93,43 @@ or the Prosigna stance — belongs to a guideline update, not to this pass.
   for Prosigna in node-positive disease. Reword on the next pass.
 - **D2 germline criteria** still need a current NCCN Genetic/Familial
   High-Risk Assessment version before implementation (spec §8.1).
+
+## 2026-12-31 — Test table sources (S14–S24) and corrections (CON-021)
+
+The D1–D7 rules were retired and replaced by the test table. Each row now has a rule, claims
+and sources. Eleven sources were added: the FDA companion diagnostic list (S14), the FDA
+camizestrant approval (S15), ASCO metastatic biomarkers 2022 (S16), ASCO-SSO germline testing
+2024 (S17), ASCO tumour DNA in blood 2026 (S18), ESMO tumour sequencing 2024 (S19), two NCCN
+patient guides (S20, S21), a secondary summary of NCCN v4.2026 (S22), the SERENA-6 trial (S23)
+and a secondary summary of S18 (S24).
+
+**What was actually read.** S16–S19 and S23 as abstracts, S20 and S21 in part, S14 and S15 on
+the FDA's own pages, S22 and S24 as secondary summaries. `VERIFIED` means the citation was
+checked. It does not mean the full text was read.
+
+### Corrections made
+
+- **NICE, Prosigna, 1–3 positive nodes:** was `not_recommended`. HTG719 lists EndoPredict,
+  Oncotype DX and Prosigna as options after menopause, and none of them before it. The matrix
+  now splits by menopause. This closes the open item from 2026-11-13, and the key is renamed
+  from `nice_dg58_S5` to `nice_htg719_S5`.
+- **ASCO, Breast Cancer Index, 1–3 positive nodes:** was `not_addressed`. ASCO 2022 includes it
+  with 0–3 positive nodes after menopause or over 50.
+- **ESR1:** was "at progression" only. The FDA approval of 4 September 2026 adds testing during
+  first-line aromatase inhibitor plus CDK4/6 inhibitor treatment.
+- **Inherited BRCA1/2:** the superseded v2 specification used age 50 or under. ASCO-SSO 2024 says
+  65 or under.
+
+### Still open
+
+- `CLM-PROSIGNA-PROGNOSTIC` and `CLM-D1-NODE-LIMIT` reach their review date today. OPTIMA
+  (S10) has not been rechecked in this pass, so both stand unchanged: the table still says a
+  recurrence score is not supported with 4 or more positive nodes.
+- The ESR1 repeat interval of 3 months comes from how often the trial tested. No guideline
+  interval was found.
+- "Limited" family history over age 65 is treated as enough to check inherited BRCA1/2. ASCO-SSO
+  leaves this to judgement and gives no threshold in its abstract.
+- ASCO-SSO also supports inherited testing after treatment has finished, for people diagnosed at
+  65 or younger. The table has no row for that yet.
+- ESMO published a new early breast cancer guideline (10.1016/j.annonc.2026.11.003). Not read yet.
+- Every row needs checking against full guideline text, then review by a breast oncologist.

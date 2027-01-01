@@ -21,11 +21,12 @@ export const OPTION_LABELS = {
   not_done: 'Not done',
   // node status
   micrometastasis: 'Micrometastasis',
-  '1_to_3': '1–3 nodes',
-  '4_plus': '4+ nodes',
+  '1_to_3': '1–3 positive',
+  '4_plus': '4 or more positive',
   // setting
   early_operable: 'Early / operable',
   locally_advanced: 'Locally advanced',
+  local_recurrence: 'Came back in the breast or nearby nodes',
   metastatic: 'Metastatic',
   // specimen
   core_biopsy: 'Core biopsy',
@@ -59,6 +60,21 @@ export const OPTION_LABELS = {
   feasible: 'Feasible',
   not_feasible: 'Not feasible',
   uncertain: 'Uncertain',
+  // state of a test
+  ordered: 'Ordered',
+  on_file: 'Result on file',
+  failed: 'Sample failed',
+  no_mutation: 'Result: no mutation',
+  mutation_found: 'Result: mutation found',
+  blood: 'Blood',
+  // chemotherapy decision
+  open: 'Still being decided',
+  given: 'Already given or decided',
+  ruled_out: 'Ruled out',
+  // metastatic treatment
+  not_started: 'Not started',
+  on_first_treatment: 'On first treatment, scans stable',
+  progressed: 'Cancer has progressed',
   // sex
   female: 'Female',
   male: 'Male',
@@ -70,31 +86,24 @@ export function optionLabel(value) {
   return OPTION_LABELS[value] || String(value)
 }
 
-// Display a decision status token.
-export const STATUS_LABEL = {
-  PENDING: 'Confirmed pending',
-  POTENTIALLY_PENDING: 'Potentially pending',
-  NEEDS_INFORMATION: 'Needs information',
-  RESOLVED: 'Resolved',
-  NOT_APPLICABLE: 'Not applicable',
-  INDETERMINATE: 'Indeterminate',
-  CLOSED_BY_UTILITY: 'Closed — decision not open',
-  OUTSIDE_SCOPE: 'Outside current scope',
+export const VERDICT_LABEL = {
+  MISSING: 'Missing',
+  REPEAT: 'Repeat or finish',
+  CANT_TELL: 'Can’t tell yet',
+  WAITING: 'Waiting for a result',
+  DONE: 'Done',
+  NOT_NEEDED: 'Not needed for this patient',
+  NOT_COVERED: 'Not covered yet',
+  NOT_YET_RECOMMENDED: 'Not yet recommended',
 }
 
-export const ELIGIBILITY_LABEL = {
-  ELIGIBLE: 'Eligible',
-  NOT_ELIGIBLE: 'Not eligible',
-  INDETERMINATE: 'Indeterminate',
-  NOT_IMPLEMENTED: 'Detailed guidance not implemented',
-}
-
-export const FIT_LABEL = {
-  recommended: 'Recommended',
+// A guideline's position on one recurrence test, for this patient.
+export const POSITION_LABEL = {
+  recommended: 'May be used',
+  option: 'An option',
+  option_if_intermediate_risk: 'An option if risk is intermediate',
   not_recommended: 'Not recommended',
-  inconclusive: 'Inconclusive',
-  option_if_intermediate_risk: 'Option if intermediate risk',
-  not_addressed: 'Not addressed',
-  not_applicable: 'Not applicable',
-  indeterminate: 'Indeterminate',
+  inconclusive: 'Evidence inconclusive',
+  not_addressed: 'No position recorded',
+  indeterminate: 'Needs menopausal status',
 }

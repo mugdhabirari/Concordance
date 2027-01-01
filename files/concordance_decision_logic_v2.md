@@ -1,3 +1,7 @@
+> **Superseded on 2026-12-31 (CON-021).** The D1–D7 logic below is no longer used. The current
+> logic is the test table in `src/engine/testTable.js` with its evidence in `files/evidence/`.
+> This file is kept for history.
+
 # Concordance — Decision Logic Specification
 ### Molecular test completeness at the point of order
 

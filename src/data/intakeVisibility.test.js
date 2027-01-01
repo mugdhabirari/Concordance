@@ -2,50 +2,53 @@ import { describe, it, expect } from 'vitest'
 import { createPatient, FIELD_CATALOG, isUnknown } from './patientModel.js'
 import { visibleFieldKeys, visibleGroups } from './intakeVisibility.js'
 
-describe('T7 — intake: no pre-selected defaults', () => {
-  it('every non-identity field is UNKNOWN on load', () => {
-    const p = createPatient()
-    const clinical = FIELD_CATALOG.filter((f) => !(f.displayOnly && f.type !== 'enum'))
-    for (const f of clinical) expect(isUnknown(p[f.key])).toBe(true)
-  })
-})
+const confirmed = { diagnosis_confirmed: true, er_status: 'positive', pr_status: 'positive', her2_status: 'negative' }
+const shown = (fields) => visibleFieldKeys(createPatient(fields))
 
-describe('T7 — progressive disclosure', () => {
-  it('before a confirmed diagnosis, only core routing fields show', () => {
-    const keys = visibleFieldKeys(createPatient())
-    expect(keys.has('setting')).toBe(true)
-    expect(keys.has('er_status')).toBe(true)
-    // decision-specific fields hidden until routing is known
-    expect(keys.has('recurrence_assay_ordered')).toBe(false)
-    expect(keys.has('esr1_tested_this_progression')).toBe(false)
-    expect(keys.has('germline_testing_done')).toBe(false)
+describe('intake form', () => {
+  it('starts with every clinical answer unknown', () => {
+    const patient = createPatient()
+    for (const field of FIELD_CATALOG.filter((f) => !(f.displayOnly && f.type !== 'enum'))) {
+      expect(isUnknown(patient[field.key])).toBe(true)
+    }
   })
 
-  it('early-operable + confirmed diagnosis reveals the D1 domain (not the metastatic one)', () => {
-    const keys = visibleFieldKeys(createPatient({ diagnosis_confirmed: true, setting: 'early_operable' }))
-    expect(keys.has('histologic_grade')).toBe(true)
-    expect(keys.has('recurrence_assay_ordered')).toBe(true)
-    expect(keys.has('germline_testing_done')).toBe(true) // D2 applies in every setting
-    expect(keys.has('esr1_tested_this_progression')).toBe(false) // metastatic-only
+  it('opens short: five questions until the diagnosis is confirmed', () => {
+    expect([...shown({})]).toEqual(['patient_name', 'mrn', 'age', 'diagnosis_confirmed', 'setting'])
   })
 
-  it('metastatic + confirmed diagnosis reveals the D3–D7 domain', () => {
-    const keys = visibleFieldKeys(createPatient({ diagnosis_confirmed: true, setting: 'metastatic' }))
-    expect(keys.has('her2_reassessed_for_low')).toBe(true)
-    expect(keys.has('esr1_tested_this_progression')).toBe(true)
-    expect(keys.has('pdl1_done')).toBe(true)
-    expect(keys.has('recurrence_assay_ordered')).toBe(false) // early-only
+  it('asks about a test only when the patient’s situation calls for it', () => {
+    const surgery = shown({ ...confirmed, setting: 'early_operable', invasive: true, surgery_done: true, completed_5yr_endocrine: false })
+    expect(surgery.has('test_recurrence')).toBe(true)
+    expect(surgery.has('test_brca')).toBe(true)
+    expect(surgery.has('test_esr1')).toBe(false)
+
+    const metastatic = shown({ ...confirmed, setting: 'metastatic', metastatic_treatment_status: 'on_first_treatment' })
+    expect(metastatic.has('test_esr1')).toBe(true)
+    expect(metastatic.has('test_recurrence')).toBe(false)
+    expect(metastatic.has('test_pdl1')).toBe(false)
   })
 
-  it('subtype is never a field (it is derived)', () => {
-    expect(FIELD_CATALOG.some((f) => f.key === 'subtype')).toBe(false)
-    const groups = visibleGroups(createPatient({ diagnosis_confirmed: true, setting: 'metastatic' }))
-    const allKeys = groups.flatMap((g) => g.fields.map((f) => f.key))
-    expect(allKeys).not.toContain('subtype')
+  it('asks for a date only once there is a test to date', () => {
+    const base = { ...confirmed, setting: 'metastatic', metastatic_treatment_status: 'on_first_treatment' }
+    expect(shown({ ...base, test_esr1: 'not_done' }).has('esr1_test_date')).toBe(false)
+    expect(shown({ ...base, test_esr1: 'no_mutation' }).has('esr1_test_date')).toBe(true)
   })
 
-  it('empty groups drop out', () => {
-    const groups = visibleGroups(createPatient())
-    for (const g of groups) expect(g.fields.length).toBeGreaterThan(0)
+  it('never asks for the cancer type, which is worked out from ER, PR and HER2', () => {
+    expect(FIELD_CATALOG.some((field) => field.key === 'subtype')).toBe(false)
+  })
+
+  it('never shows the older answers the checker no longer reads', () => {
+    for (const setting of ['early_operable', 'locally_advanced', 'metastatic']) {
+      const keys = shown({ ...confirmed, setting, metastatic_treatment_status: 'progressed', surgery_done: true })
+      for (const old of ['recurrence_assay_ordered', 'germline_testing_done', 'somatic_ngs_done', 'chemotherapy_feasibility']) {
+        expect(keys.has(old)).toBe(false)
+      }
+    }
+  })
+
+  it('drops empty groups', () => {
+    for (const group of visibleGroups(createPatient())) expect(group.fields.length).toBeGreaterThan(0)
   })
 })

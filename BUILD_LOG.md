@@ -399,3 +399,17 @@ requires human review.** Specifically:
   sourced (or should be narrowed with sourced criteria).
 - Promoting any D2–D7 decision from Tier 2 to Tier 1 is a knowledge-base sourcing task, not
   an engineering one (§1.1).
+
+## 2026-12-31 — CON-021: test table, tree and four checks
+
+Replaced the D1–D7 modules. Everything medical is now a row in `src/engine/testTable.js`; the
+checker runs the same four checks on each row and names no test.
+
+- `npm test`: **178 passing across 9 files** (run in the Los Angeles and Kolkata time zones).
+- `npm run build`: clean.
+- Before this change `master` had 2 failing tests: the November source pass used status and type
+  names (`VERIFIED`, `REGULATORY_CLEARANCE`, `CLINICAL_TRIAL`) that the validator did not know.
+- Judgment calls: one clinician-stated `chemotherapy_decision` field replaces five older fields;
+  ESR1 repeats after 3 months (placeholder); "limited" family history over 65 counts as enough
+  to check inherited BRCA1/2; the old ECOG 3 or above cut-off was dropped because it had no source.
+- Not clinically reviewed. See `files/evidence/review_log.md` for what was read and what is open.
