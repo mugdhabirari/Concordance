@@ -133,3 +133,33 @@ checked. It does not mean the full text was read.
   65 or younger. The table has no row for that yet.
 - ESMO published a new early breast cancer guideline (10.1016/j.annonc.2026.11.003). Not read yet.
 - Every row needs checking against full guideline text, then review by a breast oncologist.
+
+## 2027-01-01: lung cancer (CON-026)
+
+Sources S25–S39 added. S14 (FDA test list) and S18 (ASCO on tumour DNA in blood) are also used.
+
+**What was actually read.** S25, S26, S29 and S30 through a page-reading tool, S27, S28 and S37 as secondary
+summaries, S31–S35 and S38 as search extracts, S36 as abstract plus a search of the paper. S39 could not be opened
+and was read through S28. The full NCCN and ASCO texts were not read.
+
+### Corrected during the recheck, before anything was built
+
+- **HER2 protein:** the draft asked everyone for it after chemotherapy or immunotherapy. NCCN recommends it for
+  non-squamous types once the cancer grows after starting treatment, and decides case by case for squamous. It now also
+  applies after a targeted drug, and squamous has its own row.
+- **MET protein:** now also applies after a targeted drug. The approval is for any earlier systemic treatment.
+- **Genes before immunotherapy:** the draft said starting early could make later treatment more toxic. The sources
+  read say immunotherapy works less well in these cancers, so the wording follows that.
+- **Blood in stage I to III:** the sample line now says blood does not replace tissue.
+- **RET around surgery:** confirmed by the NCCN summary and by a phase III trial in stage IB to IIIA (S38).
+
+### Still open
+
+- Stopping once one gene change is found is a design choice. 24 of 466 tumours with a change had two (S36).
+- MET protein is not asked for with an EGFR change, because the trial excluded those patients. The FDA's approved
+  wording does not repeat that limit.
+- The S28 summary asks for broad testing in all non-small cell lung cancer without naming squamous.
+- S30 reports that ESMO 2025 uses stage IB to IIIC for EGFR and stage II to IIIA for ALK. The table follows NCCN.
+- A DNA-only report can miss gene fusions. The form does not ask whether RNA was tested.
+- Not covered: small cell lung cancer, and cancer that comes back only in the chest.
+- Every row needs checking against full guideline text, then review by a lung oncologist.

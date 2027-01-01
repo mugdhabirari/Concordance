@@ -69,7 +69,7 @@ function judge(row, patient, context) {
   if (counts && counts.ok !== true && settled) return settled
   if (counts?.ok === false) return [V.REPEAT, counts.why]
   if (counts?.ok === TRI_UNKNOWN) return [V.CANT_TELL, needed(counts.need)]
-  return [V.DONE, DONE_TEXT[result.value] || 'Result on file.']
+  return [V.DONE, counts?.note || DONE_TEXT[result.value] || 'Result on file.']
 }
 
 export function checkTests(patient, context, { table, notYet }) {

@@ -1,7 +1,7 @@
 # Concordance
 
 **Molecular test completeness at the point of order.** A clinical decision-support
-concept for breast-cancer molecular test ordering.
+concept for molecular test ordering in breast and lung cancer.
 
 > **The question it answers:** for every test that matters, should this patient
 > have this result by now, and do they?
@@ -69,6 +69,8 @@ Each test ends in one plain answer: done, missing, repeat, waiting, not needed,
 or can't tell (with the name of the missing fact). Several tests can be open at
 once.
 
+**Breast cancer**
+
 | Where the patient is | Tests checked |
 |---|---|
 | New diagnosis | ER, PR and HER2 · inherited BRCA1/2 |
@@ -78,8 +80,23 @@ once.
 | Metastatic, on first treatment | ESR1 in blood · inherited BRCA1/2 · broad DNA panel |
 | Metastatic, progressed | ESR1 in blood · PIK3CA, AKT1 and PTEN · HER2-low · inherited BRCA1/2 · broad DNA panel |
 
-**The medicine is data, not code.** All of it sits in
-[`src/cancers/breast/testTable.js`](./src/cancers/breast/testTable.js). When a guideline
+**Lung cancer** (non-small cell)
+
+| Where the patient is | Tests checked |
+|---|---|
+| Can be removed by surgery, stage IB to IIIB | EGFR, ALK and RET · PD-L1 |
+| Stage III, cannot be removed | EGFR |
+| Metastatic, starting treatment | Ten-gene panel · PD-L1 |
+| Metastatic, on treatment | Ten-gene panel, if it was never finished |
+| Progressed on a targeted drug | Gene test again · new biopsy · MET protein · HER2 protein |
+| Progressed after chemotherapy or immunotherapy | Ten-gene panel, if never finished · MET protein · HER2 protein · PD-L1 |
+
+Lung is checked **gene by gene**. A report that covers only EGFR and ALK is on
+file but not finished, and the result names the genes still missing.
+
+**The medicine is data, not code.** All of it sits in one table per cancer:
+[breast](./src/cancers/breast/testTable.js) and
+[lung](./src/cancers/lung/testTable.js). When a guideline
 changes, a row changes and the engine doesn't. Example: in September 2026 the
 FDA approved camizestrant for ESR1 mutations found during first treatment. One
 added row turns "nothing missing" into "repeat ESR1" for a patient already in
@@ -87,17 +104,18 @@ the system, and a test in this repo proves it.
 
 **Cancers are kept apart.** The form asks which cancer first. Each cancer has its
 own questions, tree and test table, and every patient and result carries its name,
-because the same test can mean different things in different cancers. Breast is the
-only one covered so far. Choosing another gives "not covered", never an all-clear.
+because the same test can mean different things in different cancers. HER2 sets the
+type of a breast cancer, but in lung it is one of ten genes to look for. Choosing a
+cancer without a table gives "not covered", never an all-clear.
 
-The app ships with five invented patients, saves patients in the browser, and
+The app ships with ten invented patients, saves patients in the browser, and
 prints.
 
 ---
 
 ## Evidence you can check
 
-The evidence registry (`files/evidence/`) holds **24 sources**: NCCN, ASCO,
+The evidence registry (`files/evidence/`) holds **39 sources**: NCCN, ASCO,
 ESMO and NICE guidelines, the FDA companion diagnostic list and approvals, and
 the landmark trials. Each carries its URL or DOI, the date it was checked, and
 what was actually read. Several guidelines were read only as abstracts or
@@ -143,7 +161,7 @@ npm run coverage  # tests with coverage report
 
 Vitest covers every row's boundaries, and two checks worth knowing about:
 
-- 1,500 made-up patients are run with each answer blanked in turn. No open test
+- 1,500 made-up patients per cancer are run with each answer blanked in turn. No open test
   may disappear, and the headline may never read as all clear.
 - Whatever the checker still needs, the form must be asking for, and a question
   the form hides may never change the answer.
@@ -157,7 +175,7 @@ Run `npm test` for the current count.
 ```text
 src/
   cancers/                one folder per cancer, nothing medical shared
-    breast/               its questions, tree, test table and examples
+    breast/, lung/        its questions, tree, test table and examples
   engine/                 shared engine (no React, no I/O), names no cancer or test
     checker.js            the same four checks on every row
     history.js            reads a test's state from the patient record
@@ -175,15 +193,18 @@ files/
 
 ## What's deliberately not done
 
-No oncologist has reviewed the test table. Until one has, this is a design to
+No oncologist has reviewed either test table. Until one has, this is a design to
 test on invented patients.
 
 - **Not covered yet, and the app says so:** non-invasive cancer (DCIS), cancer
   that came back only in the breast or nearby nodes, and recurrence scores in
-  locally advanced cancer.
+  locally advanced cancer. In lung: small cell lung cancer.
 - **Not in the table yet:** Ki-67, PALB2 and other inherited genes, retesting
   when cancer remains after treatment given before surgery, and drug-safety
   tests.
+- **Design choice without a guideline behind it:** once one gene change is found in
+  lung cancer, the remaining genes are not chased. In one study 24 of 466 tumours
+  with a change had two.
 - **Placeholder:** ESR1 is flagged for repeat after 3 months, from how often the
   trial tested. No guideline states an interval.
 - **Left out of this version:** the combined order list by sample, tissue

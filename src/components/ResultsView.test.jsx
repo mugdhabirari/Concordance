@@ -21,7 +21,7 @@ describe('results screen', () => {
 
   it.each(EXAMPLE_PATIENTS.map((example) => [example.id]))('shows no internal codes for %s', (id) => {
     const text = words(render(createExamplePatient(id, today)))
-    expect(text).not.toMatch(/\b(D[1-7]|R-0|G-\d|E1-\d|S\d{1,2}|ROW-[A-Z]|CLM-[A-Z]|TIER|[A-Z]+_[A-Z_]+)\b/)
+    expect(text).not.toMatch(/\b(D[1-7]|R-0|G-\d|E1-\d|S\d{1,2}|(ROW|LUNG|CLM)-[A-Z]+|TIER|[A-Z]+_[A-Z_]+)\b/)
   })
 
   it('compares recurrence tests without hiding the disagreement', () => {
@@ -34,6 +34,15 @@ describe('results screen', () => {
   it('links every source', () => {
     const html = render(createExamplePatient('on-first-treatment', today))
     expect(html).toContain('href="https://www.fda.gov/drugs/cancer-approvals/')
+  })
+
+  it('a lung result carries the lung label, its stage and the named genes', () => {
+    const early = words(render(createExamplePatient('lung-before-surgery', today)))
+    expect(early).toContain('Lung cancer')
+    expect(early).toContain('Stage: II')
+    expect(early).not.toContain('Breast cancer')
+    expect(words(render(createExamplePatient('lung-two-genes', today)))).toContain('HER2 (ERBB2) and NRG1')
+    expect(words(render(createExamplePatient('lung-egfr-progressed', today)))).toContain('Gene change: EGFR')
   })
 
   it('an empty record says what is needed, never that nothing is missing', () => {

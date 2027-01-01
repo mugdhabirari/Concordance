@@ -4,9 +4,8 @@ This file provides repository guidance for coding assistants working on Concorda
 
 ## What this is
 
-Concordance is a molecular-test completeness checker for oncologists. It covers breast cancer
-so far, and is built so each cancer is a separate folder. For each
-test that matters it asks: should this patient have this result by now, and do they? It is
+Concordance is a molecular-test completeness checker for oncologists. It covers breast
+cancer and non-small cell lung cancer, each in its own folder. For each test that matters it asks: should this patient have this result by now, and do they? It is
 an educational concept, not a clinical tool and not for use in patient care.
 
 The earlier D1–D7 decision modules were replaced in CON-021 by one test table, one tree and
@@ -46,7 +45,7 @@ npm test          # Vitest suite
 npm run coverage  # Vitest with V8 coverage
 ```
 
-The latest documented verification on 2026-12-31 is 194 passing tests across 11 test files.
+The latest documented verification on 2027-01-01 is 274 passing tests across 14 test files.
 Treat this as a dated result rather than a permanent invariant; rerun the suite after code
 changes.
 
@@ -94,6 +93,7 @@ src/
       testTable.js              ITS TEST TABLE
       recurrenceAssays.js       ASCO and NICE positions side by side
       examples.js               five invented patients
+    lung/                       the same parts; lung_ in front of every question name
   engine/                       shared by every cancer, names none of them
     checker.js                  the same four checks on every row
     conditions.js               yes, no(reason), unsure(what is needed)
@@ -194,7 +194,7 @@ Rows are independent, so several tests can be open at once. Everything runs agai
 check, because one result can open the next question.
 
 `NOT_COVERED` marks situations the table does not handle yet (DCIS, cancer back only in the
-breast or nearby nodes, recurrence scores in locally advanced cancer).
+breast or nearby nodes, recurrence scores in locally advanced cancer, small cell lung cancer).
 `NOT_YET_RECOMMENDED` shows a test with the reason it is not suggested (MRD).
 
 To add a test or follow a new guideline:
@@ -210,6 +210,11 @@ To add a cancer:
    carries the cancer it belongs to.
 3. List it in `src/cancers/index.js`. Add tests for its own boundaries.
 
+In lung cancer a gene report counts only for the genes ticked in `lung_genes_reported`, and nothing
+ticked means unknown. Once one gene change is found the rest are not chased: a design choice, not a
+guideline rule (`CLM-LUNG-ONE-DRIVER`). Rows for squamous cancer are separate because NCCN decides
+them case by case; keep both positions visible.
+
 The ESR1 repeat interval (3 months) is a placeholder taken from trial practice. No guideline
 states one.
 
@@ -221,7 +226,7 @@ executable rule IDs to claims; `tests.json` describes assays without treating th
 sources or recommendations; and `kb_snapshot.json` records the prototype snapshot.
 
 `src/data/evidenceValidation.js` is pure and must remain independent of patient evaluation.
-Its errors and warnings never alter a clinical result. Sources `S1`–`S24` are `VERIFIED`,
+Its errors and warnings never alter a clinical result. Sources `S1`–`S39` are `VERIFIED`,
 which means the citation was checked, not that the full text was read: each record's
 `license_notes` says what was read. Claims are `AUTHOR_REVIEWED`, rules are
 `NOT_CLINICALLY_REVIEWED`, and the snapshot is `PROTOTYPE_NOT_CLINICALLY_VALIDATED`. The 41

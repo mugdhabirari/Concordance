@@ -6,7 +6,8 @@
 // To add a cancer, add its folder and list it here. The engine and screens do not change.
 
 import { BREAST } from './breast/index.js'
+import { LUNG } from './lung/index.js'
 
-export const CANCERS = [BREAST]
+export const CANCERS = [BREAST, LUNG]
 
 export const getCancer = (id, cancers = CANCERS) => cancers.find((cancer) => cancer.id === id) || null

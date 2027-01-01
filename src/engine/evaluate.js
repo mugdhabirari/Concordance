@@ -99,7 +99,9 @@ export function evaluateSession(rawPatient, { today = new Date(), cancers = CANC
       patient_name: patient.patient_name || null,
       mrn: patient.mrn || null,
       age: patient.age,
-      facts: (cancer?.headerFacts || []).map(({ key, prefix }) => ({ key, prefix: prefix || null, value: patient[key] })),
+      facts: (cancer?.headerFacts || [])
+        .filter((fact) => !fact.when || fact.when(patient))
+        .map(({ key, prefix, asWritten }) => ({ key, prefix: prefix || null, as_written: Boolean(asWritten), value: patient[key] })),
     },
     situation: { id: situation.id, label: cancer?.situationLabel[situation.id] || null },
     cancer_type: { id: type.id, label: type.label, need: type.need },

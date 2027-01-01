@@ -63,6 +63,31 @@ export default function Field({ field, value, onChange }) {
     )
   }
 
+  // Tick all that apply. Nothing ticked is the same as unknown, never "none".
+  if (type === 'list' && options) {
+    const chosen = Array.isArray(value) ? value : []
+    const set = (next) => onChange(key, next.length ? options.filter((opt) => next.includes(opt)) : UNKNOWN)
+    const all = chosen.length === options.length
+    return (
+      <div className="field field-wide" role="group" aria-label={field.label}>
+        <span className="field-label">{field.label} <span className="field-note">({chosen.length} of {options.length} ticked)</span></span>
+        <div className="tick-list">
+          {options.map((opt) => (
+            <label key={opt} className={`tick${chosen.includes(opt) ? ' is-active' : ''}`}>
+              <input
+                type="checkbox"
+                checked={chosen.includes(opt)}
+                onChange={() => set(chosen.includes(opt) ? chosen.filter((item) => item !== opt) : [...chosen, opt])}
+              />
+              {optionLabel(opt, field)}
+            </label>
+          ))}
+          <button type="button" className="seg-btn seg-unknown" onClick={() => set(all ? [] : options)}>{all ? 'Clear' : 'Tick all'}</button>
+        </div>
+      </div>
+    )
+  }
+
   if (type === 'enum') {
     if (options.length <= 3) {
       return (

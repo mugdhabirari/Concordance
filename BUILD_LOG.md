@@ -425,3 +425,16 @@ Everything that is only true of breast cancer moved to `src/cancers/breast/`. Th
 - Patients saved earlier are treated as breast cancer patients, which is all the app covered then.
 - Judgment call: age and diagnosis are now asked before the cancer's own questions, so "Has the
   cancer spread?" appears only once the diagnosis is confirmed.
+
+## 2027-01-01 — CON-026: lung cancer
+
+Non-small cell lung cancer is in the app as `src/cancers/lung/`: its own questions, tree, eleven-row
+test table, five invented patients and sources. The breast folder did not change.
+
+- `npm test`: **274 passing across 14 files**. `npm run build`: clean.
+- 20,000 random breast records gave the same answers as before CON-025.
+- New in the form: a tick-list for the genes a report covers. Nothing ticked means unknown.
+- Engine additions, none of them medical: a passing check can say what the result showed, and a fact
+  at the top of the results can depend on where the patient is.
+- The results-screen test that looks for internal codes never matched a full row id. Fixed.
+- Not clinically reviewed. See `files/evidence/review_log.md` for what was read and what is open.

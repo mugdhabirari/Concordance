@@ -16,9 +16,9 @@ function PatientHeader({ session }) {
     known(p.age) && `Age ${p.age}`,
     type.label || (type.need && `Type not settled: needs ${type.need}`),
     situation.label,
-    ...p.facts.filter((fact) => known(fact.value)).map(({ key, prefix, value }) => {
+    ...p.facts.filter((fact) => known(fact.value)).map(({ key, prefix, value, as_written: asWritten }) => {
       const text = optionLabel(value, FIELD_BY_KEY[key])
-      return prefix ? `${prefix}: ${text.toLowerCase()}` : text
+      return prefix ? `${prefix}: ${asWritten ? text : text.toLowerCase()}` : text
     }),
   ].filter(Boolean)
   return (

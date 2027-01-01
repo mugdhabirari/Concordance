@@ -1,8 +1,8 @@
 {
-  "kb_version": "2026-12",
-  "tumor_type": "Breast cancer",
+  "kb_version": "2027-01",
+  "tumor_type": "Breast cancer and non-small cell lung cancer",
   "jurisdiction": null,
-  "evidence_cutoff_date": "2026-12",
-  "generated_at": "2026-12-31T22:30:12-08:00",
+  "evidence_cutoff_date": "2027-01",
+  "generated_at": "2027-01-01T00:45:00-08:00",
   "review_status": "PROTOTYPE_NOT_CLINICALLY_VALIDATED"
 }

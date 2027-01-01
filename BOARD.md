@@ -3,16 +3,16 @@
 This file is the single source of truth for Concordance tasks and development history.
 Mugdha, Claude, and Codex share this board. Human edits by Mugdha are authoritative.
 
-_Last updated: 2026-12-31_
+_Last updated: 2027-01-01_
 
 ## Project Snapshot
 
 - **Product:** Concordance — molecular-test completeness at the point of order
 - **Runtime:** React 19, Vite 8, deterministic JavaScript decision engine
-- **Clinical scope:** Breast cancer: one test table (nine tests, twelve rows) and one tree. A
-  shared four-step checker that names no cancer. D1–D7 were retired in CON-021. No oncologist has reviewed the table.
-- **Latest validation:** 194 tests across 11 files passed on 2026-12-31; the production build
-  passed on 2026-12-31. Earlier recorded results: 222 tests (2026-09-09), 209 tests
+- **Clinical scope:** Breast cancer (twelve rows) and non-small cell lung cancer (eleven rows), each
+  with its own tree. A shared four-step checker that names no cancer. D1–D7 were retired in CON-021. No oncologist has reviewed either table.
+- **Latest validation:** 274 tests across 14 files passed on 2027-01-01; the production build
+  passed on 2027-01-01. Earlier recorded results: 222 tests (2026-09-09), 209 tests
   (2026-08-05).
 - **Repository:** Personal `origin` is confirmed and `master` is synchronized through
   PR #1 merge commit `3a5f0e1`
@@ -33,19 +33,20 @@ _No tasks are currently ready._
 
 ## Backlog
 
-#### CON-026 — Add lung cancer
+#### CON-027 — Check the lung table against full guideline text, then with a lung oncologist
 
 * **Status:** BACKLOG
 * **Priority:** High
-* **Owner:** Claude
-* **Created:** 2026-12-31
-* **Updated:** 2026-12-31
+* **Owner:** Unassigned
+* **Created:** 2027-01-01
+* **Updated:** 2027-01-01
 * **Category:** Clinical
-* **Objective:** Add lung cancer as its own folder, with its own questions, tree, test table and sources.
-* **Dependencies:** CON-025, and Mugdha's approval of the lung logic document
+* **Objective:** Read the full NCCN and ASCO lung guidelines behind all eleven rows, correct the rows, then have
+  a lung oncologist review them.
+* **Dependencies:** CON-026
 * **Git commit:** Not committed
-* **Notes:** No lung rule goes into the repository before that approval. Needs a tick-list question
-  for the genes a report covers.
+* **Notes:** Open questions are in `files/evidence/review_log.md` under 2027-01-01. ASCO updates its lung
+  guideline about every eight weeks.
 
 #### CON-022 — Check the test table against full guideline text, then with a breast oncologist
 
@@ -621,6 +622,25 @@ _No tasks are currently blocked._
 * **Notes:** One engine fix: a report that falls short is no longer flagged for repeat when the
   decision it serves is already closed. No breast row is affected.
 
+#### CON-026 — Add lung cancer
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Claude
+* **Created:** 2026-12-31
+* **Updated:** 2027-01-01
+* **Category:** Clinical
+* **Objective:** Add non-small cell lung cancer as its own folder, with its own questions, tree, test table and
+  sources, after rechecking every rule. Approved by Mugdha on 2027-01-01.
+* **Dependencies:** CON-025
+* **Files changed:** New `src/cancers/lung/`; a tick-list in `Field.jsx`; small additions to `conditions.js`,
+  `checker.js`, `evaluate.js` and `ResultsView.jsx`; sources S25–S39 with their claims and rules
+* **Validation completed:** 274 tests across 14 files passed; production build passed; 20,000 random breast records
+  unchanged; a lung patient was filled in by hand in a browser, all lung examples were opened, and phone width was checked.
+* **Source IDs:** S14, S18, S25–S39
+* **Git commit:** See the change log
+* **Notes:** Corrections from the recheck are listed in `files/evidence/review_log.md` under 2027-01-01.
+
 ## Decision Log
 
 - **2026-08-04 — Shared board governance:** `BOARD.md` is the single source of truth for
@@ -669,6 +689,8 @@ _No tasks are currently blocked._
 - **2026-12-31 — CON-025 cancers kept apart:** Each cancer has its own questions, tree, test table
   and row ids. The form asks which cancer first and never guesses it. Every patient and result shows
   its cancer.
+- **2027-01-01 — CON-026 gene by gene:** In lung cancer a gene report counts only for the genes it covers.
+  Where NCCN and ASCO differ on squamous cancer, the test is shown with both positions.
 
 ## Change Log
 
@@ -684,3 +706,4 @@ _No tasks are currently blocked._
 2026-09-09 00:20 — Kushagra — CON-017 — Bound D5 trigger and G-8 to structured progression/test history with conflict-to-INDETERMINATE handling, without promoting D5 or changing D1 — 222 tests passed across 12 files; production build passed; `git diff --check` passed — `134679a`
 2026-12-31 22:40 — Claude — CON-021 — Replaced D1–D7 with the test table, tree and four checks; corrected the NICE, Breast Cancer Index, ESR1 and BRCA entries; rebuilt the form and results screen in plain words — 178 tests passed; production build and browser check passed — branch `feature/con-021-test-table`
 2026-12-31 23:20 — Claude — CON-025 — Moved everything breast-only into `src/cancers/breast/`, added the first question “Which cancer?” and a cancer label on every patient and result — 194 tests passed; 20,000 random breast records unchanged; production build and browser check passed — branch `feature/con-025-separate-cancers`
+2027-01-01 00:50 — Claude — CON-026 — Rechecked the lung rules against their sources, corrected them and added non-small cell lung cancer to the app — 274 tests passed; 20,000 random breast records unchanged; production build and browser check passed — branch `feature/con-026-lung`

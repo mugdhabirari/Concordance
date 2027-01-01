@@ -5,6 +5,7 @@
 .rv-mrn { margin-left: var(--s3); font-weight: 400; font-size: 13px; color: var(--ink-2); }
 .cancer-tag { display: inline-block; margin: 0 0 var(--s2); padding: 2px 10px; border: 1px solid currentColor; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
 .cancer-tag.is-breast { color: #9a2f5f; }
+.cancer-tag.is-lung { color: #1f5f8b; }
 .rv-facts { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin: 0; padding: 0; font-size: 14px; color: var(--ink-2); }
 
 .rv-headline {
@@ -43,6 +44,12 @@
 .rv-compare th, .rv-compare td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line-2); font-weight: 400; }
 .rv-compare thead th { color: var(--ink-2); font-weight: 600; }
 .rv-compare tbody th { font-weight: 600; }
+
+.field-wide { grid-column: 1 / -1; }
+.field-note { font-weight: 400; color: var(--ink-3); }
+.tick-list { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.tick { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: 13px; cursor: pointer; }
+.tick.is-active { border-color: var(--accent); }
 
 .intake-examples { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-bottom: var(--s5); }
 .intake-examples-label { font-size: 13px; color: var(--ink-2); }
