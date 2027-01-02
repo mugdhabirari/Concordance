@@ -4,7 +4,7 @@
 @media (prefers-color-scheme:dark){svg{--bg:#141b25;--edge:#2f3a49;--ghost:#202a37;--ink:#ebf0f6;--soft:#a7b3c1;--gap:#ff8f8a;--gap-bg:#3a1f25;--ok:#74d3a0}}
 text{font-family:"Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink);font-size:16px}
 .big{font-size:21px;font-weight:600}.mid{font-size:18px;font-weight:600}.soft{fill:var(--soft);font-size:15px}.sign{font-size:38px;font-weight:500;fill:var(--soft)}
-.chip{font-size:14.5px;font-weight:600}.should{fill:none;stroke:var(--soft);stroke-width:1.5}.has{fill:var(--ink)}.on{fill:var(--bg)}
+.chip{font-size:16px;font-weight:600}.should{fill:none;stroke:var(--soft);stroke-width:1.5}.has{fill:var(--ink)}.on{fill:var(--bg)}
 .ghost{fill:var(--ghost)}.gap{fill:var(--gap-bg);stroke:var(--gap);stroke-width:2}.red{fill:var(--gap)}.quiet{fill:var(--soft)}.green{fill:var(--ok)}
 .line{fill:none;stroke:var(--soft);stroke-width:1.5}.box{fill:none;stroke:var(--ink);stroke-width:1.75}.ask{font-weight:600}</style>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--soft)"/></marker></defs>

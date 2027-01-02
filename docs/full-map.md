@@ -1,7 +1,8 @@
 # The full map
 
-Every stage and every test in Concordance, for readers who want the detail. The short version is on the
-[front page](../README.md).
+Every stage and every test in Concordance, with the real medical names. The short version, with none of
+them, is on the [front page](../README.md). Two cancers are built so far: breast cancer and non-small cell
+lung cancer.
 
 <p>
 <picture>
@@ -44,6 +45,14 @@ Every stage and every test in Concordance, for readers who want the detail. The 
 | Progressed on a targeted drug | Gene test again · new biopsy · MET protein · HER2 protein |
 | Progressed after chemotherapy or immunotherapy | Ten-gene panel, if never finished · MET protein · HER2 protein · PD-L1 |
 
+## Why it matters
+
+Among 3,474 US patients with metastatic lung cancer, 90% had at least one of five key tests, but only 46%
+had all five ([Robert 2022](https://doi.org/10.1016/j.lungcan.2022.03.004), patients from 2018 to 2020).
+
+The patient on the front page is a simple version of one of the app's examples: a lung cancer report that
+says "nothing found" but looked at 2 of the 10 genes.
+
 ## When a guideline changes
 
 One row of a table changes, and the checks stay the same. In September 2026 the FDA approved camizestrant
@@ -77,6 +86,17 @@ test on invented patients.
   trial tested. No guideline states an interval.
 - **Left out of this version:** the combined order list by sample, tissue
   shortage warnings and turnaround-time warnings that the D1–D7 version had.
+
+## Run it on your computer
+
+Needs Node 20.19+ or 22.12+.
+
+```bash
+npm install
+npm run dev       # opens the app at http://localhost:5173/
+npm test          # runs every test
+npm run map       # redraws the pictures after the logic changes
+```
 
 ## Where things live
 

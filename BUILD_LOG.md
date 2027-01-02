@@ -459,3 +459,14 @@ map, the tables, the limits and the evidence notes moved to `docs/full-map.md`.
 - `scripts/front-page.mjs` draws both pictures. The patient comes from the app's own example, and a test checks that
   the app gives the same answer.
 - `npm test`: **284 passing across 15 files**. `npm run build`: clean.
+
+### Same day, third version
+
+The front page is now for people outside biology. The example uses Gene A to F, no cancer type is named, and the page
+says only what Concordance is and how the logic works. The study numbers, the run steps, the cancers covered and the
+limits are in `docs/full-map.md`.
+
+- A test checks that the front page names no real gene and no cancer type. Another checks that the app still catches
+  the real example behind the picture.
+- `npm test`: **285 passing across 15 files**. `npm run build`: clean.
+- No clinical rule, engine file or app screen changed.

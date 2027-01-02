@@ -652,9 +652,11 @@ _No tasks are currently blocked._
 * **Objective:** Anyone who opens the repository understands the idea in a few seconds. First picture: what a patient
   should have, minus what they have, is what is missing. Second picture: the one question, split into four checks.
 * **Dependencies:** CON-026
+* **Front page rule:** readable by someone outside biology, so no real gene names, no cancer types and no status
+  section. Those are in `docs/full-map.md`.
 * **Files changed:** `README.md`, new `docs/full-map.md`, `scripts/make-map.mjs`, `scripts/front-page.mjs` and their
   test, six pictures in `docs/`, `package.json` (`npm run map`)
-* **Validation completed:** 284 tests across 15 files passed; production build passed; pictures checked wide and on a
+* **Validation completed:** 285 tests across 15 files passed; production build passed; pictures checked wide and on a
   phone width, in light and dark.
 * **Source IDs:** None. No clinical rule changed.
 * **Git commit:** See the change log
@@ -729,3 +731,4 @@ _No tasks are currently blocked._
 2027-01-01 00:50 — Claude — CON-026 — Rechecked the lung rules against their sources, corrected them and added non-small cell lung cancer to the app — 274 tests passed; 20,000 random breast records unchanged; production build and browser check passed — branch `feature/con-026-lung`
 2027-01-01 19:55 — Claude — CON-028 — Rebuilt the GitHub page around a map of the logic, drawn from the code — 279 tests passed; production build passed — branch `feature/con-028-github-map`
 2027-01-01 20:25 — Claude — CON-028 — Replaced the full map on the GitHub page with two simple pictures and a short text; the full map now has its own page — 284 tests passed; production build passed — branch `feature/con-028-github-map`
+2027-01-01 20:35 — Claude — CON-028 — Rewrote the GitHub page for people outside biology: Gene A to F, no cancer types, only what it is and the logic — 285 tests passed; production build passed — branch `feature/con-028-github-map`

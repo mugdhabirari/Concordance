@@ -46,7 +46,7 @@ npm run coverage  # Vitest with V8 coverage
 npm run map       # redraw the pictures in docs/ after changing a tree, a test table or the evidence
 ```
 
-The latest documented verification on 2027-01-01 is 284 passing tests across 15 test files.
+The latest documented verification on 2027-01-01 is 285 passing tests across 15 test files.
 Treat this as a dated result rather than a permanent invariant; rerun the suite after code
 changes.
 
@@ -250,8 +250,9 @@ fixed date.
 
 ## Documentation hierarchy
 
-- `README.md` is the front page. Keep it short enough to understand in a minute: one idea, one
-  question, four checks. Detail belongs in `docs/full-map.md`. Every picture in `docs/` is drawn by
+- `README.md` is the front page, written for people outside biology. It says only what Concordance is and how
+  the logic works: no real gene names, no cancer types, no status section (a test checks the names). Detail
+  belongs in `docs/full-map.md`. Every picture in `docs/` is drawn by
   `scripts/make-map.mjs` and `scripts/front-page.mjs`; never edit the SVG files by hand.
 - `src/cancers/<cancer>/testTable.js` with `files/evidence/` is the authoritative clinical logic.
 - `files/concordance_decision_logic_v2.md` and `files/BUILD_BRIEF.md` are superseded history.
