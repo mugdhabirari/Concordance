@@ -60,7 +60,7 @@ export function drawIdea({ phone = false } = {}) {
   const title = 'What the patient should have, minus what they have, is what is missing'
 
   if (phone) {
-    const parts = [text(20, 42, 'One patient. Lung cancer that', 'big'), text(20, 69, 'has spread, not treated yet.', 'big')]
+    const parts = [text(20, 42, 'Invented patient. Lung cancer', 'big'), text(20, 69, 'that has spread, not treated yet.', 'big')]
     let y = 116
     groups.forEach((item, index) => {
       if (index) { parts.push(text(199, y + 6, index === 1 ? '−' : '=', 'sign', 'middle')); y += 46 }
@@ -73,7 +73,7 @@ export function drawIdea({ phone = false } = {}) {
     return frame(398, y + 50, title, parts)
   }
 
-  const parts = [text(28, 46, 'One patient. Lung cancer that has spread, not treated yet.', 'big')]
+  const parts = [text(28, 46, 'One invented patient. Lung cancer that has spread, not treated yet.', 'big')]
   groups.forEach((item, index) => {
     const x = 28 + index * 275
     parts.push(text(x, 96, item.title, `mid${item.kind === 'gap' ? ' red' : ''}`), text(x, 119, count(item), 'soft'))

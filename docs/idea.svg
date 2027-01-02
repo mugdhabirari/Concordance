@@ -9,7 +9,7 @@ text{font-family:"Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",Arial,s
 .line{fill:none;stroke:var(--soft);stroke-width:1.5}.box{fill:none;stroke:var(--ink);stroke-width:1.75}.ask{font-weight:600}</style>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--soft)"/></marker></defs>
 <rect x="0.5" y="0.5" width="839" height="369" rx="12" style="fill:var(--bg);stroke:var(--edge)"/>
-<text x="28" y="46" class="big">One patient. Lung cancer that has spread, not treated yet.</text>
+<text x="28" y="46" class="big">One invented patient. Lung cancer that has spread, not treated yet.</text>
 <text x="28" y="96" class="mid">Should have by now</text>
 <text x="28" y="119" class="soft">11 results</text>
 <rect x="28" y="136" width="72" height="34" rx="6" class="should"/>

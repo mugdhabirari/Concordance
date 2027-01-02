@@ -3,10 +3,12 @@
 Every stage and every test in Concordance, for readers who want the detail. The short version is on the
 [front page](../README.md).
 
+<p>
 <picture>
   <source media="(max-width: 600px)" srcset="map-phone.svg">
   <img src="map.svg" width="840" alt="A breast line and a lung line each pass six stops for where the patient is now, with the tests to have at each stop. Both lines then pass the same four checks. The same content is written out below.">
 </picture>
+</p>
 
 ## How to read it
 
