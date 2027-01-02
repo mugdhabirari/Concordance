@@ -3,287 +3,642 @@
     "rule_id": "G-1",
     "decision_id": "GLOBAL",
     "supporting_claim_ids": [],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "G-2",
     "decision_id": "GLOBAL",
     "supporting_claim_ids": [],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "G-3",
     "decision_id": "GLOBAL",
     "supporting_claim_ids": [],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "G-4",
     "decision_id": "GLOBAL",
     "supporting_claim_ids": [],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "G-7",
     "decision_id": "GLOBAL",
-    "supporting_claim_ids": ["CLM-ONCOTYPE-TURNAROUND", "CLM-MAMMAPRINT-TURNAROUND"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-ONCOTYPE-TURNAROUND",
+      "CLM-MAMMAPRINT-TURNAROUND"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "G-8",
     "decision_id": "GLOBAL",
     "supporting_claim_ids": [],
-    "implementation_status": "PARTIALLY_IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-TRIGGER",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-D1-HR-HER2-SCOPE"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-D1-HR-HER2-SCOPE"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "R-0",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-D1-NODE-LIMIT", "CLM-D1-PRE-N1-NOT-RECOMMENDED"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-D1-NODE-LIMIT",
+      "CLM-D1-PRE-N1-NOT-RECOMMENDED"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "E1-1",
     "decision_id": "D1",
     "supporting_claim_ids": [],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "E1-2",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-D1-HR-HER2-SCOPE"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-D1-HR-HER2-SCOPE"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "E1-3",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-D1-NODE-LIMIT"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-D1-NODE-LIMIT"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "E1-4",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-PROSIGNA-POSTMENOPAUSAL"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-PROSIGNA-POSTMENOPAUSAL"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "E1-5",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-MAMMAPRINT-FDA-ELIGIBILITY"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-MAMMAPRINT-FDA-ELIGIBILITY"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "E1-6",
     "decision_id": "D1",
     "supporting_claim_ids": [],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "E1-7",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-BCI-EXTENDED-ENDOCRINE"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-BCI-EXTENDED-ENDOCRINE"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-ASCO-FIT",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-D1-ASCO-FIT-MATRIX", "CLM-D1-GUIDELINE-DISAGREEMENT"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-D1-ASCO-FIT-MATRIX",
+      "CLM-D1-GUIDELINE-DISAGREEMENT"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-NICE-FIT",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-D1-NICE-FIT-MATRIX", "CLM-D1-GUIDELINE-DISAGREEMENT"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-D1-NICE-FIT-MATRIX",
+      "CLM-D1-GUIDELINE-DISAGREEMENT"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-CLAIM-ONCOTYPE-DX",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-ONCOTYPE-MANUFACTURER-PREDICTIVE", "CLM-ONCOTYPE-NEUTRAL-PREDICTIVE"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-ONCOTYPE-MANUFACTURER-PREDICTIVE",
+      "CLM-ONCOTYPE-NEUTRAL-PREDICTIVE"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-CLAIM-PROSIGNA",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-PROSIGNA-PROGNOSTIC"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-PROSIGNA-PROGNOSTIC"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-CLAIM-MAMMAPRINT",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-MAMMAPRINT-MANUFACTURER-PROGNOSTIC", "CLM-MAMMAPRINT-NEUTRAL-PROGNOSTIC"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-MAMMAPRINT-MANUFACTURER-PROGNOSTIC",
+      "CLM-MAMMAPRINT-NEUTRAL-PROGNOSTIC"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-CLAIM-ENDOPREDICT",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-ENDOPREDICT-MANUFACTURER-PREDICTIVE"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-ENDOPREDICT-MANUFACTURER-PREDICTIVE"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-CLAIM-BCI",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-BCI-PREDICTIVE"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-BCI-PREDICTIVE"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-SPECIMEN-ONCOTYPE-DX",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-ONCOTYPE-SPECIMEN"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-ONCOTYPE-SPECIMEN"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-SPECIMEN-PROSIGNA",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-PROSIGNA-SPECIMEN"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-PROSIGNA-SPECIMEN"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-SPECIMEN-MAMMAPRINT",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-MAMMAPRINT-SPECIMEN"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-MAMMAPRINT-SPECIMEN"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-SPECIMEN-ENDOPREDICT",
     "decision_id": "D1",
     "supporting_claim_ids": [],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-SPECIMEN-BCI",
     "decision_id": "D1",
     "supporting_claim_ids": [],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-TIMING-ONCOTYPE-DX",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-ONCOTYPE-TURNAROUND"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-ONCOTYPE-TURNAROUND"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-TIMING-PROSIGNA",
     "decision_id": "D1",
     "supporting_claim_ids": [],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-TIMING-MAMMAPRINT",
     "decision_id": "D1",
-    "supporting_claim_ids": ["CLM-MAMMAPRINT-TURNAROUND"],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "supporting_claim_ids": [
+      "CLM-MAMMAPRINT-TURNAROUND"
+    ],
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-TIMING-ENDOPREDICT",
     "decision_id": "D1",
     "supporting_claim_ids": [],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D1-TIMING-BCI",
     "decision_id": "D1",
     "supporting_claim_ids": [],
-    "implementation_status": "IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D2-TRIGGER",
     "decision_id": "D2",
     "supporting_claim_ids": [],
-    "implementation_status": "PARTIALLY_IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D2-timing",
     "decision_id": "D2",
     "supporting_claim_ids": [],
-    "implementation_status": "PARTIALLY_IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D3-TRIGGER",
     "decision_id": "D3",
     "supporting_claim_ids": [],
-    "implementation_status": "PARTIALLY_IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D4-TRIGGER",
     "decision_id": "D4",
     "supporting_claim_ids": [],
-    "implementation_status": "PARTIALLY_IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D4-modality",
     "decision_id": "D4",
     "supporting_claim_ids": [],
-    "implementation_status": "PARTIALLY_IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D5-TRIGGER",
     "decision_id": "D5",
     "supporting_claim_ids": [],
-    "implementation_status": "PARTIALLY_IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D5-modality",
     "decision_id": "D5",
     "supporting_claim_ids": [],
-    "implementation_status": "PARTIALLY_IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D6-TRIGGER",
     "decision_id": "D6",
     "supporting_claim_ids": [],
-    "implementation_status": "PARTIALLY_IMPLEMENTED",
-    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
   },
   {
     "rule_id": "D7-TRIGGER",
     "decision_id": "D7",
     "supporting_claim_ids": [],
-    "implementation_status": "PARTIALLY_IMPLEMENTED",
+    "implementation_status": "NOT_IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED",
+    "retired": "2026-12-31, CON-021: replaced by the TEST_TABLE rules"
+  },
+  {
+    "rule_id": "ROW-RECEPTORS",
+    "decision_id": "TEST_TABLE",
+    "cancer": "breast",
+    "supporting_claim_ids": [
+      "CLM-RECEPTORS-NEW-TUMOURS"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "ROW-RECEPTORS-NEW-TUMOUR",
+    "decision_id": "TEST_TABLE",
+    "cancer": "breast",
+    "supporting_claim_ids": [
+      "CLM-RECEPTORS-RETEST"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "ROW-HER2-LOW",
+    "decision_id": "TEST_TABLE",
+    "cancer": "breast",
+    "supporting_claim_ids": [
+      "CLM-HER2-LOW-TDXD",
+      "CLM-HER2-LOW-TIMING"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "ROW-BRCA-EARLY",
+    "decision_id": "TEST_TABLE",
+    "cancer": "breast",
+    "supporting_claim_ids": [
+      "CLM-BRCA-DIAGNOSIS"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "ROW-BRCA-METASTATIC",
+    "decision_id": "TEST_TABLE",
+    "cancer": "breast",
+    "supporting_claim_ids": [
+      "CLM-BRCA-METASTATIC"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "ROW-RECURRENCE-SCORE",
+    "decision_id": "TEST_TABLE",
+    "cancer": "breast",
+    "supporting_claim_ids": [
+      "CLM-D1-HR-HER2-SCOPE",
+      "CLM-D1-NODE-LIMIT",
+      "CLM-D1-PRE-N1-NOT-RECOMMENDED",
+      "CLM-RECURRENCE-POST-OR-OVER-50",
+      "CLM-NICE-N1-MENOPAUSE"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "ROW-BCI",
+    "decision_id": "TEST_TABLE",
+    "cancer": "breast",
+    "supporting_claim_ids": [
+      "CLM-BCI-EXTENDED-ENDOCRINE"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "ROW-PDL1",
+    "decision_id": "TEST_TABLE",
+    "cancer": "breast",
+    "supporting_claim_ids": [
+      "CLM-PDL1-TNBC"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "ROW-ESR1-ON-TREATMENT",
+    "decision_id": "TEST_TABLE",
+    "cancer": "breast",
+    "supporting_claim_ids": [
+      "CLM-ESR1-FIRST-LINE",
+      "CLM-ESR1-INTERVAL"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "ROW-ESR1-PROGRESSED",
+    "decision_id": "TEST_TABLE",
+    "cancer": "breast",
+    "supporting_claim_ids": [
+      "CLM-ESR1-PROGRESSION"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "ROW-PI3K",
+    "decision_id": "TEST_TABLE",
+    "cancer": "breast",
+    "supporting_claim_ids": [
+      "CLM-PI3K-PATHWAY",
+      "CLM-BLOOD-NEGATIVE-TISSUE"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "ROW-BROAD-PANEL",
+    "decision_id": "TEST_TABLE",
+    "cancer": "breast",
+    "supporting_claim_ids": [
+      "CLM-BROAD-PANEL"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "ROW-MRD",
+    "decision_id": "TEST_TABLE",
+    "cancer": "breast",
+    "supporting_claim_ids": [
+      "CLM-MRD-NOT-ENDORSED"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "LUNG-GENES-SURGERY",
+    "decision_id": "TEST_TABLE",
+    "cancer": "lung",
+    "supporting_claim_ids": [
+      "CLM-LUNG-SURGERY-GENES",
+      "CLM-LUNG-EARLY-NEEDS-TISSUE",
+      "CLM-LUNG-ONE-DRIVER"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "LUNG-PDL1-SURGERY",
+    "decision_id": "TEST_TABLE",
+    "cancer": "lung",
+    "supporting_claim_ids": [
+      "CLM-LUNG-SURGERY-PDL1"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "LUNG-EGFR-STAGE-3",
+    "decision_id": "TEST_TABLE",
+    "cancer": "lung",
+    "supporting_claim_ids": [
+      "CLM-LUNG-STAGE3-EGFR",
+      "CLM-LUNG-EARLY-NEEDS-TISSUE",
+      "CLM-LUNG-ONE-DRIVER"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "LUNG-PANEL",
+    "decision_id": "TEST_TABLE",
+    "cancer": "lung",
+    "supporting_claim_ids": [
+      "CLM-LUNG-TEN-GENES",
+      "CLM-LUNG-GENES-BEFORE-IMMUNOTHERAPY",
+      "CLM-LUNG-BLOOD-NEGATIVE",
+      "CLM-LUNG-ONE-DRIVER"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "LUNG-PANEL-SQUAMOUS",
+    "decision_id": "TEST_TABLE",
+    "cancer": "lung",
+    "supporting_claim_ids": [
+      "CLM-LUNG-SQUAMOUS-DIFFERS",
+      "CLM-LUNG-GENES-BEFORE-IMMUNOTHERAPY",
+      "CLM-LUNG-BLOOD-NEGATIVE",
+      "CLM-LUNG-ONE-DRIVER"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "LUNG-PDL1",
+    "decision_id": "TEST_TABLE",
+    "cancer": "lung",
+    "supporting_claim_ids": [
+      "CLM-LUNG-PDL1-ALL"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "LUNG-GENES-AGAIN",
+    "decision_id": "TEST_TABLE",
+    "cancer": "lung",
+    "supporting_claim_ids": [
+      "CLM-LUNG-RETEST",
+      "CLM-LUNG-BLOOD-NEGATIVE"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "LUNG-NEW-BIOPSY",
+    "decision_id": "TEST_TABLE",
+    "cancer": "lung",
+    "supporting_claim_ids": [
+      "CLM-LUNG-SMALL-CELL-CHANGE"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "LUNG-MET-PROTEIN",
+    "decision_id": "TEST_TABLE",
+    "cancer": "lung",
+    "supporting_claim_ids": [
+      "CLM-LUNG-MET-PROTEIN"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "LUNG-HER2-PROTEIN",
+    "decision_id": "TEST_TABLE",
+    "cancer": "lung",
+    "supporting_claim_ids": [
+      "CLM-LUNG-HER2-PROTEIN"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "LUNG-HER2-PROTEIN-SQUAMOUS",
+    "decision_id": "TEST_TABLE",
+    "cancer": "lung",
+    "supporting_claim_ids": [
+      "CLM-LUNG-HER2-PROTEIN-SQUAMOUS"
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
+  },
+  {
+    "rule_id": "LUNG-MRD",
+    "decision_id": "TEST_TABLE",
+    "cancer": "lung",
+    "supporting_claim_ids": [
+      "CLM-LUNG-NO-BLOOD-EARLY"
+    ],
+    "implementation_status": "IMPLEMENTED",
     "clinical_review_status": "NOT_CLINICALLY_REVIEWED"
   }
 ]

@@ -2,7 +2,9 @@
   {
     "claim_id": "CLM-D1-HR-HER2-SCOPE",
     "statement": "The recurrence-assay category is limited to hormone-receptor-positive, HER2-negative disease in the current repository.",
-    "source_ids": ["S4"],
+    "source_ids": [
+      "S4"
+    ],
     "source_locators": [
       {
         "source_id": "S4",
@@ -23,7 +25,9 @@
   {
     "claim_id": "CLM-D1-NODE-LIMIT",
     "statement": "The current repository records no supporting evidence for recurrence assays in patients with four or more positive nodes.",
-    "source_ids": ["S4"],
+    "source_ids": [
+      "S4"
+    ],
     "source_locators": [
       {
         "source_id": "S4",
@@ -44,7 +48,10 @@
   {
     "claim_id": "CLM-D1-PRE-N1-NOT-RECOMMENDED",
     "statement": "The repository's ASCO matrix marks recurrence assays not recommended for premenopausal patients with one to three positive nodes because chemotherapy benefit appears present regardless of genomic score.",
-    "source_ids": ["S4", "S6"],
+    "source_ids": [
+      "S4",
+      "S6"
+    ],
     "source_locators": [
       {
         "source_id": "S4",
@@ -52,7 +59,7 @@
       },
       {
         "source_id": "S6",
-        "locator": "files/recurrence_assays_kb.json#/guideline_rules/nice_dg58_S5/nodes_1_to_3"
+        "locator": "files/recurrence_assays_kb.json#/guideline_rules/nice_htg719_S5/nodes_1_to_3"
       }
     ],
     "claim_type": "GUIDELINE_RECOMMENDATION",
@@ -69,7 +76,9 @@
   {
     "claim_id": "CLM-D1-ASCO-FIT-MATRIX",
     "statement": "The repository contains assay-specific ASCO positions stratified by menopausal and nodal status.",
-    "source_ids": ["S4"],
+    "source_ids": [
+      "S4"
+    ],
     "source_locators": [
       {
         "source_id": "S4",
@@ -90,11 +99,14 @@
   {
     "claim_id": "CLM-D1-NICE-FIT-MATRIX",
     "statement": "The repository contains assay-specific NICE positions stratified by nodal status.",
-    "source_ids": ["S5", "S6"],
+    "source_ids": [
+      "S5",
+      "S6"
+    ],
     "source_locators": [
       {
         "source_id": "S5",
-        "locator": "files/recurrence_assays_kb.json#/guideline_rules/nice_dg58_S5"
+        "locator": "files/recurrence_assays_kb.json#/guideline_rules/nice_htg719_S5"
       },
       {
         "source_id": "S6",
@@ -115,7 +127,10 @@
   {
     "claim_id": "CLM-D1-GUIDELINE-DISAGREEMENT",
     "statement": "The repository records that ASCO and NICE positions can differ, especially in node-positive disease.",
-    "source_ids": ["S4", "S5"],
+    "source_ids": [
+      "S4",
+      "S5"
+    ],
     "source_locators": [
       {
         "source_id": "S4",
@@ -140,7 +155,10 @@
   {
     "claim_id": "CLM-PROSIGNA-POSTMENOPAUSAL",
     "statement": "The Prosigna record limits its validated or indicated population to postmenopausal patients.",
-    "source_ids": ["S1", "S5"],
+    "source_ids": [
+      "S1",
+      "S5"
+    ],
     "source_locators": [
       {
         "source_id": "S1",
@@ -165,7 +183,9 @@
   {
     "claim_id": "CLM-MAMMAPRINT-FDA-ELIGIBILITY",
     "statement": "The MammaPrint record describes FDA use for stage I or II, node-negative disease with tumor size no greater than 5 cm.",
-    "source_ids": ["S3"],
+    "source_ids": [
+      "S3"
+    ],
     "source_locators": [
       {
         "source_id": "S3",
@@ -186,7 +206,9 @@
   {
     "claim_id": "CLM-BCI-EXTENDED-ENDOCRINE",
     "statement": "The Breast Cancer Index record requires completion of approximately five years of endocrine therapy because it addresses the extended-endocrine decision.",
-    "source_ids": ["S4"],
+    "source_ids": [
+      "S4"
+    ],
     "source_locators": [
       {
         "source_id": "S4",
@@ -207,7 +229,9 @@
   {
     "claim_id": "CLM-ONCOTYPE-MANUFACTURER-PREDICTIVE",
     "statement": "The Oncotype DX manufacturer record claims the assay is both prognostic and predictive of chemotherapy benefit.",
-    "source_ids": ["S2"],
+    "source_ids": [
+      "S2"
+    ],
     "source_locators": [
       {
         "source_id": "S2",
@@ -228,7 +252,10 @@
   {
     "claim_id": "CLM-ONCOTYPE-NEUTRAL-PREDICTIVE",
     "statement": "The Oncotype DX neutral view in the repository records predictive evidence as uncertain while accepting prognostic ability.",
-    "source_ids": ["S5", "S6"],
+    "source_ids": [
+      "S5",
+      "S6"
+    ],
     "source_locators": [
       {
         "source_id": "S5",
@@ -253,7 +280,9 @@
   {
     "claim_id": "CLM-PROSIGNA-PROGNOSTIC",
     "statement": "The Prosigna manufacturer record describes the assay as prognostic and not as directly predictive of chemotherapy benefit.",
-    "source_ids": ["S1"],
+    "source_ids": [
+      "S1"
+    ],
     "source_locators": [
       {
         "source_id": "S1",
@@ -274,7 +303,9 @@
   {
     "claim_id": "CLM-MAMMAPRINT-MANUFACTURER-PROGNOSTIC",
     "statement": "The MammaPrint record describes its FDA intended use as prognostic.",
-    "source_ids": ["S3"],
+    "source_ids": [
+      "S3"
+    ],
     "source_locators": [
       {
         "source_id": "S3",
@@ -295,7 +326,10 @@
   {
     "claim_id": "CLM-MAMMAPRINT-NEUTRAL-PROGNOSTIC",
     "statement": "The MammaPrint neutral view in the repository records that guidelines treat the assay as prognostic.",
-    "source_ids": ["S4", "S5"],
+    "source_ids": [
+      "S4",
+      "S5"
+    ],
     "source_locators": [
       {
         "source_id": "S4",
@@ -320,7 +354,9 @@
   {
     "claim_id": "CLM-ENDOPREDICT-MANUFACTURER-PREDICTIVE",
     "statement": "The EndoPredict record distinguishes a manufacturer predictive claim from the repository's cautious treatment of that claim.",
-    "source_ids": ["S5"],
+    "source_ids": [
+      "S5"
+    ],
     "source_locators": [
       {
         "source_id": "S5",
@@ -341,7 +377,9 @@
   {
     "claim_id": "CLM-BCI-PREDICTIVE",
     "statement": "The Breast Cancer Index record describes prognostic value and predictive value for extended-endocrine-therapy benefit.",
-    "source_ids": ["S4"],
+    "source_ids": [
+      "S4"
+    ],
     "source_locators": [
       {
         "source_id": "S4",
@@ -362,7 +400,9 @@
   {
     "claim_id": "CLM-ONCOTYPE-SPECIMEN",
     "statement": "The Oncotype DX record specifies tumor tissue from core biopsy or surgical excision.",
-    "source_ids": ["S2"],
+    "source_ids": [
+      "S2"
+    ],
     "source_locators": [
       {
         "source_id": "S2",
@@ -383,7 +423,10 @@
   {
     "claim_id": "CLM-PROSIGNA-SPECIMEN",
     "statement": "The Prosigna record specifies tumor tissue.",
-    "source_ids": ["S1", "S5"],
+    "source_ids": [
+      "S1",
+      "S5"
+    ],
     "source_locators": [
       {
         "source_id": "S1",
@@ -408,7 +451,9 @@
   {
     "claim_id": "CLM-MAMMAPRINT-SPECIMEN",
     "statement": "The MammaPrint record specifies tumor tissue from core biopsy or surgical resection, including FFPE.",
-    "source_ids": ["S3"],
+    "source_ids": [
+      "S3"
+    ],
     "source_locators": [
       {
         "source_id": "S3",
@@ -429,7 +474,9 @@
   {
     "claim_id": "CLM-ONCOTYPE-TURNAROUND",
     "statement": "The Oncotype DX record gives an approximate turnaround of two weeks.",
-    "source_ids": ["S2"],
+    "source_ids": [
+      "S2"
+    ],
     "source_locators": [
       {
         "source_id": "S2",
@@ -450,7 +497,9 @@
   {
     "claim_id": "CLM-MAMMAPRINT-TURNAROUND",
     "statement": "The MammaPrint record gives an approximate turnaround of six business days.",
-    "source_ids": ["S3"],
+    "source_ids": [
+      "S3"
+    ],
     "source_locators": [
       {
         "source_id": "S3",
@@ -466,6 +515,932 @@
     "reviewed_by": null,
     "effective_date": null,
     "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-RECEPTORS-NEW-TUMOURS",
+    "statement": "Hormone receptors and HER2 are tested on every new breast tumour.",
+    "source_ids": [
+      "S21"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S21",
+        "locator": "Pages 20–21, hormone receptor and HER2 testing"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-RECEPTORS-RETEST",
+    "statement": "When breast cancer returns or spreads, the new tumour is biopsied and ER, PR and HER2 are tested again, because the cancer can change.",
+    "source_ids": [
+      "S20",
+      "S21"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S20",
+        "locator": "Page 68, Guide 8, recurrence workup"
+      },
+      {
+        "source_id": "S21",
+        "locator": "Page 16, repeat biopsy"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Recurrent or metastatic breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-HER2-LOW-TDXD",
+    "statement": "HER2-low (IHC 1+, or 2+ without amplification) and HER2-ultralow (IHC 0 with membrane staining) readings are companion diagnostics for trastuzumab deruxtecan.",
+    "source_ids": [
+      "S14"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S14",
+        "locator": "Breast rows, PATHWAY anti-HER2/neu (4B5): 2022-09-30 (low) and 2025-01-27 (ultralow)"
+      }
+    ],
+    "claim_type": "REGULATORY_INDICATION",
+    "jurisdiction": "United States",
+    "population": "Metastatic HER2-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-HER2-LOW-TIMING",
+    "statement": "HER2-low or ultralow status matters after at least one line of treatment in the metastatic setting.",
+    "source_ids": [
+      "S22"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S22",
+        "locator": "HR-positive, HER2-negative section, HER2-low and ultralow"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Metastatic HER2-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-BRCA-DIAGNOSIS",
+    "statement": "BRCA1/2 testing is offered to all patients newly diagnosed at 65 or younger, and to selected older patients by personal history, family history, ancestry or PARP inhibitor eligibility.",
+    "source_ids": [
+      "S17"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S17",
+        "locator": "Abstract, Recommendations"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Newly diagnosed breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-BRCA-METASTATIC",
+    "statement": "Patients with recurrent or metastatic HER2-negative breast cancer who are candidates for a PARP inhibitor are offered germline BRCA1/2 testing.",
+    "source_ids": [
+      "S16",
+      "S17",
+      "S14"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S16",
+        "locator": "Abstract, Recommendations"
+      },
+      {
+        "source_id": "S17",
+        "locator": "Abstract, Recommendations"
+      },
+      {
+        "source_id": "S14",
+        "locator": "Breast rows, BRACAnalysis CDx: olaparib 2018-01-12, talazoparib 2018-10-16"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Recurrent or metastatic HER2-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-RECURRENCE-POST-OR-OVER-50",
+    "statement": "After menopause or over age 50, recurrence assays may guide chemotherapy decisions with 0 to 3 positive nodes.",
+    "source_ids": [
+      "S4"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S4",
+        "locator": "files/recurrence_assays_kb.json#/guideline_rules/asco_2022_S4/postmenopausal_or_over50"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Early hormone-receptor-positive, HER2-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-NICE-N1-MENOPAUSE",
+    "statement": "With 1 to 3 positive nodes, NICE lists EndoPredict, Oncotype DX and Prosigna as options after menopause, not before it, and does not recommend MammaPrint.",
+    "source_ids": [
+      "S5"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S5",
+        "locator": "files/recurrence_assays_kb.json#/guideline_rules/nice_htg719_S5/nodes_1_to_3"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": "England and Wales",
+    "population": "Early hormone-receptor-positive, HER2-negative breast cancer with 1 to 3 positive nodes",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-PDL1-TNBC",
+    "statement": "PD-L1 testing guides pembrolizumab with chemotherapy in metastatic triple-negative breast cancer.",
+    "source_ids": [
+      "S16",
+      "S14"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S16",
+        "locator": "Abstract, Recommendations"
+      },
+      {
+        "source_id": "S14",
+        "locator": "Breast rows, PD-L1 IHC 22C3 pharmDx, CPS 10 or more: 2020-11-13"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Metastatic triple-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-ESR1-FIRST-LINE",
+    "statement": "An ESR1 mutation detected in blood during first-line aromatase inhibitor plus CDK4/6 inhibitor treatment is the indication for camizestrant with a CDK4/6 inhibitor. Trial patients had at least 6 months of treatment and no progression.",
+    "source_ids": [
+      "S15",
+      "S23"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S15",
+        "locator": "Indication, companion diagnostic and trial design"
+      },
+      {
+        "source_id": "S23",
+        "locator": "Abstract, Methods"
+      }
+    ],
+    "claim_type": "REGULATORY_INDICATION",
+    "jurisdiction": "United States",
+    "population": "Metastatic hormone-receptor-positive, HER2-negative breast cancer on first-line treatment",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-ESR1-INTERVAL",
+    "statement": "The camizestrant trial tested blood for ESR1 every 2 to 3 months. No guideline states an interval.",
+    "source_ids": [
+      "S23"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S23",
+        "locator": "Abstract, Methods"
+      }
+    ],
+    "claim_type": "TIMING_REQUIREMENT",
+    "jurisdiction": null,
+    "population": "Metastatic hormone-receptor-positive, HER2-negative breast cancer on first-line treatment",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-ESR1-PROGRESSION",
+    "statement": "ESR1 is assessed when the cancer progresses after hormone therapy, with blood preferred.",
+    "source_ids": [
+      "S22",
+      "S14"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S22",
+        "locator": "HR-positive, HER2-negative section, ESR1"
+      },
+      {
+        "source_id": "S14",
+        "locator": "Breast rows, ESR1 in plasma: elacestrant, imlunestrant, vepdegestrant"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Metastatic hormone-receptor-positive, HER2-negative breast cancer that has progressed",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-PI3K-PATHWAY",
+    "statement": "PIK3CA, AKT1 and PTEN alterations guide inavolisib, capivasertib and alpelisib combinations.",
+    "source_ids": [
+      "S16",
+      "S14",
+      "S22"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S16",
+        "locator": "Abstract, Recommendations (PIK3CA)"
+      },
+      {
+        "source_id": "S14",
+        "locator": "Breast rows, PIK3CA and PIK3CA/AKT1/PTEN (2023-11-16)"
+      },
+      {
+        "source_id": "S22",
+        "locator": "HR-positive, HER2-negative section, PIK3CA, AKT1 and PTEN"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Metastatic hormone-receptor-positive, HER2-negative breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-BLOOD-NEGATIVE-TISSUE",
+    "statement": "A negative or inconclusive tumour DNA result in blood is confirmed on tissue.",
+    "source_ids": [
+      "S18",
+      "S16"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S18",
+        "locator": "Abstract, Recommendations"
+      },
+      {
+        "source_id": "S16",
+        "locator": "Abstract, Recommendations"
+      }
+    ],
+    "claim_type": "MODALITY_REQUIREMENT",
+    "jurisdiction": null,
+    "population": "Solid tumours",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-BROAD-PANEL",
+    "statement": "Tumour sequencing is recommended in advanced breast cancer, and MSI, TMB, NTRK and RET findings are companion markers for drugs approved in any solid tumour.",
+    "source_ids": [
+      "S19",
+      "S14"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S19",
+        "locator": "Abstract, Recommendations"
+      },
+      {
+        "source_id": "S14",
+        "locator": "Solid-tumour rows, MSI-H, TMB, NTRK and RET"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Metastatic breast cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-MRD-NOT-ENDORSED",
+    "statement": "ASCO does not endorse tumour DNA blood tests for finding residual disease or monitoring for recurrence.",
+    "source_ids": [
+      "S24",
+      "S18"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S24",
+        "locator": "Key takeaways"
+      },
+      {
+        "source_id": "S18",
+        "locator": "Abstract, Recommendations"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Solid tumours after treatment",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": null,
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-LUNG-SURGERY-GENES",
+    "statement": "EGFR, ALK and RET results are used to choose drug treatment before or after surgery in stage IB to IIIA and selected stage IIIB non-small cell lung cancer.",
+    "source_ids": [
+      "S27",
+      "S26",
+      "S34",
+      "S38"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S27",
+        "locator": "Early-stage section: stages and EGFR, ALK, RET"
+      },
+      {
+        "source_id": "S26",
+        "locator": "pp. 24-25, 49-50: EGFR and ALK"
+      },
+      {
+        "source_id": "S34",
+        "locator": "Approval after surgery for ALK-positive cancer"
+      },
+      {
+        "source_id": "S38",
+        "locator": "Stage IB to IIIA RET trial"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Operable non-small cell lung cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": "2027-03-31",
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-LUNG-SURGERY-PDL1",
+    "statement": "PD-L1 is tested in early-stage non-small cell lung cancer when drug treatment around surgery is considered.",
+    "source_ids": [
+      "S26",
+      "S27",
+      "S14"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S26",
+        "locator": "pp. 24 and 50"
+      },
+      {
+        "source_id": "S27",
+        "locator": "Early-stage section"
+      },
+      {
+        "source_id": "S14",
+        "locator": "Lung rows, PD-L1 SP263"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Operable non-small cell lung cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": "2027-03-31",
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-LUNG-EARLY-NEEDS-TISSUE",
+    "statement": "In stage I to III lung cancer a blood test does not replace tissue for finding gene changes.",
+    "source_ids": [
+      "S29",
+      "S30"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S29",
+        "locator": "Slide \"ctDNA Recommendations\""
+      },
+      {
+        "source_id": "S30",
+        "locator": "Section 8, p. 18"
+      }
+    ],
+    "claim_type": "SPECIMEN_REQUIREMENT",
+    "jurisdiction": null,
+    "population": "Stage I to III non-small cell lung cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": "2027-03-31",
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-LUNG-STAGE3-EGFR",
+    "statement": "EGFR is needed to choose the drug given after chemoradiation in stage III lung cancer that cannot be removed.",
+    "source_ids": [
+      "S26",
+      "S33"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S26",
+        "locator": "pp. 25 and 60-61"
+      },
+      {
+        "source_id": "S33",
+        "locator": "Indication"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Stage III non-small cell lung cancer, not operable",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": "2027-03-31",
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-LUNG-TEN-GENES",
+    "statement": "Advanced non-squamous lung cancer is tested for EGFR, ALK, ROS1, BRAF, KRAS, NTRK, MET exon 14, RET, ERBB2 and NRG1, preferably with one broad panel.",
+    "source_ids": [
+      "S25",
+      "S37",
+      "S27",
+      "S28",
+      "S14"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S25",
+        "locator": "pp. 14-15"
+      },
+      {
+        "source_id": "S37",
+        "locator": "Key takeaways, NCCN minimum list"
+      },
+      {
+        "source_id": "S27",
+        "locator": "Advanced disease section"
+      },
+      {
+        "source_id": "S28",
+        "locator": "Molecular testing section"
+      },
+      {
+        "source_id": "S14",
+        "locator": "Lung rows; NTRK under solid tumours; NRG1 not listed"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Metastatic non-squamous non-small cell lung cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": "2027-03-31",
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-LUNG-SQUAMOUS-DIFFERS",
+    "statement": "For squamous lung cancer NCCN decides on driver testing person by person, while the ASCO guideline summary asks for broad testing in all non-small cell lung cancer.",
+    "source_ids": [
+      "S25",
+      "S28"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S25",
+        "locator": "p. 14"
+      },
+      {
+        "source_id": "S28",
+        "locator": "Molecular testing section; squamous is not named"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Metastatic squamous lung cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": "2027-03-31",
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-LUNG-GENES-BEFORE-IMMUNOTHERAPY",
+    "statement": "Cancers with EGFR, ALK, RET or ROS1 changes benefit less from PD-1 and PD-L1 drugs, and ASCO advises against starting them before EGFR and ALK are known.",
+    "source_ids": [
+      "S27",
+      "S28"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S27",
+        "locator": "Advanced disease section"
+      },
+      {
+        "source_id": "S28",
+        "locator": "Molecular testing section"
+      }
+    ],
+    "claim_type": "TIMING_REQUIREMENT",
+    "jurisdiction": null,
+    "population": "Metastatic non-small cell lung cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": "2027-03-31",
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-LUNG-BLOOD-NEGATIVE",
+    "statement": "When a blood test finds no gene change, tissue is tested.",
+    "source_ids": [
+      "S18",
+      "S30",
+      "S37"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S18",
+        "locator": "Abstract, Recommendations"
+      },
+      {
+        "source_id": "S30",
+        "locator": "p. 22, NCCN position"
+      },
+      {
+        "source_id": "S37",
+        "locator": "Liquid biopsy section"
+      }
+    ],
+    "claim_type": "MODALITY_REQUIREMENT",
+    "jurisdiction": null,
+    "population": "Non-small cell lung cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": "2027-03-31",
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-LUNG-ONE-DRIVER",
+    "statement": "Two gene changes in one tumour are uncommon: 24 of 466 lung adenocarcinomas with a change had two.",
+    "source_ids": [
+      "S36"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S36",
+        "locator": "Results"
+      }
+    ],
+    "claim_type": "CLINICAL_CONTEXT",
+    "jurisdiction": null,
+    "population": "Metastatic lung adenocarcinoma",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": "2027-03-31",
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-LUNG-PDL1-ALL",
+    "statement": "All metastatic non-small cell lung cancers are tested for PD-L1.",
+    "source_ids": [
+      "S25",
+      "S14"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S25",
+        "locator": "p. 15"
+      },
+      {
+        "source_id": "S14",
+        "locator": "Lung rows, PD-L1"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Metastatic non-small cell lung cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": "2027-03-31",
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-LUNG-RETEST",
+    "statement": "When lung cancer progresses on a targeted drug, gene testing of blood or tissue is considered again, with tissue if the blood test is negative.",
+    "source_ids": [
+      "S30",
+      "S28",
+      "S25"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S30",
+        "locator": "p. 22, NCCN position"
+      },
+      {
+        "source_id": "S28",
+        "locator": "Progression section"
+      },
+      {
+        "source_id": "S25",
+        "locator": "pp. 26 and 28-29: EGFR and ALK"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Non-small cell lung cancer progressed on a targeted drug",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": "2027-03-31",
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-LUNG-SMALL-CELL-CHANGE",
+    "statement": "When lung cancer progresses on a targeted drug, a new biopsy is considered to check for a change to small cell. Blood cannot show it.",
+    "source_ids": [
+      "S25",
+      "S28",
+      "S35",
+      "S30"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S25",
+        "locator": "p. 26: EGFR"
+      },
+      {
+        "source_id": "S28",
+        "locator": "Progression section: biopsy when feasible"
+      },
+      {
+        "source_id": "S35",
+        "locator": "Note on progression on targeted therapy"
+      },
+      {
+        "source_id": "S30",
+        "locator": "p. 12"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Non-small cell lung cancer progressed on a targeted drug",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": "2027-03-31",
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-LUNG-MET-PROTEIN",
+    "statement": "High MET protein makes telisotuzumab vedotin an option in previously treated non-squamous lung cancer. The trial took only patients without an EGFR change.",
+    "source_ids": [
+      "S31",
+      "S14",
+      "S27"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S31",
+        "locator": "Indication and trial population"
+      },
+      {
+        "source_id": "S14",
+        "locator": "Lung rows, MET SP44"
+      },
+      {
+        "source_id": "S27",
+        "locator": "Protein testing, after PD-L1 and gene testing"
+      }
+    ],
+    "claim_type": "REGULATORY_INDICATION",
+    "jurisdiction": null,
+    "population": "Previously treated non-squamous non-small cell lung cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": "2027-03-31",
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-LUNG-HER2-PROTEIN",
+    "statement": "HER2 protein is tested when adenocarcinoma, large cell or rare types grow after starting treatment. A 3+ result makes trastuzumab deruxtecan an option.",
+    "source_ids": [
+      "S25",
+      "S32",
+      "S29"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S25",
+        "locator": "p. 15"
+      },
+      {
+        "source_id": "S32",
+        "locator": "Indication"
+      },
+      {
+        "source_id": "S29",
+        "locator": "Slide \"Her2 overexpression\""
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Previously treated non-squamous non-small cell lung cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": "2027-03-31",
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-LUNG-HER2-PROTEIN-SQUAMOUS",
+    "statement": "In squamous lung cancer NCCN decides on HER2 protein testing case by case. The FDA approval covers any solid tumour with a 3+ result.",
+    "source_ids": [
+      "S25",
+      "S32"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S25",
+        "locator": "p. 15"
+      },
+      {
+        "source_id": "S32",
+        "locator": "Indication"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Previously treated squamous lung cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": "2027-03-31",
+    "superseded_by": null
+  },
+  {
+    "claim_id": "CLM-LUNG-NO-BLOOD-EARLY",
+    "statement": "NCCN does not recommend testing for tumour DNA in blood in stage I to III lung cancer.",
+    "source_ids": [
+      "S29",
+      "S30"
+    ],
+    "source_locators": [
+      {
+        "source_id": "S29",
+        "locator": "Slide \"ctDNA Recommendations\""
+      },
+      {
+        "source_id": "S30",
+        "locator": "pp. 23-24"
+      }
+    ],
+    "claim_type": "GUIDELINE_RECOMMENDATION",
+    "jurisdiction": null,
+    "population": "Stage I to III non-small cell lung cancer",
+    "evidence_rating": null,
+    "recommendation_strength": null,
+    "review_status": "AUTHOR_REVIEWED",
+    "reviewed_by": null,
+    "effective_date": null,
+    "review_due_date": "2027-03-31",
     "superseded_by": null
   }
 ]

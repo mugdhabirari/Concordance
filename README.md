@@ -1,10 +1,10 @@
 # Concordance
 
 **Molecular test completeness at the point of order.** A clinical decision-support
-concept for breast-cancer molecular test ordering.
+concept for molecular test ordering in breast and lung cancer.
 
-> **The question it answers:** for this patient, at this moment — is there a
-> pending treatment decision with an unordered test behind it?
+> **The question it answers:** for every test that matters, should this patient
+> have this result by now, and do they?
 
 > ⚠️ **Educational concept — not a clinical tool, not for use in patient care.**
 > Guideline- and label-level summary, point-in-time snapshot. Verify against
@@ -14,10 +14,10 @@ concept for breast-cancer molecular test ordering.
 
 ## The problem
 
-When a breast cancer patient walks into clinic, the oncologist isn't facing one
-test decision — they're facing up to seven: recurrence assays, germline testing,
-HER2 reassessment, resistance mechanisms, immunotherapy markers, tumor-agnostic
-options. Each has its own eligibility rules, its own guidelines, its own timing.
+When a breast cancer patient walks into clinic, the oncologist is keeping track
+of up to nine kinds of test: receptors, recurrence scores, inherited BRCA,
+HER2-low, PD-L1, ESR1, PIK3CA and more. Each has its own rules, its own
+guidelines and its own timing.
 And the guidelines don't always agree: ASCO and NICE reach different conclusions
 from similar evidence, especially in node-positive disease. The test makers'
 claims and the neutral evidence don't always match either.
@@ -33,7 +33,7 @@ work. Five ideas shape every design decision:
 
 1. **Usefulness before eligibility.** The first question is always "would this
    test change management?" — before checking whether the patient qualifies.
-   Concordance never recommends a test that can't change the plan.
+   Concordance never asks for a test that can't change the plan.
 2. **Never guesses.** Every field can be `Unknown`, and unknown is a first-class
    value. If a rule needs a field that isn't known, it says so and names the
    field. No defaults, no inference from age or comorbidity, no silent
@@ -42,9 +42,9 @@ work. Five ideas shape every design decision:
    displayed side by side; company claims are visually distinct from guideline
    positions. When the evidence is genuinely contested, the honest answer is to
    surface the disagreement.
-4. **Every statement traces to a source.** Source → claim → rule → test: each
-   displayed statement resolves through a claim ID to a registered source with
-   an exact locator in the repository. Nothing in the app is unsourced.
+4. **Every test traces to a source.** A test is in the table only if the FDA
+   lists it or a guideline recommends it. Each one links through a claim to a
+   registered source, one click away in the app.
 5. **Additive only.** It surfaces pending decisions and unordered tests. It
    never argues against a test already ordered and never issues a treatment
    directive.
@@ -57,43 +57,69 @@ no I/O, no network request, no model call — pure rules, fully testable.
 
 ## What it does
 
-Given a patient and tumor profile, Concordance evaluates seven molecular
-test-ordering decisions and reports whether each is pending and whether the
-test behind it is unordered. Concurrently pending decisions are consolidated
-into a **single order set grouped by specimen**, so nothing gets ordered
-serially across visits.
+**A tree** works out where the patient is and which type of cancer it is. That
+picks the rows of **a test table**. Then **four checks** run on every row:
 
-| ID | Decision | Status |
-|----|----------|--------|
-| **D1** | Adjuvant chemotherapy in early HR+/HER2− (recurrence assay) | **Fully built** — eligibility, ASCO/NICE fit, timing |
-| D2 | Hereditary predisposition (germline) | Trigger only |
-| D3 | HER2-low / ultralow reassessment | Trigger only |
-| D4 | Targetable alteration in metastatic HR+/HER2− (PIK3CA/AKT) | Trigger only |
-| D5 | Endocrine resistance mechanism (ESR1) | Trigger only |
-| D6 | Immunotherapy in metastatic TNBC (PD-L1) | Trigger only |
-| D7 | Tumor-agnostic options (MSI/TMB/NTRK) | Trigger only |
+1. Does the test apply to this patient?
+2. Could the result still change a decision?
+3. Is there a result?
+4. Can that result still be relied on?
 
-**The tiering is deliberate.** The knowledge base supports D1 in depth; D2–D7
-implement a trigger ("this decision may be pending and no test is on record")
-plus explicitly supported helper information. A matched Tier-2 trigger is
-`POTENTIALLY_PENDING`, not a confirmed omission — and no Tier-2 decision emits
-an assay recommendation from unsourced content. Promoting a decision to Tier 1
-is a knowledge-base sourcing task, not only an engineering task.
+Each test ends in one plain answer: done, missing, repeat, waiting, not needed,
+or can't tell (with the name of the missing fact). Several tests can be open at
+once.
 
-The patient model (58 fields) tracks clinical events, specimens, and molecular
-tests as three separate structured histories — because an order is not a result,
-a resulted test doesn't prove every analyte was covered, and an adequate
-specimen doesn't prove the test produced a usable result. The app also ships a
-case library with example patients, session persistence, and print.
+**Breast cancer**
+
+| Where the patient is | Tests checked |
+|---|---|
+| New diagnosis | ER, PR and HER2 · inherited BRCA1/2 |
+| After surgery | ER, PR and HER2 · inherited BRCA1/2 · recurrence score |
+| About 5 years into hormone therapy | Breast Cancer Index |
+| Metastatic, starting treatment | ER, PR and HER2 on the new tumour · inherited BRCA1/2 · PD-L1 · PIK3CA, AKT1 and PTEN · broad DNA panel |
+| Metastatic, on first treatment | ESR1 in blood · inherited BRCA1/2 · broad DNA panel |
+| Metastatic, progressed | ESR1 in blood · PIK3CA, AKT1 and PTEN · HER2-low · inherited BRCA1/2 · broad DNA panel |
+
+**Lung cancer** (non-small cell)
+
+| Where the patient is | Tests checked |
+|---|---|
+| Can be removed by surgery, stage IB to IIIB | EGFR, ALK and RET · PD-L1 |
+| Stage III, cannot be removed | EGFR |
+| Metastatic, starting treatment | Ten-gene panel · PD-L1 |
+| Metastatic, on treatment | Ten-gene panel, if it was never finished |
+| Progressed on a targeted drug | Gene test again · new biopsy · MET protein · HER2 protein |
+| Progressed after chemotherapy or immunotherapy | Ten-gene panel, if never finished · MET protein · HER2 protein · PD-L1 |
+
+Lung is checked **gene by gene**. A report that covers only EGFR and ALK is on
+file but not finished, and the result names the genes still missing.
+
+**The medicine is data, not code.** All of it sits in one table per cancer:
+[breast](./src/cancers/breast/testTable.js) and
+[lung](./src/cancers/lung/testTable.js). When a guideline
+changes, a row changes and the engine doesn't. Example: in September 2026 the
+FDA approved camizestrant for ESR1 mutations found during first treatment. One
+added row turns "nothing missing" into "repeat ESR1" for a patient already in
+the system, and a test in this repo proves it.
+
+**Cancers are kept apart.** The form asks which cancer first. Each cancer has its
+own questions, tree and test table, and every patient and result carries its name,
+because the same test can mean different things in different cancers. HER2 sets the
+type of a breast cancer, but in lung it is one of ten genes to look for. Choosing a
+cancer without a table gives "not covered", never an all-clear.
+
+The app ships with ten invented patients, saves patients in the browser, and
+prints.
 
 ---
 
 ## Evidence you can check
 
-The evidence registry (`files/evidence/`) holds **13 sources, all verified
-November 2026**: the NCCN, ASCO, ESMO, and NICE guidelines, the FDA clearance
-for MammaPrint, and the landmark trials (TAILORx, RxPONDER, MINDACT). Each
-source carries its URL or DOI, verification date, and next review date.
+The evidence registry (`files/evidence/`) holds **39 sources**: NCCN, ASCO,
+ESMO and NICE guidelines, the FDA companion diagnostic list and approvals, and
+the landmark trials. Each carries its URL or DOI, the date it was checked, and
+what was actually read. Several guidelines were read only as abstracts or
+patient versions, and their records say so.
 
 New evidence is handled the same way the rest of the app thinks — out in the
 open, not silently. When the OPTIMA trial (ASCO 2026, N=4,429) produced the
@@ -118,11 +144,9 @@ npm install       # first time only
 npm run dev       # Vite dev server with HMR → http://localhost:5173/
 ```
 
-The app opens on the intake form. Every field starts as **Unknown** (no
-pre-selected clinical defaults). Set *Diagnosis confirmed* and a *Disease
-setting* to reveal the relevant decision fields, then press **Evaluate** to see
-the completeness verdict, the consolidated order set, and per-decision cards
-with gate checklists. Nothing is evaluated until Evaluate is pressed.
+The app opens on the intake form. Try one of the invented patients, or fill in
+your own: the form only asks what that patient's tests need. Press **Check
+tests** to see the answer.
 
 ```bash
 npm run build     # production build
@@ -135,9 +159,14 @@ npm run coverage  # tests with coverage report
 
 ## Tests
 
-15 test files (Vitest). Every rule in the spec has a test, including each
-`unknown`-field path, and the React tree has a full-render smoke test. Run
-`npm test` for the current count.
+Vitest covers every row's boundaries, and two checks worth knowing about:
+
+- 1,500 made-up patients per cancer are run with each answer blanked in turn. No open test
+  may disappear, and the headline may never read as all clear.
+- Whatever the checker still needs, the form must be asking for, and a question
+  the form hides may never change the answer.
+
+Run `npm test` for the current count.
 
 ---
 
@@ -145,54 +174,41 @@ npm run coverage  # tests with coverage report
 
 ```text
 src/
-  engine/                 pure rule engine (no React, no I/O)
-    decisions/            one module per decision (D1 full; D2–D7 trigger-only)
-    globalRules.js        G-1..G-9 (missing-data, diagnosis, tissue, batching,
-                          guideline-disagreement, provenance, timing, re-test, additive)
-    evaluateDecision.js   runs the fixed pipeline for one decision:
-                          G-2 → trigger → R-0 utility → eligibility → fit → timing
-    crossDecision.js      order-set consolidation, tissue conflict, timing, verdict
-    evaluate.js           evaluateSession() — the session-level entry point
-  data/
-    patientModel.js       58-field patient model, derived subtype, `unknown` first-class
-    clinicalHistory.js    event/specimen/test records, normalization, pure lookups
-    kb.js                 knowledge-base and evidence loader facade
-    evidence.js           evidence records and rule-provenance lookup
-  components/             intake + results UI (no clinical logic)
-  styles/index.css        clinical, dense styling; semantic colour only
+  cancers/                one folder per cancer, nothing medical shared
+    breast/, lung/        its questions, tree, test table and examples
+  engine/                 shared engine (no React, no I/O), names no cancer or test
+    checker.js            the same four checks on every row
+    history.js            reads a test's state from the patient record
+    evaluate.js           evaluateSession(), the entry point
+  data/                   patient model, form flow, examples, evidence loaders
+  components/             form and results screen (no clinical logic)
 
-files/                    source of truth (read-only reference)
-  concordance_decision_logic_v2.md   authoritative spec (data model, 7 decisions, rules)
-  recurrence_assays_kb.json          D1 assay facts, eligibility, ASCO/NICE rules
-  breast_cancer_kb.json              biomarker records
-  evidence/                          structured provenance foundation
-    sources.json                     publication/document records (S1–S13, verified)
-    claims.json                      atomic, independently reviewable statements
-    rules.json                       executable rule-to-claim metadata
-    tests.json                       assays kept distinct from claims and sources
-    kb_snapshot.json                 version/cutoff/review-status metadata
-    review_log.md                    verification passes, decisions, open items
-  BUILD_BRIEF.md                     the build instructions this repo was built against
+files/
+  evidence/               sources, claims, rules, tests, snapshot, review log
+  recurrence_assays_kb.json, breast_cancer_kb.json   reference facts
+  concordance_decision_logic_v2.md   superseded D1–D7 specification (history)
 ```
 
 ---
 
 ## What's deliberately not done
 
-This build matches the spec as written. It does not establish clinical
-validity — that requires human review. Items the spec (§8) flagged as
-unresolved are **disabled, not fabricated**:
+No oncologist has reviewed either test table. Until one has, this is a design to
+test on invented patients.
 
-- The unsourced grade-3 / >5 cm automatic hard stop was removed; grade and size
-  remain only in existing sourced assay-eligibility rules.
-- Chemotherapy feasibility is an explicit clinician-provided field — never
-  inferred from age, comorbidity, or performance status.
-- D2's simplified NCCN risk criteria are disabled; D2 fires on the sourced core
-  only. D3 never assigns an IHC category; D6 warns PD-L1 assays are not
-  interchangeable without saying which applies.
-- The explicitly unsupported locally advanced / neoadjuvant D1 pathway renders
-  as `OUTSIDE_SCOPE` — distinct from `NOT_APPLICABLE`, and the two are never
-  conflated.
+- **Not covered yet, and the app says so:** non-invasive cancer (DCIS), cancer
+  that came back only in the breast or nearby nodes, and recurrence scores in
+  locally advanced cancer. In lung: small cell lung cancer.
+- **Not in the table yet:** Ki-67, PALB2 and other inherited genes, retesting
+  when cancer remains after treatment given before surgery, and drug-safety
+  tests.
+- **Design choice without a guideline behind it:** once one gene change is found in
+  lung cancer, the remaining genes are not chased. In one study 24 of 466 tumours
+  with a change had two.
+- **Placeholder:** ESR1 is flagged for repeat after 3 months, from how often the
+  trial tested. No guideline states an interval.
+- **Left out of this version:** the combined order list by sample, tissue
+  shortage warnings and turnaround-time warnings that the D1–D7 version had.
 
 See [`BUILD_LOG.md`](./BUILD_LOG.md) for the full task-by-task log, every
 judgment call, and the complete list of what to verify.

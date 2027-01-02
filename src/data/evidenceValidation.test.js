@@ -10,9 +10,18 @@ import {
   validateLoadedEvidenceRegistry,
 } from './kb.js'
 import { validateEvidenceRegistry } from './evidenceValidation.js'
-import { createPatient } from './patientModel.js'
-import { evaluateSession } from '../engine/evaluate.js'
-import { STATUS } from '../engine/status.js'
+import { CANCERS } from '../cancers/index.js'
+import recurrenceAssaysKb from '../../files/recurrence_assays_kb.json'
+
+// 'files/recurrence_assays_kb.json#/a/b/0' -> the value at that place, or undefined.
+function resolveLocator(locator) {
+  const [file, path] = locator.split('#/')
+  expect(file).toBe('files/recurrence_assays_kb.json')
+  return path.split('/').reduce((node, key) => node?.[key], recurrenceAssaysKb)
+}
+
+// Every row of every cancer, each with the cancer it belongs to.
+const ROWS = CANCERS.flatMap((cancer) => [...cancer.table, ...cancer.notYet].map((row) => ({ ...row, cancer: cancer.id })))
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value))
@@ -32,32 +41,6 @@ function codes(result) {
   return result.errors.map((error) => error.code)
 }
 
-function d1Patient(overrides = {}) {
-  return createPatient({
-    diagnosis_confirmed: true,
-    setting: 'early_operable',
-    invasive: true,
-    er_status: 'positive',
-    pr_status: 'positive',
-    her2_status: 'negative',
-    treatment_naive: true,
-    personal_history_prior_breast_ca: false,
-    prior_neoadjuvant_therapy: false,
-    prior_adjuvant_chemotherapy: false,
-    node_status: 'negative',
-    menopausal_status: 'post',
-    chemotherapy_already_indicated: false,
-    chemotherapy_feasibility: 'feasible',
-    patient_declines_chemotherapy: false,
-    ecog_performance_status: '1',
-    histologic_grade: '2',
-    tumor_size_cm: 2,
-    recurrence_assay_ordered: 'none',
-    germline_testing_done: 'panel',
-    ...overrides,
-  })
-}
-
 describe('CON-013 — evidence registry integrity', () => {
   it('loads sources, claims, rules, and tests independently through the KB facade', () => {
     const loaded = loadEvidenceRegistry()
@@ -68,16 +51,15 @@ describe('CON-013 — evidence registry integrity', () => {
     expect(loaded.tests).toBe(EVIDENCE_TESTS)
   })
 
-  it('every migrated claim references an existing source and exact locator', () => {
+  it('every claim references an existing source and a locator that resolves', () => {
     const sourceIds = new Set(EVIDENCE_SOURCES.map((source) => source.source_id))
     for (const claim of EVIDENCE_CLAIMS) {
       expect(claim.source_ids.length).toBeGreaterThan(0)
       for (const sourceId of claim.source_ids) {
         expect(sourceIds.has(sourceId)).toBe(true)
-        expect(claim.source_locators).toContainEqual(expect.objectContaining({
-          source_id: sourceId,
-          locator: expect.stringContaining('files/recurrence_assays_kb.json#/'),
-        }))
+        const locator = claim.source_locators.find((item) => item.source_id === sourceId)?.locator
+        expect(locator).toBeTruthy()
+        if (locator.startsWith('files/')) expect(resolveLocator(locator), locator).toBeDefined()
       }
     }
   })
@@ -95,7 +77,6 @@ describe('CON-013 — evidence registry integrity', () => {
     const result = validateLoadedEvidenceRegistry()
     expect(result.valid).toBe(true)
     expect(result.errors).toEqual([])
-    expect(result.warnings.some((warning) => warning.code === 'SOURCE_UNVERIFIED')).toBe(true)
     expect(result.warnings.some((warning) => warning.code === 'RULE_WITHOUT_SUPPORTING_CLAIM')).toBe(true)
   })
 
@@ -172,57 +153,39 @@ describe('CON-013 — evidence registry integrity', () => {
   })
 })
 
-describe('CON-013 — provenance without clinical behavior changes', () => {
-  const today = new Date('2026-08-04')
+describe('every row of the test table traces to a source', () => {
+  const claimById = new Map(EVIDENCE_CLAIMS.map((claim) => [claim.claim_id, claim]))
+  const sourceById = new Map(EVIDENCE_SOURCES.map((source) => [source.source_id, source]))
 
-  it('provides a rule-to-claim-to-source trace for D1 output statements', () => {
-    const session = evaluateSession(d1Patient(), { today })
-    const d1 = session.decisions.find((decision) => decision.decision_id === 'D1')
-    const oncotype = d1.tests.find((test) => test.test_id === 'oncotype_dx')
-
-    expect(d1.provenance).toEqual(provenanceForRule('D1-TRIGGER'))
-    expect(d1.utility.provenance).toEqual(provenanceForRule('R-0'))
-    expect(oncotype.claim.provenance.rule_id).toBe('D1-CLAIM-ONCOTYPE-DX')
-    expect(oncotype.claim.provenance.claim_ids).toContain('CLM-ONCOTYPE-MANUFACTURER-PREDICTIVE')
-    expect(oncotype.claim.provenance.source_ids).toContain('S2')
-    expect(oncotype.gate_checklist.find((gate) => gate.rule_id === 'E1-2').claim_ids)
-      .toContain('CLM-D1-HR-HER2-SCOPE')
+  it.each(ROWS.map((row) => [row.id, row.cancer]))('%s (%s)', (rowId, cancerId) => {
+    expect(EVIDENCE_RULES.find((rule) => rule.rule_id === rowId).cancer).toBe(cancerId)
+    const { claim_ids: claimIds, source_ids: sourceIds } = provenanceForRule(rowId)
+    expect(claimIds.length).toBeGreaterThan(0)
+    expect(sourceIds.length).toBeGreaterThan(0)
+    for (const id of claimIds) expect(claimById.has(id)).toBe(true)
+    for (const id of sourceIds) {
+      expect(sourceById.get(id).status).toBe('VERIFIED')
+      expect(sourceById.get(id).url).toMatch(/^https:/)
+    }
   })
 
-  it('preserves existing D1 behavior and visible clinical values', () => {
-    const session = evaluateSession(d1Patient(), { today })
-    const d1 = session.decisions.find((decision) => decision.decision_id === 'D1')
-    const oncotype = d1.tests.find((test) => test.test_id === 'oncotype_dx')
-
-    expect(d1.decision_status).toBe(STATUS.PENDING)
-    expect(d1.omission_flag).toBe(true)
-    expect(d1.utility.open).toBe(true)
-    expect(oncotype.eligibility).toBe('ELIGIBLE')
-    expect(oncotype.asco_fit).toBe('recommended')
-    expect(oncotype.nice_fit).toBe('option_if_intermediate_risk')
-    expect(oncotype.claim.company_claim).toBeTruthy()
-    expect(oncotype.claim.neutral_view).toBeTruthy()
+  it('no row rests on a manufacturer claim alone', () => {
+    for (const row of CANCERS.flatMap((cancer) => cancer.table)) {
+      const types = provenanceForRule(row.id).source_ids.map((id) => sourceById.get(id).source_type)
+      expect(types.some((type) => type !== 'MANUFACTURER'), row.id).toBe(true)
+    }
   })
 
-  it('preserves Priority-1 confirmed and potential completeness counts', () => {
-    const confirmed = evaluateSession(d1Patient(), { today }).completeness_verdict
-    expect(confirmed.confirmed_pending).toBe(1)
-    expect(confirmed.confirmed_omissions).toBe(1)
-    expect(confirmed.potential_omissions).toBe(0)
-
-    const potential = evaluateSession(createPatient({
-      diagnosis_confirmed: true,
-      germline_testing_done: 'none',
-    }), { today }).completeness_verdict
-    expect(potential.confirmed_pending).toBe(0)
-    expect(potential.confirmed_omissions).toBe(0)
-    expect(potential.potential_pending).toBe(1)
-    expect(potential.potential_omissions).toBe(1)
+  it('the retired D1 to D7 rules are kept on record but marked as not in use', () => {
+    const retired = EVIDENCE_RULES.filter((rule) => rule.retired)
+    expect(retired.length).toBe(41)
+    expect(retired.every((rule) => rule.implementation_status === 'NOT_IMPLEMENTED')).toBe(true)
+    const active = EVIDENCE_RULES.filter((rule) => !rule.retired).map((rule) => rule.rule_id)
+    expect(active.sort()).toEqual(ROWS.map((row) => row.id).sort())
   })
 
-  it('keeps every Tier-2 metadata record partially implemented', () => {
-    const tier2Rules = EVIDENCE_RULES.filter((rule) => /^D[2-7]$/.test(rule.decision_id))
-    expect(tier2Rules.length).toBeGreaterThan(0)
-    expect(tier2Rules.every((rule) => rule.implementation_status === 'PARTIALLY_IMPLEMENTED')).toBe(true)
+  it('nothing claims clinical review', () => {
+    expect(EVIDENCE_RULES.every((rule) => rule.clinical_review_status === 'NOT_CLINICALLY_REVIEWED')).toBe(true)
+    expect(EVIDENCE_CLAIMS.every((claim) => claim.review_status !== 'CLINICALLY_REVIEWED')).toBe(true)
   })
 })

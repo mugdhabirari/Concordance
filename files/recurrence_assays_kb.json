@@ -2,7 +2,7 @@
   "meta": {
     "domain": "Breast cancer genomic recurrence-risk assays",
     "purpose": "Durable, sourced reference on early-stage HR+/HER2- recurrence assays. Feeds the Layer 2 product comparison now; reusable for future features (test-detail pages, evidence library, FAQ).",
-    "snapshot_date": "2026-07",
+    "snapshot_date": "2026-12",
     "review_cadence": "quarterly",
     "last_verified": "2026-11-13",
     "scope_note": "Covers the genomic recurrence-risk category only (early-stage, adjuvant-chemo decision). Primary detail on Oncotype DX, Prosigna, MammaPrint; lighter entries for EndoPredict and Breast Cancer Index, which appear in the same guidelines.",
@@ -57,7 +57,7 @@
     "asco_2022_S4": {
       "postmenopausal_or_over50": {
         "node_negative": {"oncotype": "recommended", "mammaprint": "recommended", "prosigna": "recommended", "endopredict": "recommended", "bci": "recommended"},
-        "nodes_1_to_3": {"oncotype": "recommended", "mammaprint": "recommended", "endopredict": "recommended", "prosigna": "inconclusive", "bci": "not_addressed"}
+        "nodes_1_to_3": {"oncotype": "recommended", "mammaprint": "recommended", "endopredict": "recommended", "prosigna": "inconclusive", "bci": "recommended"}
       },
       "premenopausal_or_50_or_under": {
         "node_negative": {"oncotype": "recommended", "mammaprint": "not_recommended", "prosigna": "not_recommended", "endopredict": "not_recommended", "bci": "not_recommended"},
@@ -65,9 +65,14 @@
       },
       "extended_endocrine_decision": {"bci": "recommended", "note": "BCI may guide extended endocrine therapy in node-negative or 1-3 node patients after 5 years of endocrine therapy"}
     },
-    "nice_dg58_S5": {
+    "nice_htg719_S5": {
       "node_negative": {"oncotype": "option_if_intermediate_risk", "prosigna": "option_if_intermediate_risk", "endopredict": "option_if_intermediate_risk", "mammaprint": "not_recommended", "ihc4c": "not_recommended", "condition": "only if intermediate risk by a validated tool (Predict or Nottingham Prognostic Index) and record-level data shared"},
-      "nodes_1_to_3": {"mammaprint": "not_recommended", "prosigna": "not_recommended", "premenopausal_oncotype_endopredict_prosigna": "not_recommended", "note": "NICE is stricter than ASCO in node-positive disease; node-positive guidance has been subject to consultation/update — verify current HTG719 version"}
+      "nodes_1_to_3": {
+        "postmenopausal": {"oncotype": "option", "endopredict": "option", "prosigna": "option", "mammaprint": "not_recommended"},
+        "premenopausal": {"oncotype": "not_recommended", "endopredict": "not_recommended", "prosigna": "not_recommended", "mammaprint": "not_recommended"},
+        "note": "HTG719 recommendations 1.1 to 1.3. Men, and trans, non-binary or intersex people, follow 1.1 depending on hormonal profile. Corrected 2026-12-31: this entry previously marked Prosigna not_recommended."
+      },
+      "prosigna_intended_use": "Women after menopause only (HTG719 recommendation 1.6)"
     }
   },
 
@@ -122,7 +127,7 @@
         {"name": "OPTIMA", "detail": "phase 3 non-inferiority RCT (N=4,429); Prosigna-directed treatment non-inferior to chemotherapy in ROR ≤60 patients, including up to 9 positive nodes; 68% avoided chemo; first prospective evidence for Prosigna-guided chemo decisions — guideline positions not yet updated", "ref": "Stein ASCO 2026 Abstract 500", "source": "S10"}
       ],
       "turnaround": {"value": "not specified on fetched page", "source": null},
-      "guideline_standing": {"summary": "recommended by NCCN, ASCO, ESMO (level I), St. Gallen, NICE — BUT ASCO rates node-positive use 'inconclusive' and NICE recommends against node-positive use", "source": "S1 (company), S4, S5, S7, S8"},
+      "guideline_standing": {"summary": "recommended by NCCN, ASCO, ESMO (level I), St. Gallen, NICE — BUT ASCO rates node-positive use 'inconclusive' and NICE lists it as an option with 1-3 positive nodes after menopause", "source": "S1 (company), S4, S5, S7, S8"},
       "caveats": [{"text": "Company cites TransATAC discordance (Prosigna vs Oncotype disagreed ~59%) with outcomes matching Prosigna's call better — this is company spin; record discordance as neutral fact, not the 'more accurate' claim", "source": "S1"}, {"text": "OPTIMA (ASCO 2026): first prospective phase III evidence that Prosigna can guide chemo decisions, including up to 9 positive nodes — this postdates the KB's 'prognostic only' framing and the ≥4-node hard stop. Recorded as new evidence; the claim and the hard stop are flagged for review (see files/evidence/review_log.md), not silently changed", "source": "S10"}]
     },
     {
@@ -167,7 +172,7 @@
       "reports": {"cutoff": "EPclin <3.3 = low risk of 10-yr distant recurrence (<10%); >=3.3 = high risk", "risk_bands": "2 (low/high)", "source": "S5"},
       "prognostic_predictive": {"claim": "company claims EPclin <3.3 also implies less likely to benefit from chemo (predictive) — treated cautiously by NICE", "source": "S5"},
       "validated_population": {"note": "most evidence in postmenopausal women", "source": "S5, S6"},
-      "guideline_standing": {"summary": "ASCO recommends (postmenopausal node-neg and 1-3 nodes); NICE option in node-negative if intermediate risk", "source": "S4, S5"}
+      "guideline_standing": {"summary": "ASCO recommends (postmenopausal node-neg and 1-3 nodes); NICE option in node-negative if intermediate risk, and with 1-3 positive nodes after menopause", "source": "S4, S5"}
     },
     {
       "id": "bci",

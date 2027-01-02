@@ -3,17 +3,17 @@
 This file is the single source of truth for Concordance tasks and development history.
 Mugdha, Claude, and Codex share this board. Human edits by Mugdha are authoritative.
 
-_Last updated: 2026-09-09_
+_Last updated: 2027-01-01_
 
 ## Project Snapshot
 
 - **Product:** Concordance — molecular-test completeness at the point of order
 - **Runtime:** React 19, Vite 8, deterministic JavaScript decision engine
-- **Clinical scope:** D1 is Tier 1 and fully implemented to the current specification;
-  D2–D7 are Tier-2 trigger-only decisions
-- **Latest validation:** 222 tests across 12 files passed on 2026-09-09; the production
-  build passed on 2026-09-09. The 2026-08-05 result of 209 tests across 11 files remains
-  the prior recorded verification.
+- **Clinical scope:** Breast cancer (twelve rows) and non-small cell lung cancer (eleven rows), each
+  with its own tree. A shared four-step checker that names no cancer. D1–D7 were retired in CON-021. No oncologist has reviewed either table.
+- **Latest validation:** 274 tests across 14 files passed on 2027-01-01; the production build
+  passed on 2027-01-01. Earlier recorded results: 222 tests (2026-09-09), 209 tests
+  (2026-08-05).
 - **Repository:** Personal `origin` is confirmed and `master` is synchronized through
   PR #1 merge commit `3a5f0e1`
 - **Working convention:** Every meaningful change requires a permanent `CON-###` task,
@@ -33,9 +33,68 @@ _No tasks are currently ready._
 
 ## Backlog
 
-#### CON-009 — Promote a Tier-2 decision to Tier 1
+#### CON-027 — Check the lung table against full guideline text, then with a lung oncologist
 
 * **Status:** BACKLOG
+* **Priority:** High
+* **Owner:** Unassigned
+* **Created:** 2027-01-01
+* **Updated:** 2027-01-01
+* **Category:** Clinical
+* **Objective:** Read the full NCCN and ASCO lung guidelines behind all eleven rows, correct the rows, then have
+  a lung oncologist review them.
+* **Dependencies:** CON-026
+* **Git commit:** Not committed
+* **Notes:** Open questions are in `files/evidence/review_log.md` under 2027-01-01. ASCO updates its lung
+  guideline about every eight weeks.
+
+#### CON-022 — Check the test table against full guideline text, then with a breast oncologist
+
+* **Status:** BACKLOG
+* **Priority:** High
+* **Owner:** Unassigned
+* **Created:** 2026-12-31
+* **Updated:** 2026-12-31
+* **Category:** Clinical
+* **Objective:** Read the full ASCO, ESMO and NCCN guidelines behind all twelve rows, correct the rows, then
+  have a breast oncologist review them.
+* **Dependencies:** CON-021
+* **Git commit:** Not committed
+* **Notes:** Open questions are listed in `files/evidence/review_log.md` under 2026-12-31.
+
+#### CON-023 — Write about 30 test patients with answers decided by a person first
+
+* **Status:** BACKLOG
+* **Priority:** High
+* **Owner:** Unassigned
+* **Created:** 2026-12-31
+* **Updated:** 2026-12-31
+* **Category:** Testing
+* **Objective:** Score each of the four checks separately from the final answer, so a right answer reached for
+  the wrong reason shows up.
+* **Dependencies:** CON-022
+* **Git commit:** Not committed
+* **Notes:** The answers must be written before the checker is run on the patients.
+
+#### CON-024 — Update PR #10 (modern UI) for the test table
+
+* **Status:** BACKLOG
+* **Priority:** Medium
+* **Owner:** Unassigned
+* **Created:** 2026-12-31
+* **Updated:** 2026-12-31
+* **Category:** UI
+* **Objective:** PR #10 still merges without conflicts, but its "See an example case" button calls
+  `createD1ExamplePatient`, which no longer exists, and its landing text describes seven
+  decisions. Use `createExamplePatient('after-surgery')` and new text. Remove the unused
+  D1–D7 styles from `index.css` at the same time.
+* **Dependencies:** CON-021
+* **Git commit:** Not committed
+* **Notes:** `results.css` was kept apart from `index.css` so the two changes do not collide.
+
+#### CON-009 — Promote a Tier-2 decision to Tier 1
+
+* **Status:** CANCELLED (2026-12-31: the tiers were removed in CON-021)
 * **Priority:** Medium
 * **Owner:** Unassigned
 * **Created:** 2026-08-04
@@ -57,7 +116,7 @@ _No tasks are currently ready._
 
 #### CON-010 — Source unresolved specification items
 
-* **Status:** BACKLOG
+* **Status:** CANCELLED (2026-12-31: replaced by CON-022)
 * **Priority:** High
 * **Owner:** Unassigned
 * **Created:** 2026-08-04
@@ -517,6 +576,71 @@ _No tasks are currently blocked._
   invalid D5 collections become D5 `INDETERMINATE` at `evaluateDecision`. ORDERED is not
   tested; prior-progression ESR1 does not count for this progression.
 
+#### CON-021 — Replace D1–D7 with one test table, one tree and four checks
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Claude
+* **Created:** 2026-12-31
+* **Updated:** 2026-12-31
+* **Category:** Clinical
+* **Objective:** Replace the D1–D7 decision modules, which were not drawn from a source, with
+  logic derived from the FDA companion diagnostic list and published guidelines, as approved
+  by Mugdha on 2026-12-31.
+* **Dependencies:** CON-015, CON-017
+* **Files changed:** New `src/engine/testTable.js`, `situation.js`, `checker.js`, `history.js`,
+  `recurrenceAssays.js`, `dates.js`; rewritten `evaluate.js`, `triLogic.js`, intake form and
+  results screen; new example patients and saved-patient upgrade; corrected knowledge base;
+  sources S14–S24, their claims and rules; `CLAUDE.md`, `README.md`, `BUILD_LOG.md`, `BOARD.md`
+* **Validation completed:** 178 tests across 9 files passed in two time zones; production build
+  passed; the built app was opened in a browser on desktop and phone widths, an answer was
+  changed by hand, and the result updated as expected. Two tests that were failing on `master`
+  (evidence registry status and type names) now pass.
+* **Source IDs:** S4–S6, S14–S24
+* **Git commit:** See the change log
+* **Notes:** Left out of this version: the combined order list by sample, tissue shortage
+  warnings and turnaround warnings. The 41 old rules stay in `rules.json` with a `retired` note.
+
+#### CON-025 — Keep each cancer in its own folder
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Claude
+* **Created:** 2026-12-31
+* **Updated:** 2026-12-31
+* **Category:** Engineering
+* **Objective:** Separate everything that is only true of breast cancer from the shared engine, so
+  lung and later cancers can be added without mixing.
+* **Dependencies:** CON-021
+* **Files changed:** New `src/cancers/` (breast files moved there), `src/data/unknown.js`,
+  `src/engine/conditions.js`, `rowFields.js`; updated `evaluate.js`, `checker.js`, `history.js`, patient
+  model, form, results screen, saved-patient list and upgrade, `rules.json` (each rule in use names its cancer)
+* **Validation completed:** 194 tests across 11 files passed; production build passed; 20,000 random
+  breast records gave the same answers as before the change; the built app was clicked through in a browser.
+* **Source IDs:** None. No clinical rule changed.
+* **Git commit:** See the change log
+* **Notes:** One engine fix: a report that falls short is no longer flagged for repeat when the
+  decision it serves is already closed. No breast row is affected.
+
+#### CON-026 — Add lung cancer
+
+* **Status:** DONE
+* **Priority:** High
+* **Owner:** Claude
+* **Created:** 2026-12-31
+* **Updated:** 2027-01-01
+* **Category:** Clinical
+* **Objective:** Add non-small cell lung cancer as its own folder, with its own questions, tree, test table and
+  sources, after rechecking every rule. Approved by Mugdha on 2027-01-01.
+* **Dependencies:** CON-025
+* **Files changed:** New `src/cancers/lung/`; a tick-list in `Field.jsx`; small additions to `conditions.js`,
+  `checker.js`, `evaluate.js` and `ResultsView.jsx`; sources S25–S39 with their claims and rules
+* **Validation completed:** 274 tests across 14 files passed; production build passed; 20,000 random breast records
+  unchanged; a lung patient was filled in by hand in a browser, all lung examples were opened, and phone width was checked.
+* **Source IDs:** S14, S18, S25–S39
+* **Git commit:** See the change log
+* **Notes:** Corrections from the recheck are listed in `files/evidence/review_log.md` under 2027-01-01.
+
 ## Decision Log
 
 - **2026-08-04 — Shared board governance:** `BOARD.md` is the single source of truth for
@@ -557,6 +681,17 @@ _No tasks are currently blocked._
   D5 stays Tier-2 trigger-only. Relevant structured/legacy conflicts are `INDETERMINATE`.
   D1–D4/D6/D7 are unchanged.
 
+- **2026-12-31 — CON-021 one table, no decision codes:** Everything medical is a row in the
+  test table. A test gets in only through the FDA list or a guideline recommendation. The
+  checker names no test. Supersedes the 2026-08-04 tier-scope decision.
+- **2026-12-31 — CON-021 plain results:** The results screen shows no internal codes. Sources
+  are one click away.
+- **2026-12-31 — CON-025 cancers kept apart:** Each cancer has its own questions, tree, test table
+  and row ids. The form asks which cancer first and never guesses it. Every patient and result shows
+  its cancer.
+- **2027-01-01 — CON-026 gene by gene:** In lung cancer a gene report counts only for the genes it covers.
+  Where NCCN and ASCO differ on squamous cancer, the test is shown with both positions.
+
 ## Change Log
 
 2026-08-04 14:13 — Codex — CON-001 — Migrated `BOARD.md` to the shared task structure, assigned permanent IDs to historical and future work, and preserved prior task history — All required sections and fields present; IDs unique; no trailing whitespace; tracked diff check passed — not committed
@@ -569,3 +704,6 @@ _No tasks are currently blocked._
 2026-08-05 11:27 — Codex — CON-015 — Defined, documented, and tested structured-history authority, legacy fallback, no-fabrication, and conflict-warning behavior without implementing D5 — 209 tests passed; production build, diff, scope, and sensitive-content checks passed — `52eeab6`
 2026-08-05 20:34 — Codex — CON-016 — Reviewed and merged PR #1, documented the shared CON-014/CON-015 branch scope, deleted the fully merged feature branch, and prepared a separate D5 branch — 209 tests passed on merged master; identical runtime build previously passed; remote/local merge and branch checks passed — `3a5f0e1`
 2026-09-09 00:20 — Kushagra — CON-017 — Bound D5 trigger and G-8 to structured progression/test history with conflict-to-INDETERMINATE handling, without promoting D5 or changing D1 — 222 tests passed across 12 files; production build passed; `git diff --check` passed — `134679a`
+2026-12-31 22:40 — Claude — CON-021 — Replaced D1–D7 with the test table, tree and four checks; corrected the NICE, Breast Cancer Index, ESR1 and BRCA entries; rebuilt the form and results screen in plain words — 178 tests passed; production build and browser check passed — branch `feature/con-021-test-table`
+2026-12-31 23:20 — Claude — CON-025 — Moved everything breast-only into `src/cancers/breast/`, added the first question “Which cancer?” and a cancer label on every patient and result — 194 tests passed; 20,000 random breast records unchanged; production build and browser check passed — branch `feature/con-025-separate-cancers`
+2027-01-01 00:50 — Claude — CON-026 — Rechecked the lung rules against their sources, corrected them and added non-small cell lung cancer to the app — 274 tests passed; 20,000 random breast records unchanged; production build and browser check passed — branch `feature/con-026-lung`

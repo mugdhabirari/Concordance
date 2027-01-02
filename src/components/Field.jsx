@@ -6,8 +6,8 @@ import { optionLabel } from './labels.js'
 // offers an explicit "Unknown" control so unknown is a deliberate answer, not an
 // accident. subtype is never rendered here — it is derived.
 
-function Segmented({ fieldKey, options, value, onChange, allowUnknown, unknownLabel = 'Unknown' }) {
-  const buttons = options.map((opt) => ({ v: opt.value ?? opt, label: opt.label ?? optionLabel(opt) }))
+function Segmented({ field, fieldKey, options, value, onChange, allowUnknown, unknownLabel = 'Unknown' }) {
+  const buttons = options.map((opt) => ({ v: opt.value ?? opt, label: opt.label ?? optionLabel(opt, field) }))
   if (allowUnknown) buttons.push({ v: UNKNOWN, label: unknownLabel })
   return (
     <div className="seg" role="group">
@@ -63,12 +63,37 @@ export default function Field({ field, value, onChange }) {
     )
   }
 
+  // Tick all that apply. Nothing ticked is the same as unknown, never "none".
+  if (type === 'list' && options) {
+    const chosen = Array.isArray(value) ? value : []
+    const set = (next) => onChange(key, next.length ? options.filter((opt) => next.includes(opt)) : UNKNOWN)
+    const all = chosen.length === options.length
+    return (
+      <div className="field field-wide" role="group" aria-label={field.label}>
+        <span className="field-label">{field.label} <span className="field-note">({chosen.length} of {options.length} ticked)</span></span>
+        <div className="tick-list">
+          {options.map((opt) => (
+            <label key={opt} className={`tick${chosen.includes(opt) ? ' is-active' : ''}`}>
+              <input
+                type="checkbox"
+                checked={chosen.includes(opt)}
+                onChange={() => set(chosen.includes(opt) ? chosen.filter((item) => item !== opt) : [...chosen, opt])}
+              />
+              {optionLabel(opt, field)}
+            </label>
+          ))}
+          <button type="button" className="seg-btn seg-unknown" onClick={() => set(all ? [] : options)}>{all ? 'Clear' : 'Tick all'}</button>
+        </div>
+      </div>
+    )
+  }
+
   if (type === 'enum') {
     if (options.length <= 3) {
       return (
         <div className="field">
           <span className="field-label">{field.label}</span>
-          <Segmented fieldKey={key} options={options} value={value} onChange={onChange} allowUnknown unknownLabel={field.unknownLabel} />
+          <Segmented field={field} fieldKey={key} options={options} value={value} onChange={onChange} allowUnknown unknownLabel={field.unknownLabel} />
         </div>
       )
     }
@@ -78,7 +103,7 @@ export default function Field({ field, value, onChange }) {
         <select className="input" value={value} onChange={(e) => onChange(key, e.target.value)}>
           <option value={UNKNOWN}>{field.unknownLabel || 'Unknown'}</option>
           {options.map((opt) => (
-            <option key={opt} value={opt}>{optionLabel(opt)}</option>
+            <option key={opt} value={opt}>{optionLabel(opt, field)}</option>
           ))}
         </select>
       </label>

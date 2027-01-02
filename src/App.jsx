@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createPatient } from './data/patientModel.js'
-import { createD1ExamplePatient } from './data/d1ExamplePatient.js'
+import { createExamplePatient } from './data/examplePatients.js'
 import { loadPatient, savePatient } from './data/sessionPersist.js'
 import {
   listCases,
@@ -70,8 +70,8 @@ function App() {
     })
   }
 
-  function handleLoadD1Example() {
-    const next = createD1ExamplePatient()
+  function handleLoadExample(id) {
+    const next = createExamplePatient(id)
     setPatient(next)
     commit(next)
     setSession(null)
@@ -133,9 +133,8 @@ function App() {
       />
       <div className="app">
         <header className="global-banner">
-          <strong>Concordance</strong> — educational concept, not for patient care. Deterministic
-          completeness check against a dated guideline snapshot ({KB_VERSION.recurrence_assays}).
-          Verify against current guidance; defer to a qualified clinician.
+          <strong>Concordance</strong>: educational concept, not for patient care. Checks against a dated
+          test table ({KB_VERSION.evidence}). Verify against current guidance and defer to a qualified clinician.
         </header>
 
         {view === 'intake' ? (
@@ -143,15 +142,15 @@ function App() {
             <div className="product-head">
               <h1 className="product-title">Concordance</h1>
               <p className="product-tagline">
-                Molecular test completeness at the point of order. For this patient, at this moment —
-                is there a pending decision with an unordered test behind it?
+                Enter what is known about the patient. Concordance shows which tests are done, which are
+                missing and which need repeating.
               </p>
             </div>
             <PatientIntake
               patient={patient}
               onChange={handleChange}
               onEvaluate={handleEvaluate}
-              onLoadD1Example={handleLoadD1Example}
+              onLoadExample={handleLoadExample}
               onNewPatient={handleNewPatient}
             />
           </main>

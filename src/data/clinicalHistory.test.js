@@ -22,10 +22,7 @@ import {
   testCoversAnalyte,
 } from './clinicalHistory.js'
 import { validateClinicalHistory } from './clinicalHistoryValidation.js'
-import { validateLoadedEvidenceRegistry } from './kb.js'
 import { createPatient, normalizePatient, UNKNOWN } from './patientModel.js'
-import { evaluateSession } from '../engine/evaluate.js'
-import { STATUS } from '../engine/status.js'
 
 function structuredPatient() {
   return normalizePatient({
@@ -118,32 +115,6 @@ function structuredPatient() {
 
 function validationCodes(result, kind = 'errors') {
   return result[kind].map((entry) => entry.code)
-}
-
-function d1Patient(overrides = {}) {
-  return createPatient({
-    diagnosis_confirmed: true,
-    setting: 'early_operable',
-    invasive: true,
-    er_status: 'positive',
-    pr_status: 'positive',
-    her2_status: 'negative',
-    treatment_naive: true,
-    personal_history_prior_breast_ca: false,
-    prior_neoadjuvant_therapy: false,
-    prior_adjuvant_chemotherapy: false,
-    node_status: 'negative',
-    menopausal_status: 'post',
-    chemotherapy_already_indicated: false,
-    chemotherapy_feasibility: 'feasible',
-    patient_declines_chemotherapy: false,
-    ecog_performance_status: '1',
-    histologic_grade: '2',
-    tumor_size_cm: 2,
-    recurrence_assay_ordered: 'none',
-    germline_testing_done: 'panel',
-    ...overrides,
-  })
 }
 
 describe('CON-014 — progression, specimen, and molecular-test histories', () => {
@@ -667,46 +638,5 @@ describe('CON-014 — legacy normalization and compatibility', () => {
       result_status: TEST_RESULT_STATUS.UNKNOWN,
     }))
     expect(createPatient().progressing_on_endocrine_therapy).toBe(UNKNOWN)
-  })
-})
-
-describe('CON-014 — unchanged decision behavior', () => {
-  const today = new Date('2026-08-05')
-
-  it('keeps D1 output unchanged when structured history is present', () => {
-    const legacyOnly = evaluateSession(d1Patient(), { today })
-    const withHistory = evaluateSession(d1Patient({
-      progression_events: structuredPatient().progression_events,
-      current_progression_event_id: 'progression-2',
-      specimens: structuredPatient().specimens,
-      molecular_tests: structuredPatient().molecular_tests,
-    }), { today })
-    const d1Of = (session) => session.decisions.find((decision) => decision.decision_id === 'D1')
-    const exceptD5 = (session) => session.decisions.filter((decision) => decision.decision_id !== 'D5')
-    expect(d1Of(withHistory)).toEqual(d1Of(legacyOnly))
-    expect(exceptD5(withHistory)).toEqual(exceptD5(legacyOnly))
-    expect(withHistory.order_set).toEqual(legacyOnly.order_set)
-    expect(withHistory.completeness_verdict).toEqual(legacyOnly.completeness_verdict)
-    expect(d1Of(withHistory).decision_status).toBe(STATUS.PENDING)
-  })
-
-  it('preserves Priority-1 confirmed and potential completeness counts', () => {
-    const confirmed = evaluateSession(d1Patient(), { today }).completeness_verdict
-    expect(confirmed.confirmed_pending).toBe(1)
-    expect(confirmed.confirmed_omissions).toBe(1)
-    expect(confirmed.potential_omissions).toBe(0)
-
-    const potential = evaluateSession(createPatient({
-      diagnosis_confirmed: true,
-      germline_testing_done: 'none',
-    }), { today }).completeness_verdict
-    expect(potential.confirmed_pending).toBe(0)
-    expect(potential.confirmed_omissions).toBe(0)
-    expect(potential.potential_pending).toBe(1)
-    expect(potential.potential_omissions).toBe(1)
-  })
-
-  it('keeps the evidence registry valid', () => {
-    expect(validateLoadedEvidenceRegistry().valid).toBe(true)
   })
 })

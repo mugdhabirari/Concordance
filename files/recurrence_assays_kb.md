@@ -56,9 +56,9 @@ ASCO and NICE reach *different* conclusions from similar evidence, especially in
 | **Postmenopausal / >50** | Oncotype, MammaPrint, Prosigna, EndoPredict, BCI all usable | Oncotype, MammaPrint, EndoPredict recommended; **Prosigna "inconclusive"** |
 | **Premenopausal / ≤50** | **Only Oncotype** | **No test** (chemo benefits regardless of score) |
 
-**NICE DG58 — stricter, especially node-positive:**
+**NICE HTG719 (replaced DG34 and DG58):**
 - **Node-negative:** Oncotype, Prosigna, EndoPredict are options *only if intermediate risk* (by Predict or Nottingham Prognostic Index) and data is shared; **MammaPrint not recommended** for node-negative.
-- **1–3 nodes:** MammaPrint and Prosigna **not recommended**; in premenopausal patients none of them recommended. (NICE's node-positive guidance has been under consultation/update — verify current HTG719 version.)
+- **1–3 nodes:** after menopause, EndoPredict, Oncotype DX and Prosigna are options; before menopause none of them is. **MammaPrint not recommended.** (Corrected 2026-12-31: this line previously said Prosigna was not recommended.)
 
 **A striking NICE number (with its mandatory caveat):** NICE's economic model estimated Oncotype would mean ~594 fewer women having chemo per 1,000 tested, vs ~40 for EndoPredict or Prosigna — **but NICE explicitly said there wasn't enough head-to-head evidence to compare the tests directly.** Never cite the number without the caveat.
 
