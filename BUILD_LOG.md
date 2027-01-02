@@ -438,3 +438,14 @@ test table, five invented patients and sources. The breast folder did not change
   at the top of the results can depend on where the patient is.
 - The results-screen test that looks for internal codes never matched a full row id. Fixed.
 - Not clinically reviewed. See `files/evidence/review_log.md` for what was read and what is open.
+
+## 2027-01-01 — CON-028: the GitHub page opens with a map
+
+`README.md` now starts with one map of the whole logic, then says where each part lives. The older text was
+shortened and the tables moved to the end as a text version of the map.
+
+- `scripts/make-map.mjs` draws the map from the trees, the test tables and the evidence files, so it cannot say
+  something the code does not. Run `npm run map` after changing any of them.
+- `npm test`: **279 passing across 15 files**, including one that fails when the saved map is out of date.
+- Two files: `docs/map.svg`, and `docs/map-phone.svg` for narrow screens. Both follow light and dark mode.
+- No clinical rule, engine file or app screen changed.

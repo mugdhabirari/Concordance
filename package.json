@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "map": "node scripts/make-map.mjs"
   },
   "dependencies": {
     "react": "^19.2.7",

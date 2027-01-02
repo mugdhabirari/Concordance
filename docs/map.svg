@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="1535" viewBox="0 0 840 1535" role="img" aria-labelledby="t">
+<title id="t">Map of how Concordance decides which test results are missing</title>
+<style>svg{--bg:#f5f8fb;--edge:#d5dde6;--ink:#17212f;--soft:#566373;--breast:#b02a68;--lung:#17699e;--bad:#b3261e;--warn:#8a5200;--good:#1d7347;--wait:#3f5f8a;--quiet:#5d6875}
+@media (prefers-color-scheme:dark){svg{--bg:#131a24;--edge:#2c3746;--ink:#e9eef5;--soft:#a5b1c0;--breast:#f286b4;--lung:#6fbdf0;--bad:#ff9c93;--warn:#f0b969;--good:#74d3a0;--wait:#a3c1ec;--quiet:#b0bac7}}
+text{font-family:"Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink);font-size:14px}
+.head{font-size:22px;font-weight:600}.name{font-size:19px;font-weight:600}.step{font-size:15px;font-weight:600}
+.soft,.whom{fill:var(--soft);font-size:13px}.path{fill:var(--soft);font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.track{fill:none;stroke-width:6;stroke-linejoin:round}.branch{fill:none;stroke:var(--soft);stroke-width:1.5}
+.stop{fill:var(--bg);stroke-width:3.5}.meet{fill:var(--bg);stroke:var(--ink);stroke-width:3}
+.breast{stroke:var(--breast)}.lung{stroke:var(--lung)}.t-breast{fill:var(--breast)}.t-lung{fill:var(--lung)}
+.tag{fill:none;stroke-width:1.5}.tag-t{font-weight:600;font-size:13.5px}
+.g-bad{stroke:var(--bad)}.w-bad{fill:var(--bad)}.g-warn{stroke:var(--warn)}.w-warn{fill:var(--warn)}.g-good{stroke:var(--good)}.w-good{fill:var(--good)}.g-wait{stroke:var(--wait)}.w-wait{fill:var(--wait)}.g-quiet{stroke:var(--quiet)}.w-quiet{fill:var(--quiet)}</style>
+<rect x="0.5" y="0.5" width="839" height="1534" rx="14" style="fill:var(--bg);stroke:var(--edge)"/>
+<path d="M440 107H640" class="branch" stroke-dasharray="5 5"/>
+<path d="M640 100v14" class="branch"/>
+<path d="M452 927V1309" class="track lung" style="stroke-width:3"/>
+<path d="M32 1307H60" class="track" style="stroke:var(--ink);stroke-width:4"/>
+<path d="M40 107V1307" class="track breast"/>
+<path d="M40 107H434Q452 107 452 125V877Q452 895 434 895H70Q52 895 52 913V1307" class="track lung"/>
+<path d="M32 1481H626" class="branch"/>
+<text x="24" y="46" class="head">Should this patient have this test result by now, and do they?</text>
+<text x="24" y="85" class="step">Which cancer?</text>
+<text x="652" y="104" class="soft">Another cancer:</text>
+<text x="652" y="121" class="soft">says “not covered”</text>
+<text x="68" y="163" class="name t-breast">Breast cancer</text>
+<text x="68" y="184" class="soft">Type comes from ER, PR and HER2</text>
+<text x="68" y="202" class="soft">Non-invasive cancer (DCIS) is not covered yet</text>
+<text x="68" y="221" class="path">src/cancers/breast</text>
+<circle cx="40" cy="256" r="8" class="stop breast"/>
+<text x="68" y="261" class="step">New diagnosis, before surgery</text>
+<text x="68" y="282"><tspan>ER, PR and HER2</tspan></text>
+<text x="68" y="302"><tspan>Inherited BRCA1/2</tspan></text>
+<circle cx="40" cy="336" r="8" class="stop breast"/>
+<text x="68" y="341" class="step">After surgery</text>
+<text x="68" y="362"><tspan>ER, PR and HER2</tspan></text>
+<text x="68" y="382"><tspan>Inherited BRCA1/2</tspan></text>
+<text x="68" y="402"><tspan>Recurrence score</tspan><tspan dx="9" class="whom">hormone-positive</tspan></text>
+<circle cx="40" cy="436" r="8" class="stop breast"/>
+<text x="68" y="441" class="step">About 5 years into hormone therapy</text>
+<text x="68" y="462"><tspan>Breast Cancer Index</tspan><tspan dx="9" class="whom">hormone-positive</tspan></text>
+<circle cx="40" cy="496" r="8" class="stop breast"/>
+<text x="68" y="501" class="step">Metastatic, starting treatment</text>
+<text x="68" y="522"><tspan>ER, PR and HER2 on the new tumour</tspan></text>
+<text x="68" y="542"><tspan>Inherited BRCA1/2</tspan><tspan dx="9" class="whom">HER2-negative</tspan></text>
+<text x="68" y="562"><tspan>PD-L1</tspan><tspan dx="9" class="whom">triple-negative</tspan></text>
+<text x="68" y="582"><tspan>PIK3CA, AKT1 and PTEN</tspan><tspan dx="9" class="whom">hormone-positive</tspan></text>
+<text x="68" y="602"><tspan>Broad tumour DNA panel</tspan></text>
+<circle cx="40" cy="636" r="8" class="stop breast"/>
+<text x="68" y="641" class="step">Metastatic, on first treatment</text>
+<text x="68" y="662"><tspan>Inherited BRCA1/2</tspan><tspan dx="9" class="whom">HER2-negative</tspan></text>
+<text x="68" y="682"><tspan>ESR1 in blood</tspan><tspan dx="9" class="whom">hormone-positive</tspan></text>
+<text x="68" y="702"><tspan>Broad tumour DNA panel</tspan></text>
+<circle cx="40" cy="736" r="8" class="stop breast"/>
+<text x="68" y="741" class="step">Metastatic, cancer has progressed</text>
+<text x="68" y="762"><tspan>HER2-low or ultralow reading</tspan><tspan dx="9" class="whom">HER2-negative</tspan></text>
+<text x="68" y="782"><tspan>Inherited BRCA1/2</tspan><tspan dx="9" class="whom">HER2-negative</tspan></text>
+<text x="68" y="802"><tspan>ESR1 in blood</tspan><tspan dx="9" class="whom">hormone-positive</tspan></text>
+<text x="68" y="822"><tspan>PIK3CA, AKT1 and PTEN</tspan><tspan dx="9" class="whom">hormone-positive</tspan></text>
+<text x="68" y="842"><tspan>Broad tumour DNA panel</tspan></text>
+<text x="480" y="163" class="name t-lung">Lung cancer, non-small cell</text>
+<text x="480" y="184" class="soft">Type comes from how the cells look</text>
+<text x="480" y="202" class="soft">Small cell lung cancer is not covered yet</text>
+<text x="480" y="221" class="path">src/cancers/lung</text>
+<circle cx="452" cy="256" r="8" class="stop lung"/>
+<text x="480" y="261" class="step">Can be removed by surgery</text>
+<text x="480" y="282"><tspan>EGFR, ALK and RET</tspan></text>
+<text x="480" y="302"><tspan>PD-L1</tspan></text>
+<circle cx="452" cy="336" r="8" class="stop lung"/>
+<text x="480" y="341" class="step">Stage III, cannot be removed by surgery</text>
+<text x="480" y="362"><tspan>EGFR</tspan></text>
+<circle cx="452" cy="396" r="8" class="stop lung"/>
+<text x="480" y="401" class="step">Metastatic, starting treatment</text>
+<text x="480" y="422"><tspan>Ten-gene panel</tspan><tspan dx="9" class="whom">squamous: NCCN case by case</tspan></text>
+<text x="480" y="442"><tspan>PD-L1</tspan></text>
+<circle cx="452" cy="476" r="8" class="stop lung"/>
+<text x="480" y="481" class="step">Metastatic, on treatment</text>
+<text x="480" y="502"><tspan>Ten-gene panel</tspan><tspan dx="9" class="whom">squamous: NCCN case by case</tspan></text>
+<circle cx="452" cy="536" r="8" class="stop lung"/>
+<text x="480" y="541" class="step">Metastatic, progressed on a targeted drug</text>
+<text x="480" y="562"><tspan>Gene test again</tspan></text>
+<text x="480" y="582"><tspan>New biopsy</tspan></text>
+<text x="480" y="602"><tspan>MET protein</tspan><tspan dx="9" class="whom">not squamous</tspan></text>
+<text x="480" y="622"><tspan>HER2 protein</tspan><tspan dx="9" class="whom">squamous: NCCN case by case</tspan></text>
+<circle cx="452" cy="656" r="8" class="stop lung"/>
+<text x="480" y="661" class="step">Metastatic, progressed after chemotherapy</text>
+<text x="480" y="681" class="step">or immunotherapy</text>
+<text x="480" y="702"><tspan>Ten-gene panel</tspan><tspan dx="9" class="whom">squamous: NCCN case by case</tspan></text>
+<text x="480" y="722"><tspan>PD-L1</tspan></text>
+<text x="480" y="742"><tspan>MET protein</tspan><tspan dx="9" class="whom">not squamous</tspan></text>
+<text x="480" y="762"><tspan>HER2 protein</tspan><tspan dx="9" class="whom">squamous: NCCN case by case</tspan></text>
+<text x="80" y="947" class="name">The same four checks on every test</text>
+<text x="80" y="968" class="path">src/engine, shared by both cancers</text>
+<rect x="30" y="996" width="32" height="20" rx="10" class="meet"/>
+<text x="80" y="1011" class="step">1. Does the test apply to this patient?</text>
+<text x="98" y="1041" class="soft">no</text>
+<rect x="124" y="1024" width="102" height="25" rx="12.5" class="tag g-quiet"/>
+<text x="175" y="1041" class="tag-t w-quiet" text-anchor="middle">Not needed</text>
+<text x="468" y="1011" class="body">Yes. The cancer is metastatic.</text>
+<rect x="30" y="1072" width="32" height="20" rx="10" class="meet"/>
+<text x="80" y="1087" class="step">2. Could it still change a decision?</text>
+<text x="98" y="1117" class="soft">no</text>
+<rect x="124" y="1100" width="102" height="25" rx="12.5" class="tag g-quiet"/>
+<text x="175" y="1117" class="tag-t w-quiet" text-anchor="middle">Not needed</text>
+<text x="468" y="1087" class="body">Yes. Treatment has not started.</text>
+<rect x="30" y="1148" width="32" height="20" rx="10" class="meet"/>
+<text x="80" y="1163" class="step">3. Is there a result?</text>
+<text x="98" y="1193" class="soft">no</text>
+<rect x="124" y="1176" width="79" height="25" rx="12.5" class="tag g-bad"/>
+<text x="163.5" y="1193" class="tag-t w-bad" text-anchor="middle">Missing</text>
+<text x="223" y="1193" class="soft">ordered</text>
+<rect x="284" y="1176" width="79" height="25" rx="12.5" class="tag g-wait"/>
+<text x="323.5" y="1193" class="tag-t w-wait" text-anchor="middle">Waiting</text>
+<text x="468" y="1163" class="body">Yes. A report is on file and found nothing.</text>
+<rect x="30" y="1224" width="32" height="20" rx="10" class="meet"/>
+<text x="80" y="1239" class="step">4. Can that result still be relied on?</text>
+<text x="98" y="1269" class="soft">no</text>
+<rect x="124" y="1252" width="149" height="25" rx="12.5" class="tag g-warn"/>
+<text x="198.5" y="1269" class="tag-t w-warn" text-anchor="middle">Repeat or finish</text>
+<text x="293" y="1269" class="soft">yes</text>
+<rect x="326" y="1252" width="55" height="25" rx="12.5" class="tag g-good"/>
+<text x="353.5" y="1269" class="tag-t w-good" text-anchor="middle">Done</text>
+<text x="468" y="1239" class="body">No. It covers only EGFR and ALK, so eight genes</text>
+<text x="468" y="1259" class="body">are still missing.</text>
+<text x="468" y="947" class="name t-lung">Follow one patient</text>
+<text x="468" y="968" class="soft">Lung, metastatic, not treated yet. Ten-gene panel:</text>
+<rect x="468" y="1270" width="149" height="25" rx="12.5" class="tag g-warn"/>
+<text x="542.5" y="1287" class="tag-t w-warn" text-anchor="middle">Repeat or finish</text>
+<text x="80" y="1312" class="step">Blank answer at any check</text>
+<rect x="98" y="1325" width="102" height="25" rx="12.5" class="tag g-quiet"/>
+<text x="149" y="1342" class="tag-t w-quiet" text-anchor="middle">Can’t tell</text>
+<text x="80" y="1371" class="soft">It names what is needed. A blank is never read as “no”.</text>
+<circle cx="40" cy="107" r="10" class="meet"/>
+<text x="24" y="1429" class="name">Every test links to its source</text>
+<text x="24" y="1450" class="path">files/evidence</text>
+<circle cx="32" cy="1481" r="6" class="stop" style="stroke:var(--soft);stroke-width:2.5"/>
+<text x="24" y="1508" class="body">Test</text>
+<circle cx="230" cy="1481" r="6" class="stop" style="stroke:var(--soft);stroke-width:2.5"/>
+<text x="222" y="1508" class="body">25 rules</text>
+<circle cx="428" cy="1481" r="6" class="stop" style="stroke:var(--soft);stroke-width:2.5"/>
+<text x="420" y="1508" class="body">36 claims</text>
+<circle cx="626" cy="1481" r="6" class="stop" style="stroke:var(--soft);stroke-width:2.5"/>
+<text x="618" y="1508" class="body">28 sources</text>
+</svg>

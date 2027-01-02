@@ -1,73 +1,102 @@
 # Concordance
 
-**Molecular test completeness at the point of order.** A clinical decision-support
-concept for molecular test ordering in breast and lung cancer.
+Which molecular test results should a breast or lung cancer patient have by now, and which are
+missing? This page is the map of how Concordance decides.
+**[Try the app](https://concordance-ten.vercel.app)** with an invented patient.
 
-> **The question it answers:** for every test that matters, should this patient
-> have this result by now, and do they?
+> **Educational concept, not for patient care.** No oncologist has reviewed it yet.
 
-> ⚠️ **Educational concept — not a clinical tool, not for use in patient care.**
-> Guideline- and label-level summary, point-in-time snapshot. Verify against
-> current NCCN / ASCO / ESMO / NICE guidance. Defer to a qualified clinician.
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/map-phone.svg">
+  <img src="docs/map.svg" width="840" alt="Map of the logic. A breast line and a lung line each pass six stops for where the patient is now, with the tests to have at each stop. Both lines then pass the same four checks, and every test ends in one answer: done, missing, waiting, repeat or finish, not needed, or can't tell. The same content is written out at the end of this page.">
+</picture>
 
----
+## How to read it
 
-## The problem
+- **Each line is a cancer.** Nothing medical is shared between them, because one word can mean
+  different things. HER2 sets the type of a breast cancer, but in lung it is one of ten genes to
+  look for.
+- **Each stop is where the patient is now.** The tests under it are the ones to have by then. Grey
+  words say who a test is for. Some tests have further conditions, such as stage or age, which are in
+  the tables linked below.
+- **Every test at that stop goes through the same four checks** and ends in one plain answer.
+  Several tests can be open at once.
+- **The map is drawn from the code.** A test fails if the picture and the logic stop matching.
 
-When a breast cancer patient walks into clinic, the oncologist is keeping track
-of up to nine kinds of test: receptors, recurrence scores, inherited BRCA,
-HER2-low, PD-L1, ESR1, PIK3CA and more. Each has its own rules, its own
-guidelines and its own timing.
-And the guidelines don't always agree: ASCO and NICE reach different conclusions
-from similar evidence, especially in node-positive disease. The test makers'
-claims and the neutral evidence don't always match either.
+## What is where
 
-A missed test isn't a paperwork problem. It's a treatment option nobody gets to
-consider.
+| On the map | In this repo |
+|---|---|
+| Breast line | [`src/cancers/breast`](./src/cancers/breast): [the stops](./src/cancers/breast/tree.js), [the test table](./src/cancers/breast/testTable.js) |
+| Lung line | [`src/cancers/lung`](./src/cancers/lung): [the stops](./src/cancers/lung/tree.js), [the test table](./src/cancers/lung/testTable.js) |
+| The four checks | [`src/engine/checker.js`](./src/engine/checker.js), which names no cancer, gene or test |
+| Sources | [`files/evidence`](./files/evidence): [sources](./files/evidence/sources.json), [claims](./files/evidence/claims.json), [rules](./files/evidence/rules.json), [review log](./files/evidence/review_log.md) |
+| The app's form and results | [`src/components`](./src/components), with no medical logic in it |
+| The map itself | [`scripts/make-map.mjs`](./scripts/make-map.mjs) |
 
-## How it thinks
+## Why it exists
 
-Concordance is a completeness check, not a recommender. It doesn't tell the
-oncologist what to do — it makes sure nothing gets forgotten, and it shows its
-work. Five ideas shape every design decision:
+An oncologist keeps track of many tests, each with its own rules, guidelines and timing, and the
+guidelines do not always agree. A missed test is a treatment option nobody gets to consider.
 
-1. **Usefulness before eligibility.** The first question is always "would this
-   test change management?" — before checking whether the patient qualifies.
-   Concordance never asks for a test that can't change the plan.
-2. **Never guesses.** Every field can be `Unknown`, and unknown is a first-class
-   value. If a rule needs a field that isn't known, it says so and names the
-   field. No defaults, no inference from age or comorbidity, no silent
-   assumptions.
-3. **Shows disagreement instead of resolving it.** ASCO and NICE positions are
-   displayed side by side; company claims are visually distinct from guideline
-   positions. When the evidence is genuinely contested, the honest answer is to
-   surface the disagreement.
-4. **Every test traces to a source.** A test is in the table only if the FDA
-   lists it or a guideline recommends it. Each one links through a claim to a
-   registered source, one click away in the app.
-5. **Additive only.** It surfaces pending decisions and unordered tests. It
-   never argues against a test already ordered and never issues a treatment
-   directive.
+Concordance only checks what is missing. It never recommends a treatment.
 
-The engine is **deterministic, with no LLM in the decision path**: the same
-patient and the same evaluation date always produce the same result. It performs
-no I/O, no network request, no model call — pure rules, fully testable.
+- **Usefulness first.** It never asks for a test that cannot change the plan.
+- **No guessing.** A blank answer is never read as "no". It says what is needed instead.
+- **Disagreement stays visible.** Where ASCO, NCCN or NICE differ, each position is shown.
+- **No AI in the decision.** The same patient on the same date always gets the same answer.
 
----
+**When a guideline changes, one row changes.** In September 2026 the FDA approved camizestrant for
+ESR1 mutations found during first treatment. One added row turns "nothing missing" into "repeat
+ESR1" for a patient already in the system, and a test in this repo proves it.
 
-## What it does
+## Evidence you can check
 
-**A tree** works out where the patient is and which type of cancer it is. That
-picks the rows of **a test table**. Then **four checks** run on every row:
+Every test links to a rule, the rule to claims, and each claim to a source with its page or section.
+The registry holds **39 sources**, and the map counts the ones in use today. Each record says what was
+actually read: several guidelines were read only as abstracts, patient versions or summaries. The
+open questions are in the [review log](./files/evidence/review_log.md).
 
-1. Does the test apply to this patient?
-2. Could the result still change a decision?
-3. Is there a result?
-4. Can that result still be relied on?
+Checking a source is not clinical validation. The registry is marked
+`PROTOTYPE_NOT_CLINICALLY_VALIDATED`.
 
-Each test ends in one plain answer: done, missing, repeat, waiting, not needed,
-or can't tell (with the name of the missing fact). Several tests can be open at
-once.
+## What is not done
+
+No oncologist has reviewed either test table. Until one has, this is a design to
+test on invented patients.
+
+- **Not covered yet, and the app says so:** non-invasive cancer (DCIS), cancer
+  that came back only in the breast or nearby nodes, and recurrence scores in
+  locally advanced cancer. In lung: small cell lung cancer.
+- **Not in the table yet:** Ki-67, PALB2 and other inherited genes, retesting
+  when cancer remains after treatment given before surgery, and drug-safety
+  tests.
+- **Design choice without a guideline behind it:** once one gene change is found in
+  lung cancer, the remaining genes are not chased. In one study 24 of 466 tumours
+  with a change had two.
+- **Placeholder:** ESR1 is flagged for repeat after 3 months, from how often the
+  trial tested. No guideline states an interval.
+- **Left out of this version:** the combined order list by sample, tissue
+  shortage warnings and turnaround-time warnings that the D1–D7 version had.
+
+## Run it
+
+Needs Node 20.19+ or 22.12+.
+
+```bash
+npm install
+npm run dev       # opens the app at http://localhost:5173/
+npm test          # runs every test
+npm run map       # redraws the map after the logic changes
+```
+
+The tests cover the limits of every row. They also run 1,500 made-up patients per cancer with each
+answer blanked in turn, to prove that a gap in the record never looks like good news.
+
+The task-by-task history is in [`BUILD_LOG.md`](./BUILD_LOG.md).
+
+<details>
+<summary><strong>The map as text</strong></summary>
 
 **Breast cancer**
 
@@ -91,130 +120,18 @@ once.
 | Progressed on a targeted drug | Gene test again · new biopsy · MET protein · HER2 protein |
 | Progressed after chemotherapy or immunotherapy | Ten-gene panel, if never finished · MET protein · HER2 protein · PD-L1 |
 
-Lung is checked **gene by gene**. A report that covers only EGFR and ALK is on
-file but not finished, and the result names the genes still missing.
+**Four checks on every test**
 
-**The medicine is data, not code.** All of it sits in one table per cancer:
-[breast](./src/cancers/breast/testTable.js) and
-[lung](./src/cancers/lung/testTable.js). When a guideline
-changes, a row changes and the engine doesn't. Example: in September 2026 the
-FDA approved camizestrant for ESR1 mutations found during first treatment. One
-added row turns "nothing missing" into "repeat ESR1" for a patient already in
-the system, and a test in this repo proves it.
+1. Does the test apply to this patient? If not: not needed.
+2. Could it still change a decision? If not: not needed.
+3. Is there a result? If not: missing. If ordered: waiting.
+4. Can that result still be relied on? If not: repeat or finish. If yes: done.
 
-**Cancers are kept apart.** The form asks which cancer first. Each cancer has its
-own questions, tree and test table, and every patient and result carries its name,
-because the same test can mean different things in different cancers. HER2 sets the
-type of a breast cancer, but in lung it is one of ten genes to look for. Choosing a
-cancer without a table gives "not covered", never an all-clear.
+A blank answer at any check gives "can't tell", with the name of what is needed.
 
-The app ships with ten invented patients, saves patients in the browser, and
-prints.
+</details>
 
 ---
 
-## Evidence you can check
-
-The evidence registry (`files/evidence/`) holds **39 sources**: NCCN, ASCO,
-ESMO and NICE guidelines, the FDA companion diagnostic list and approvals, and
-the landmark trials. Each carries its URL or DOI, the date it was checked, and
-what was actually read. Several guidelines were read only as abstracts or
-patient versions, and their records say so.
-
-New evidence is handled the same way the rest of the app thinks — out in the
-open, not silently. When the OPTIMA trial (ASCO 2026, N=4,429) produced the
-first prospective phase III evidence that Prosigna can guide chemotherapy
-decisions, it challenged two existing positions in the knowledge base. Rather
-than quietly rewriting them, the trial was recorded as a new source and both
-claims were flagged for review with a due date. The reasoning is recorded in
-[`files/evidence/review_log.md`](./files/evidence/review_log.md), along with
-the open items found during verification.
-
-Source verification is not clinical validation: the snapshot review status
-remains `PROTOTYPE_NOT_CLINICALLY_VALIDATED`.
-
----
-
-## Running
-
-Requires Node 20.19+ / 22.12+ (Vite 8; developed on Node 24).
-
-```bash
-npm install       # first time only
-npm run dev       # Vite dev server with HMR → http://localhost:5173/
-```
-
-The app opens on the intake form. Try one of the invented patients, or fill in
-your own: the form only asks what that patient's tests need. Press **Check
-tests** to see the answer.
-
-```bash
-npm run build     # production build
-npm run preview   # preview the production build
-npm test          # run the unit tests once (vitest)
-npm run coverage  # tests with coverage report
-```
-
----
-
-## Tests
-
-Vitest covers every row's boundaries, and two checks worth knowing about:
-
-- 1,500 made-up patients per cancer are run with each answer blanked in turn. No open test
-  may disappear, and the headline may never read as all clear.
-- Whatever the checker still needs, the form must be asking for, and a question
-  the form hides may never change the answer.
-
-Run `npm test` for the current count.
-
----
-
-## Project layout
-
-```text
-src/
-  cancers/                one folder per cancer, nothing medical shared
-    breast/, lung/        its questions, tree, test table and examples
-  engine/                 shared engine (no React, no I/O), names no cancer or test
-    checker.js            the same four checks on every row
-    history.js            reads a test's state from the patient record
-    evaluate.js           evaluateSession(), the entry point
-  data/                   patient model, form flow, examples, evidence loaders
-  components/             form and results screen (no clinical logic)
-
-files/
-  evidence/               sources, claims, rules, tests, snapshot, review log
-  recurrence_assays_kb.json, breast_cancer_kb.json   reference facts
-  concordance_decision_logic_v2.md   superseded D1–D7 specification (history)
-```
-
----
-
-## What's deliberately not done
-
-No oncologist has reviewed either test table. Until one has, this is a design to
-test on invented patients.
-
-- **Not covered yet, and the app says so:** non-invasive cancer (DCIS), cancer
-  that came back only in the breast or nearby nodes, and recurrence scores in
-  locally advanced cancer. In lung: small cell lung cancer.
-- **Not in the table yet:** Ki-67, PALB2 and other inherited genes, retesting
-  when cancer remains after treatment given before surgery, and drug-safety
-  tests.
-- **Design choice without a guideline behind it:** once one gene change is found in
-  lung cancer, the remaining genes are not chased. In one study 24 of 466 tumours
-  with a change had two.
-- **Placeholder:** ESR1 is flagged for repeat after 3 months, from how often the
-  trial tested. No guideline states an interval.
-- **Left out of this version:** the combined order list by sample, tissue
-  shortage warnings and turnaround-time warnings that the D1–D7 version had.
-
-See [`BUILD_LOG.md`](./BUILD_LOG.md) for the full task-by-task log, every
-judgment call, and the complete list of what to verify.
-
----
-
-Built with [Claude Code](https://claude.com/claude-code). Vite + React 19, no UI
-framework, Vitest for tests. Knowledge bases are dated, point-in-time
-snapshots, not living data.
+Built with [Claude Code](https://claude.com/claude-code). Vite, React 19 and Vitest. The test tables are
+dated snapshots, not living data.
