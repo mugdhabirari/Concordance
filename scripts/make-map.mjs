@@ -1,6 +1,7 @@
-// Draws the map at the top of the README from the real trees and test tables, so the picture
-// cannot say something the code does not. Run `npm run map` after changing a tree, a table or
-// the evidence files. scripts/make-map.test.js fails while the saved map is out of date.
+// Draws the full map from the real trees and test tables, so the picture cannot say something
+// the code does not, and saves it with the two front-page pictures. Run `npm run map` after
+// changing a tree, a table or the evidence files. scripts/make-map.test.js fails while a saved
+// picture is out of date.
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -8,6 +9,7 @@ import { SITUATION_LABEL as BREAST_STEPS } from '../src/cancers/breast/tree.js'
 import { TEST_TABLE as BREAST_TABLE } from '../src/cancers/breast/testTable.js'
 import { SITUATION_LABEL as LUNG_STEPS } from '../src/cancers/lung/tree.js'
 import { TEST_TABLE as LUNG_TABLE } from '../src/cancers/lung/testTable.js'
+import { drawIdea, drawLogic } from './front-page.mjs'
 
 const root = new URL('../', import.meta.url)
 const evidence = (name) => JSON.parse(readFileSync(new URL(`files/evidence/${name}.json`, root), 'utf8'))
@@ -236,12 +238,16 @@ ${out.join('\n')}
 `
 }
 
-export const MAPS = [
-  { file: 'docs/map.svg', options: {} },
-  { file: 'docs/map-phone.svg', options: { phone: true } },
+export const PICTURES = [
+  { file: 'docs/idea.svg', draw: () => drawIdea() },
+  { file: 'docs/idea-phone.svg', draw: () => drawIdea({ phone: true }) },
+  { file: 'docs/logic.svg', draw: () => drawLogic() },
+  { file: 'docs/logic-phone.svg', draw: () => drawLogic({ phone: true }) },
+  { file: 'docs/map.svg', draw: () => drawMap() },
+  { file: 'docs/map-phone.svg', draw: () => drawMap({ phone: true }) },
 ]
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  for (const { file, options } of MAPS) writeFileSync(new URL(file, root), drawMap(options))
-  console.log(`Saved ${MAPS.map((map) => map.file).join(' and ')}`)
+  for (const { file, draw } of PICTURES) writeFileSync(new URL(file, root), draw())
+  console.log(`Saved ${PICTURES.length} pictures in docs/`)
 }

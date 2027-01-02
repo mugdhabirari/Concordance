@@ -43,10 +43,10 @@ npm run build     # production build
 npm run preview   # preview the production build
 npm test          # Vitest suite
 npm run coverage  # Vitest with V8 coverage
-npm run map       # redraw the README map after changing a tree, a test table or the evidence
+npm run map       # redraw the pictures in docs/ after changing a tree, a test table or the evidence
 ```
 
-The latest documented verification on 2027-01-01 is 279 passing tests across 15 test files.
+The latest documented verification on 2027-01-01 is 284 passing tests across 15 test files.
 Treat this as a dated result rather than a permanent invariant; rerun the suite after code
 changes.
 
@@ -250,8 +250,9 @@ fixed date.
 
 ## Documentation hierarchy
 
-- `README.md` is the current project overview. Its map (`docs/map.svg`, `docs/map-phone.svg`) is
-  drawn by `scripts/make-map.mjs`; never edit the SVG files by hand.
+- `README.md` is the front page. Keep it short enough to understand in a minute: one idea, one
+  question, four checks. Detail belongs in `docs/full-map.md`. Every picture in `docs/` is drawn by
+  `scripts/make-map.mjs` and `scripts/front-page.mjs`; never edit the SVG files by hand.
 - `src/cancers/<cancer>/testTable.js` with `files/evidence/` is the authoritative clinical logic.
 - `files/concordance_decision_logic_v2.md` and `files/BUILD_BRIEF.md` are superseded history.
 - `files/evidence/` is the structured provenance registry; legacy KB JSON remains supported.

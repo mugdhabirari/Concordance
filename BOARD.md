@@ -11,7 +11,7 @@ _Last updated: 2027-01-01_
 - **Runtime:** React 19, Vite 8, deterministic JavaScript decision engine
 - **Clinical scope:** Breast cancer (twelve rows) and non-small cell lung cancer (eleven rows), each
   with its own tree. A shared four-step checker that names no cancer. D1–D7 were retired in CON-021. No oncologist has reviewed either table.
-- **Latest validation:** 279 tests across 15 files passed on 2027-01-01; the production build
+- **Latest validation:** 284 tests across 15 files passed on 2027-01-01; the production build
   passed on 2027-01-01. Earlier recorded results: 222 tests (2026-09-09), 209 tests
   (2026-08-05).
 - **Repository:** Personal `origin` is confirmed and `master` is synchronized through
@@ -641,7 +641,7 @@ _No tasks are currently blocked._
 * **Git commit:** See the change log
 * **Notes:** Corrections from the recheck are listed in `files/evidence/review_log.md` under 2027-01-01.
 
-#### CON-028 — Open the GitHub page with a map of the logic
+#### CON-028 — Open the GitHub page with the idea and the logic
 
 * **Status:** DONE
 * **Priority:** High
@@ -649,16 +649,17 @@ _No tasks are currently blocked._
 * **Created:** 2027-01-01
 * **Updated:** 2027-01-01
 * **Category:** Documentation
-* **Objective:** Anyone who opens the repository sees the logic first: cancers, stops, tests, the four checks, the
-  answers and the sources, in one map.
+* **Objective:** Anyone who opens the repository understands the idea in a few seconds. First picture: what a patient
+  should have, minus what they have, is what is missing. Second picture: the one question, split into four checks.
 * **Dependencies:** CON-026
-* **Files changed:** `README.md`, new `scripts/make-map.mjs` and its test, `docs/map.svg`, `docs/map-phone.svg`,
-  `package.json` (`npm run map`)
-* **Validation completed:** 279 tests across 15 files passed; production build passed; map checked wide and on a
+* **Files changed:** `README.md`, new `docs/full-map.md`, `scripts/make-map.mjs`, `scripts/front-page.mjs` and their
+  test, six pictures in `docs/`, `package.json` (`npm run map`)
+* **Validation completed:** 284 tests across 15 files passed; production build passed; pictures checked wide and on a
   phone width, in light and dark.
 * **Source IDs:** None. No clinical rule changed.
 * **Git commit:** See the change log
-* **Notes:** The map is drawn from the trees and test tables. A test fails when it is out of date.
+* **Notes:** The first version opened with the full map. Mugdha found it messy, so the full map moved to its own page.
+  All pictures are drawn from the code, and a test fails when one is out of date.
 
 ## Decision Log
 
@@ -727,3 +728,4 @@ _No tasks are currently blocked._
 2026-12-31 23:20 — Claude — CON-025 — Moved everything breast-only into `src/cancers/breast/`, added the first question “Which cancer?” and a cancer label on every patient and result — 194 tests passed; 20,000 random breast records unchanged; production build and browser check passed — branch `feature/con-025-separate-cancers`
 2027-01-01 00:50 — Claude — CON-026 — Rechecked the lung rules against their sources, corrected them and added non-small cell lung cancer to the app — 274 tests passed; 20,000 random breast records unchanged; production build and browser check passed — branch `feature/con-026-lung`
 2027-01-01 19:55 — Claude — CON-028 — Rebuilt the GitHub page around a map of the logic, drawn from the code — 279 tests passed; production build passed — branch `feature/con-028-github-map`
+2027-01-01 20:25 — Claude — CON-028 — Replaced the full map on the GitHub page with two simple pictures and a short text; the full map now has its own page — 284 tests passed; production build passed — branch `feature/con-028-github-map`

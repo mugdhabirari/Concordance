@@ -449,3 +449,13 @@ shortened and the tables moved to the end as a text version of the map.
 - `npm test`: **279 passing across 15 files**, including one that fails when the saved map is out of date.
 - Two files: `docs/map.svg`, and `docs/map-phone.svg` for narrow screens. Both follow light and dark mode.
 - No clinical rule, engine file or app screen changed.
+
+### Same day, second version
+
+The full map was too much for a first look. The page now opens with one idea and one patient: what they should have
+by now, minus what they have, is what is missing. Below it, the one question is split into its four checks. The full
+map, the tables, the limits and the evidence notes moved to `docs/full-map.md`.
+
+- `scripts/front-page.mjs` draws both pictures. The patient comes from the app's own example, and a test checks that
+  the app gives the same answer.
+- `npm test`: **284 passing across 15 files**. `npm run build`: clean.
