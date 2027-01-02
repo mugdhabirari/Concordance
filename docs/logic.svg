@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="268" viewBox="0 0 840 268" role="img" aria-labelledby="t">
+<title id="t">One question, split into four checks that run on every test</title>
+<style>svg{--bg:#f6f8fa;--edge:#d3dae2;--ghost:#e6ebf0;--ink:#16202d;--soft:#55616f;--gap:#c0262d;--gap-bg:#fdeaea;--ok:#1b7045}
+@media (prefers-color-scheme:dark){svg{--bg:#141b25;--edge:#2f3a49;--ghost:#202a37;--ink:#ebf0f6;--soft:#a7b3c1;--gap:#ff8f8a;--gap-bg:#3a1f25;--ok:#74d3a0}}
+text{font-family:"Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink);font-size:16px}
+.big{font-size:21px;font-weight:600}.mid{font-size:18px;font-weight:600}.soft{fill:var(--soft);font-size:15px}.sign{font-size:38px;font-weight:500;fill:var(--soft)}
+.chip{font-size:16px;font-weight:600}.should{fill:none;stroke:var(--soft);stroke-width:1.5}.has{fill:var(--ink)}.on{fill:var(--bg)}
+.ghost{fill:var(--ghost)}.gap{fill:var(--gap-bg);stroke:var(--gap);stroke-width:2}.red{fill:var(--gap)}.quiet{fill:var(--soft)}.green{fill:var(--ok)}
+.line{fill:none;stroke:var(--soft);stroke-width:1.5}.box{fill:none;stroke:var(--ink);stroke-width:1.75}.ask{font-weight:600}</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--soft)"/></marker></defs>
+<rect x="0.5" y="0.5" width="839" height="267" rx="12" style="fill:var(--bg);stroke:var(--edge)"/>
+<text x="28" y="44" class="big">Should they have it by now?</text>
+<path d="M28 62H360" class="line" style="stroke-width:3;stroke:var(--ink)"/>
+<text x="396" y="44" class="big">Do they have it?</text>
+<path d="M396 62H728" class="line" style="stroke-width:3;stroke:var(--ink)"/>
+<rect x="28" y="82" width="148" height="74" rx="8" class="box"/>
+<text x="102" y="115" class="ask" text-anchor="middle">Does this test</text>
+<text x="102" y="136" class="ask" text-anchor="middle">fit this patient?</text>
+<path d="M176 119H211" class="line" marker-end="url(#a)"/>
+<text x="192" y="110" class="soft" text-anchor="middle">yes</text>
+<path d="M102 156V196" class="line" marker-end="url(#a)"/>
+<text x="112" y="180" class="soft">no</text>
+<text x="102" y="220" class="mid quiet" text-anchor="middle">Not needed</text>
+<rect x="212" y="82" width="148" height="74" rx="8" class="box"/>
+<text x="286" y="115" class="ask" text-anchor="middle">Could it still</text>
+<text x="286" y="136" class="ask" text-anchor="middle">change the plan?</text>
+<path d="M360 119H395" class="line" marker-end="url(#a)"/>
+<text x="376" y="110" class="soft" text-anchor="middle">yes</text>
+<path d="M286 156V196" class="line" marker-end="url(#a)"/>
+<text x="296" y="180" class="soft">no</text>
+<text x="286" y="220" class="mid quiet" text-anchor="middle">Not needed</text>
+<rect x="396" y="82" width="148" height="74" rx="8" class="box"/>
+<text x="470" y="115" class="ask" text-anchor="middle">Is there</text>
+<text x="470" y="136" class="ask" text-anchor="middle">a result?</text>
+<path d="M544 119H579" class="line" marker-end="url(#a)"/>
+<text x="560" y="110" class="soft" text-anchor="middle">yes</text>
+<path d="M470 156V196" class="line" marker-end="url(#a)"/>
+<text x="480" y="180" class="soft">no</text>
+<text x="470" y="220" class="mid red" text-anchor="middle">Missing</text>
+<text x="470" y="242" class="soft" text-anchor="middle">or waiting, if ordered</text>
+<rect x="580" y="82" width="148" height="74" rx="8" class="box"/>
+<text x="654" y="115" class="ask" text-anchor="middle">Can we still</text>
+<text x="654" y="136" class="ask" text-anchor="middle">rely on it?</text>
+<path d="M728 119H763" class="line" marker-end="url(#a)"/>
+<text x="744" y="110" class="soft" text-anchor="middle">yes</text>
+<path d="M654 156V196" class="line" marker-end="url(#a)"/>
+<text x="664" y="180" class="soft">no</text>
+<text x="654" y="220" class="mid red" text-anchor="middle">Repeat or finish</text>
+<text x="769" y="126" class="mid green">Done</text>
+</svg>

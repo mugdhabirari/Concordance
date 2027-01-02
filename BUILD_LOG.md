@@ -438,3 +438,35 @@ test table, five invented patients and sources. The breast folder did not change
   at the top of the results can depend on where the patient is.
 - The results-screen test that looks for internal codes never matched a full row id. Fixed.
 - Not clinically reviewed. See `files/evidence/review_log.md` for what was read and what is open.
+
+## 2027-01-01 — CON-028: the GitHub page opens with a map
+
+`README.md` now starts with one map of the whole logic, then says where each part lives. The older text was
+shortened and the tables moved to the end as a text version of the map.
+
+- `scripts/make-map.mjs` draws the map from the trees, the test tables and the evidence files, so it cannot say
+  something the code does not. Run `npm run map` after changing any of them.
+- `npm test`: **279 passing across 15 files**, including one that fails when the saved map is out of date.
+- Two files: `docs/map.svg`, and `docs/map-phone.svg` for narrow screens. Both follow light and dark mode.
+- No clinical rule, engine file or app screen changed.
+
+### Same day, second version
+
+The full map was too much for a first look. The page now opens with one idea and one patient: what they should have
+by now, minus what they have, is what is missing. Below it, the one question is split into its four checks. The full
+map, the tables, the limits and the evidence notes moved to `docs/full-map.md`.
+
+- `scripts/front-page.mjs` draws both pictures. The patient comes from the app's own example, and a test checks that
+  the app gives the same answer.
+- `npm test`: **284 passing across 15 files**. `npm run build`: clean.
+
+### Same day, third version
+
+The front page is now for people outside biology. The example uses Gene A to F, no cancer type is named, and the page
+says only what Concordance is and how the logic works. The study numbers, the run steps, the cancers covered and the
+limits are in `docs/full-map.md`.
+
+- A test checks that the front page names no real gene and no cancer type. Another checks that the app still catches
+  the real example behind the picture.
+- `npm test`: **285 passing across 15 files**. `npm run build`: clean.
+- No clinical rule, engine file or app screen changed.

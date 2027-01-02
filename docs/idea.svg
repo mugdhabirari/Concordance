@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="348" viewBox="0 0 840 348" role="img" aria-labelledby="t">
+<title id="t">What the patient should have, minus what they have, is what is missing</title>
+<style>svg{--bg:#f6f8fa;--edge:#d3dae2;--ghost:#e6ebf0;--ink:#16202d;--soft:#55616f;--gap:#c0262d;--gap-bg:#fdeaea;--ok:#1b7045}
+@media (prefers-color-scheme:dark){svg{--bg:#141b25;--edge:#2f3a49;--ghost:#202a37;--ink:#ebf0f6;--soft:#a7b3c1;--gap:#ff8f8a;--gap-bg:#3a1f25;--ok:#74d3a0}}
+text{font-family:"Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink);font-size:16px}
+.big{font-size:21px;font-weight:600}.mid{font-size:18px;font-weight:600}.soft{fill:var(--soft);font-size:15px}.sign{font-size:38px;font-weight:500;fill:var(--soft)}
+.chip{font-size:16px;font-weight:600}.should{fill:none;stroke:var(--soft);stroke-width:1.5}.has{fill:var(--ink)}.on{fill:var(--bg)}
+.ghost{fill:var(--ghost)}.gap{fill:var(--gap-bg);stroke:var(--gap);stroke-width:2}.red{fill:var(--gap)}.quiet{fill:var(--soft)}.green{fill:var(--ok)}
+.line{fill:none;stroke:var(--soft);stroke-width:1.5}.box{fill:none;stroke:var(--ink);stroke-width:1.75}.ask{font-weight:600}</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--soft)"/></marker></defs>
+<rect x="0.5" y="0.5" width="839" height="347" rx="12" style="fill:var(--bg);stroke:var(--edge)"/>
+<text x="28" y="46" class="big">One invented patient</text>
+<text x="28" y="96" class="mid">Should have by now</text>
+<text x="28" y="119" class="soft">6 gene tests</text>
+<rect x="28" y="136" width="112" height="40" rx="6" class="should"/>
+<text x="84" y="162" class="chip" text-anchor="middle">Gene A</text>
+<rect x="148" y="136" width="112" height="40" rx="6" class="should"/>
+<text x="204" y="162" class="chip" text-anchor="middle">Gene B</text>
+<rect x="28" y="184" width="112" height="40" rx="6" class="should"/>
+<text x="84" y="210" class="chip" text-anchor="middle">Gene C</text>
+<rect x="148" y="184" width="112" height="40" rx="6" class="should"/>
+<text x="204" y="210" class="chip" text-anchor="middle">Gene D</text>
+<rect x="28" y="232" width="112" height="40" rx="6" class="should"/>
+<text x="84" y="258" class="chip" text-anchor="middle">Gene E</text>
+<rect x="148" y="232" width="112" height="40" rx="6" class="should"/>
+<text x="204" y="258" class="chip" text-anchor="middle">Gene F</text>
+<text x="303" y="96" class="mid">Has</text>
+<text x="303" y="119" class="soft">2 gene tests</text>
+<rect x="303" y="136" width="112" height="40" rx="6" class="has"/>
+<text x="359" y="162" class="chip on" text-anchor="middle">Gene A</text>
+<rect x="423" y="136" width="112" height="40" rx="6" class="has"/>
+<text x="479" y="162" class="chip on" text-anchor="middle">Gene B</text>
+<rect x="303" y="184" width="112" height="40" rx="6" class="ghost"/>
+<rect x="423" y="184" width="112" height="40" rx="6" class="ghost"/>
+<rect x="303" y="232" width="112" height="40" rx="6" class="ghost"/>
+<rect x="423" y="232" width="112" height="40" rx="6" class="ghost"/>
+<text x="281.5" y="216" class="sign" text-anchor="middle">−</text>
+<text x="578" y="96" class="mid red">Missing</text>
+<text x="578" y="119" class="soft">4 gene tests</text>
+<rect x="578" y="136" width="112" height="40" rx="6" class="ghost"/>
+<rect x="698" y="136" width="112" height="40" rx="6" class="ghost"/>
+<rect x="578" y="184" width="112" height="40" rx="6" class="gap"/>
+<text x="634" y="210" class="chip red" text-anchor="middle">Gene C</text>
+<rect x="698" y="184" width="112" height="40" rx="6" class="gap"/>
+<text x="754" y="210" class="chip red" text-anchor="middle">Gene D</text>
+<rect x="578" y="232" width="112" height="40" rx="6" class="gap"/>
+<text x="634" y="258" class="chip red" text-anchor="middle">Gene E</text>
+<rect x="698" y="232" width="112" height="40" rx="6" class="gap"/>
+<text x="754" y="258" class="chip red" text-anchor="middle">Gene F</text>
+<text x="556.5" y="216" class="sign" text-anchor="middle">=</text>
+<text x="28" y="320">The lab report says “nothing found”. <tspan class="ask">But it only looked at 2 of the 6 genes.</tspan></text>
+</svg>
